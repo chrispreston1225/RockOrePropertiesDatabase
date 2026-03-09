@@ -174,7 +174,7 @@
             this.grpResults.Controls.Add(this.txtResults);
             this.grpResults.Location = new System.Drawing.Point(390, 76);
             this.grpResults.Name = "grpResults";
-            this.grpResults.Size = new System.Drawing.Size(400, 434);
+            this.grpResults.Size = new System.Drawing.Size(400, 497);
             this.grpResults.TabIndex = 3;
             this.grpResults.TabStop = false;
             this.grpResults.Text = "Results";
@@ -183,11 +183,11 @@
             // 
             this.txtResults.BackColor = System.Drawing.Color.White;
             this.txtResults.Font = new System.Drawing.Font("Consolas", 9.75F);
-            this.txtResults.Location = new System.Drawing.Point(15, 25);
+            this.txtResults.Location = new System.Drawing.Point(15, 19);
             this.txtResults.Name = "txtResults";
             this.txtResults.ReadOnly = true;
             this.txtResults.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.Vertical;
-            this.txtResults.Size = new System.Drawing.Size(370, 390);
+            this.txtResults.Size = new System.Drawing.Size(370, 472);
             this.txtResults.TabIndex = 0;
             this.txtResults.Text = "";
             // 
@@ -304,7 +304,7 @@
             // 
             this.btnCopyToClipboard.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
             this.btnCopyToClipboard.ForeColor = System.Drawing.Color.Black;
-            this.btnCopyToClipboard.Location = new System.Drawing.Point(390, 516);
+            this.btnCopyToClipboard.Location = new System.Drawing.Point(10, 404);
             this.btnCopyToClipboard.Name = "btnCopyToClipboard";
             this.btnCopyToClipboard.Size = new System.Drawing.Size(120, 35);
             this.btnCopyToClipboard.TabIndex = 9;
@@ -316,9 +316,9 @@
             // 
             this.btnSaveAs.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.btnSaveAs.ForeColor = System.Drawing.Color.Black;
-            this.btnSaveAs.Location = new System.Drawing.Point(529, 517);
+            this.btnSaveAs.Location = new System.Drawing.Point(151, 405);
             this.btnSaveAs.Name = "btnSaveAs";
-            this.btnSaveAs.Size = new System.Drawing.Size(120, 35);
+            this.btnSaveAs.Size = new System.Drawing.Size(107, 35);
             this.btnSaveAs.TabIndex = 10;
             this.btnSaveAs.Text = "Save As...";
             this.btnSaveAs.UseVisualStyleBackColor = true;
@@ -328,9 +328,9 @@
             // 
             this.btnPrintToFile.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.btnPrintToFile.ForeColor = System.Drawing.Color.Black;
-            this.btnPrintToFile.Location = new System.Drawing.Point(670, 517);
+            this.btnPrintToFile.Location = new System.Drawing.Point(265, 404);
             this.btnPrintToFile.Name = "btnPrintToFile";
-            this.btnPrintToFile.Size = new System.Drawing.Size(120, 35);
+            this.btnPrintToFile.Size = new System.Drawing.Size(107, 35);
             this.btnPrintToFile.TabIndex = 11;
             this.btnPrintToFile.Text = "Print to File...";
             this.btnPrintToFile.UseVisualStyleBackColor = true;
