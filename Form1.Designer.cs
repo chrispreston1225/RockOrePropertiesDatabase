@@ -299,7 +299,7 @@
             // btnCopyToClipboard
             // 
             this.btnCopyToClipboard.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
-            this.btnCopyToClipboard.ForeColor = System.Drawing.Color.Navy;
+            this.btnCopyToClipboard.ForeColor = System.Drawing.Color.Black;
             this.btnCopyToClipboard.Location = new System.Drawing.Point(390, 533);
             this.btnCopyToClipboard.Name = "btnCopyToClipboard";
             this.btnCopyToClipboard.Size = new System.Drawing.Size(120, 35);
@@ -311,7 +311,7 @@
             // btnSaveAs
             // 
             this.btnSaveAs.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
-            this.btnSaveAs.ForeColor = System.Drawing.Color.Navy;
+            this.btnSaveAs.ForeColor = System.Drawing.Color.Black;
             this.btnSaveAs.Location = new System.Drawing.Point(530, 533);
             this.btnSaveAs.Name = "btnSaveAs";
             this.btnSaveAs.Size = new System.Drawing.Size(120, 35);
@@ -323,7 +323,7 @@
             // btnPrintToFile
             // 
             this.btnPrintToFile.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
-            this.btnPrintToFile.ForeColor = System.Drawing.Color.Navy;
+            this.btnPrintToFile.ForeColor = System.Drawing.Color.Black;
             this.btnPrintToFile.Location = new System.Drawing.Point(670, 533);
             this.btnPrintToFile.Name = "btnPrintToFile";
             this.btnPrintToFile.Size = new System.Drawing.Size(120, 35);
