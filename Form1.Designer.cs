@@ -72,37 +72,39 @@
             this.grpInput.Controls.Add(this.lblDensity);
             this.grpInput.Controls.Add(this.lblPoissonsRatio);
             this.grpInput.Controls.Add(this.lblYoungsModulus);
+            this.grpInput.Controls.Add(this.btnCalculate);
+            this.grpInput.Controls.Add(this.btnClear);
             this.grpInput.Location = new System.Drawing.Point(12, 76);
             this.grpInput.Name = "grpInput";
-            this.grpInput.Size = new System.Drawing.Size(360, 180);
+            this.grpInput.Size = new System.Drawing.Size(360, 171);
             this.grpInput.TabIndex = 0;
             this.grpInput.TabStop = false;
             this.grpInput.Text = "Calculate Wave Velocities";
             // 
             // txtDistance
             // 
-            this.txtDistance.Location = new System.Drawing.Point(180, 140);
+            this.txtDistance.Location = new System.Drawing.Point(180, 97);
             this.txtDistance.Name = "txtDistance";
             this.txtDistance.Size = new System.Drawing.Size(150, 20);
             this.txtDistance.TabIndex = 7;
             // 
             // txtDensity
             // 
-            this.txtDensity.Location = new System.Drawing.Point(180, 105);
+            this.txtDensity.Location = new System.Drawing.Point(180, 71);
             this.txtDensity.Name = "txtDensity";
             this.txtDensity.Size = new System.Drawing.Size(150, 20);
             this.txtDensity.TabIndex = 6;
             // 
             // txtPoissonsRatio
             // 
-            this.txtPoissonsRatio.Location = new System.Drawing.Point(180, 70);
+            this.txtPoissonsRatio.Location = new System.Drawing.Point(180, 45);
             this.txtPoissonsRatio.Name = "txtPoissonsRatio";
             this.txtPoissonsRatio.Size = new System.Drawing.Size(150, 20);
             this.txtPoissonsRatio.TabIndex = 5;
             // 
             // txtYoungsModulus
             // 
-            this.txtYoungsModulus.Location = new System.Drawing.Point(180, 35);
+            this.txtYoungsModulus.Location = new System.Drawing.Point(180, 19);
             this.txtYoungsModulus.Name = "txtYoungsModulus";
             this.txtYoungsModulus.Size = new System.Drawing.Size(150, 20);
             this.txtYoungsModulus.TabIndex = 4;
@@ -110,7 +112,7 @@
             // lblDistance
             // 
             this.lblDistance.AutoSize = true;
-            this.lblDistance.Location = new System.Drawing.Point(20, 143);
+            this.lblDistance.Location = new System.Drawing.Point(20, 100);
             this.lblDistance.Name = "lblDistance";
             this.lblDistance.Size = new System.Drawing.Size(69, 13);
             this.lblDistance.TabIndex = 3;
@@ -119,7 +121,7 @@
             // lblDensity
             // 
             this.lblDensity.AutoSize = true;
-            this.lblDensity.Location = new System.Drawing.Point(20, 108);
+            this.lblDensity.Location = new System.Drawing.Point(20, 74);
             this.lblDensity.Name = "lblDensity";
             this.lblDensity.Size = new System.Drawing.Size(82, 13);
             this.lblDensity.TabIndex = 2;
@@ -128,7 +130,7 @@
             // lblPoissonsRatio
             // 
             this.lblPoissonsRatio.AutoSize = true;
-            this.lblPoissonsRatio.Location = new System.Drawing.Point(20, 73);
+            this.lblPoissonsRatio.Location = new System.Drawing.Point(20, 48);
             this.lblPoissonsRatio.Name = "lblPoissonsRatio";
             this.lblPoissonsRatio.Size = new System.Drawing.Size(82, 13);
             this.lblPoissonsRatio.TabIndex = 1;
@@ -137,7 +139,7 @@
             // lblYoungsModulus
             // 
             this.lblYoungsModulus.AutoSize = true;
-            this.lblYoungsModulus.Location = new System.Drawing.Point(20, 38);
+            this.lblYoungsModulus.Location = new System.Drawing.Point(20, 22);
             this.lblYoungsModulus.Name = "lblYoungsModulus";
             this.lblYoungsModulus.Size = new System.Drawing.Size(121, 13);
             this.lblYoungsModulus.TabIndex = 0;
@@ -147,9 +149,9 @@
             // 
             this.btnCalculate.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold);
             this.btnCalculate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnCalculate.Location = new System.Drawing.Point(12, 276);
+            this.btnCalculate.Location = new System.Drawing.Point(23, 123);
             this.btnCalculate.Name = "btnCalculate";
-            this.btnCalculate.Size = new System.Drawing.Size(170, 35);
+            this.btnCalculate.Size = new System.Drawing.Size(153, 35);
             this.btnCalculate.TabIndex = 1;
             this.btnCalculate.Text = "Calculate";
             this.btnCalculate.UseVisualStyleBackColor = true;
@@ -159,9 +161,9 @@
             // 
             this.btnClear.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.btnClear.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnClear.Location = new System.Drawing.Point(202, 276);
+            this.btnClear.Location = new System.Drawing.Point(182, 123);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(170, 35);
+            this.btnClear.Size = new System.Drawing.Size(148, 35);
             this.btnClear.TabIndex = 2;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
@@ -214,33 +216,35 @@
             this.grpVelocityInput.Controls.Add(this.txtVelocityDensity);
             this.grpVelocityInput.Controls.Add(this.txtSWaveVelocity);
             this.grpVelocityInput.Controls.Add(this.txtPWaveVelocity);
+            this.grpVelocityInput.Controls.Add(this.btnClearVelocity);
+            this.grpVelocityInput.Controls.Add(this.btnCalculateFromVelocity);
             this.grpVelocityInput.Controls.Add(this.lblVelocityDensity);
             this.grpVelocityInput.Controls.Add(this.lblSWaveVelocity);
             this.grpVelocityInput.Controls.Add(this.lblPWaveVelocity);
-            this.grpVelocityInput.Location = new System.Drawing.Point(12, 335);
+            this.grpVelocityInput.Location = new System.Drawing.Point(12, 253);
             this.grpVelocityInput.Name = "grpVelocityInput";
-            this.grpVelocityInput.Size = new System.Drawing.Size(360, 175);
+            this.grpVelocityInput.Size = new System.Drawing.Size(360, 145);
             this.grpVelocityInput.TabIndex = 6;
             this.grpVelocityInput.TabStop = false;
             this.grpVelocityInput.Text = "Calculate Elastic Properties";
             // 
             // txtVelocityDensity
             // 
-            this.txtVelocityDensity.Location = new System.Drawing.Point(180, 105);
+            this.txtVelocityDensity.Location = new System.Drawing.Point(180, 71);
             this.txtVelocityDensity.Name = "txtVelocityDensity";
             this.txtVelocityDensity.Size = new System.Drawing.Size(150, 20);
             this.txtVelocityDensity.TabIndex = 5;
             // 
             // txtSWaveVelocity
             // 
-            this.txtSWaveVelocity.Location = new System.Drawing.Point(180, 70);
+            this.txtSWaveVelocity.Location = new System.Drawing.Point(180, 45);
             this.txtSWaveVelocity.Name = "txtSWaveVelocity";
             this.txtSWaveVelocity.Size = new System.Drawing.Size(150, 20);
             this.txtSWaveVelocity.TabIndex = 4;
             // 
             // txtPWaveVelocity
             // 
-            this.txtPWaveVelocity.Location = new System.Drawing.Point(180, 35);
+            this.txtPWaveVelocity.Location = new System.Drawing.Point(180, 19);
             this.txtPWaveVelocity.Name = "txtPWaveVelocity";
             this.txtPWaveVelocity.Size = new System.Drawing.Size(150, 20);
             this.txtPWaveVelocity.TabIndex = 3;
@@ -248,7 +252,7 @@
             // lblVelocityDensity
             // 
             this.lblVelocityDensity.AutoSize = true;
-            this.lblVelocityDensity.Location = new System.Drawing.Point(20, 108);
+            this.lblVelocityDensity.Location = new System.Drawing.Point(20, 74);
             this.lblVelocityDensity.Name = "lblVelocityDensity";
             this.lblVelocityDensity.Size = new System.Drawing.Size(82, 13);
             this.lblVelocityDensity.TabIndex = 2;
@@ -257,7 +261,7 @@
             // lblSWaveVelocity
             // 
             this.lblSWaveVelocity.AutoSize = true;
-            this.lblSWaveVelocity.Location = new System.Drawing.Point(20, 73);
+            this.lblSWaveVelocity.Location = new System.Drawing.Point(20, 48);
             this.lblSWaveVelocity.Name = "lblSWaveVelocity";
             this.lblSWaveVelocity.Size = new System.Drawing.Size(116, 13);
             this.lblSWaveVelocity.TabIndex = 1;
@@ -266,7 +270,7 @@
             // lblPWaveVelocity
             // 
             this.lblPWaveVelocity.AutoSize = true;
-            this.lblPWaveVelocity.Location = new System.Drawing.Point(20, 38);
+            this.lblPWaveVelocity.Location = new System.Drawing.Point(20, 22);
             this.lblPWaveVelocity.Name = "lblPWaveVelocity";
             this.lblPWaveVelocity.Size = new System.Drawing.Size(116, 13);
             this.lblPWaveVelocity.TabIndex = 0;
@@ -276,9 +280,9 @@
             // 
             this.btnCalculateFromVelocity.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold);
             this.btnCalculateFromVelocity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(192)))));
-            this.btnCalculateFromVelocity.Location = new System.Drawing.Point(12, 533);
+            this.btnCalculateFromVelocity.Location = new System.Drawing.Point(23, 97);
             this.btnCalculateFromVelocity.Name = "btnCalculateFromVelocity";
-            this.btnCalculateFromVelocity.Size = new System.Drawing.Size(170, 35);
+            this.btnCalculateFromVelocity.Size = new System.Drawing.Size(151, 35);
             this.btnCalculateFromVelocity.TabIndex = 7;
             this.btnCalculateFromVelocity.Text = "Calculate";
             this.btnCalculateFromVelocity.UseVisualStyleBackColor = true;
@@ -288,9 +292,9 @@
             // 
             this.btnClearVelocity.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.btnClearVelocity.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(192)))));
-            this.btnClearVelocity.Location = new System.Drawing.Point(202, 533);
+            this.btnClearVelocity.Location = new System.Drawing.Point(180, 97);
             this.btnClearVelocity.Name = "btnClearVelocity";
-            this.btnClearVelocity.Size = new System.Drawing.Size(170, 35);
+            this.btnClearVelocity.Size = new System.Drawing.Size(150, 35);
             this.btnClearVelocity.TabIndex = 8;
             this.btnClearVelocity.Text = "Clear";
             this.btnClearVelocity.UseVisualStyleBackColor = true;
@@ -300,7 +304,7 @@
             // 
             this.btnCopyToClipboard.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
             this.btnCopyToClipboard.ForeColor = System.Drawing.Color.Black;
-            this.btnCopyToClipboard.Location = new System.Drawing.Point(390, 533);
+            this.btnCopyToClipboard.Location = new System.Drawing.Point(390, 516);
             this.btnCopyToClipboard.Name = "btnCopyToClipboard";
             this.btnCopyToClipboard.Size = new System.Drawing.Size(120, 35);
             this.btnCopyToClipboard.TabIndex = 9;
@@ -312,7 +316,7 @@
             // 
             this.btnSaveAs.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.btnSaveAs.ForeColor = System.Drawing.Color.Black;
-            this.btnSaveAs.Location = new System.Drawing.Point(530, 533);
+            this.btnSaveAs.Location = new System.Drawing.Point(529, 517);
             this.btnSaveAs.Name = "btnSaveAs";
             this.btnSaveAs.Size = new System.Drawing.Size(120, 35);
             this.btnSaveAs.TabIndex = 10;
@@ -324,7 +328,7 @@
             // 
             this.btnPrintToFile.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
             this.btnPrintToFile.ForeColor = System.Drawing.Color.Black;
-            this.btnPrintToFile.Location = new System.Drawing.Point(670, 533);
+            this.btnPrintToFile.Location = new System.Drawing.Point(670, 517);
             this.btnPrintToFile.Name = "btnPrintToFile";
             this.btnPrintToFile.Size = new System.Drawing.Size(120, 35);
             this.btnPrintToFile.TabIndex = 11;
@@ -340,14 +344,10 @@
             this.Controls.Add(this.btnPrintToFile);
             this.Controls.Add(this.btnSaveAs);
             this.Controls.Add(this.btnCopyToClipboard);
-            this.Controls.Add(this.btnClearVelocity);
-            this.Controls.Add(this.btnCalculateFromVelocity);
             this.Controls.Add(this.grpVelocityInput);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.lblTitle);
             this.Controls.Add(this.grpResults);
-            this.Controls.Add(this.btnClear);
-            this.Controls.Add(this.btnCalculate);
             this.Controls.Add(this.grpInput);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
