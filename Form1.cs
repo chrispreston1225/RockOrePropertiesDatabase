@@ -130,16 +130,16 @@ namespace SeismicWaveCalculator
                     return;
                 }
 
-                // Convert GPa to Pa for calculations (1 GPa = 1e9 Pa)
-                double youngsModulus = youngsModulusGPa * 1e9;
+                // Convert GPa to Pa for velocity calculations only (1 GPa = 1e9 Pa)
+                double youngsModulusPa = youngsModulusGPa * 1e9;
 
                 // Calculate S-wave velocity (Vs) from Young's modulus and Poisson's ratio
                 // Vs = sqrt(E / (2 * ρ * (1 + ν)))
-                double vs = Math.Sqrt(youngsModulus / (2 * density * (1 + poissonsRatio)));
+                double vs = Math.Sqrt(youngsModulusPa / (2 * density * (1 + poissonsRatio)));
 
                 // Calculate P-wave velocity (Vp) from Young's modulus and Poisson's ratio
                 // Vp = sqrt(E * (1 - ν) / (ρ * (1 + ν) * (1 - 2ν)))
-                double vp = Math.Sqrt(youngsModulus * (1 - poissonsRatio) / (density * (1 + poissonsRatio) * (1 - 2 * poissonsRatio)));
+                double vp = Math.Sqrt(youngsModulusPa * (1 - poissonsRatio) / (density * (1 + poissonsRatio) * (1 - 2 * poissonsRatio)));
 
                 // Validate calculated wave velocities
                 if (vp < 2500 || vp > 7000)
@@ -162,13 +162,17 @@ namespace SeismicWaveCalculator
                 double travelTimeS = distance > 0 ? distance / vs : 0;
                 double timeDifference = travelTimeS - travelTimeP;
 
-                // Calculate bulk modulus from Young's modulus and Poisson's ratio
-                double bulkModulus = youngsModulus / (3 * (1 - 2 * poissonsRatio));
-                double bulkModulusGPa = bulkModulus / 1e9;
+                // Calculate bulk modulus from Young's modulus and Poisson's ratio (in GPa)
+                double bulkModulusGPa = youngsModulusGPa / (3 * (1 - 2 * poissonsRatio));
 
-                // Calculate shear modulus from Young's modulus and Poisson's ratio
-                double shearModulus = youngsModulus / (2 * (1 + poissonsRatio));
-                double shearModulusGPa = shearModulus / 1e9;
+                // Calculate shear modulus from Young's modulus and Poisson's ratio (in GPa)
+                double shearModulusGPa = youngsModulusGPa / (2 * (1 + poissonsRatio));
+
+                // Calculate Lamé's first parameter (λ) (in GPa)
+                double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
+
+                // Calculate P-wave modulus (M = λ + 2μ = K + 4/3μ) (in GPa)
+                double pWaveModulusGPa = lameFirstParameterGPa + 2 * shearModulusGPa;
 
                 // Display results with bold red headers
                 AppendBoldText("=== WAVE VELOCITY CALCULATION ===\n\n");
@@ -180,6 +184,13 @@ namespace SeismicWaveCalculator
                 AppendBoldText("Calculated Moduli:\n");
                 AppendNormalText($"  Bulk Modulus: {bulkModulusGPa:F2} GPa\n");
                 AppendNormalText($"  Shear Modulus: {shearModulusGPa:F2} GPa\n\n");
+                
+                AppendBoldText("Stiffness Properties:\n");
+                AppendNormalText($"  Bulk Stiffness (K): {bulkModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Shear Stiffness (G): {shearModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Lamé's First Parameter (λ): {lameFirstParameterGPa:F2} GPa\n");
+                AppendNormalText($"  P-Wave Modulus (M): {pWaveModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Young's Modulus (E): {youngsModulusGPa:F2} GPa\n\n");
                 
                 AppendBoldText("Wave Velocities:\n");
                 AppendNormalText($"  P-Wave Velocity (Vp): {vp:F2} m/s\n");
@@ -288,20 +299,24 @@ namespace SeismicWaveCalculator
                 // ν = (Vp² - 2Vs²) / (2(Vp² - Vs²))
                 double poissonsRatio = (vp * vp - 2 * vs * vs) / (2 * (vp * vp - vs * vs));
 
-                // Calculate shear modulus from S-wave velocity
+                // Calculate shear modulus from S-wave velocity (in Pa, then convert to GPa)
                 // μ = ρ * Vs²
-                double shearModulus = density * vs * vs;
-                double shearModulusGPa = shearModulus / 1e9;
+                double shearModulusPa = density * vs * vs;
+                double shearModulusGPa = shearModulusPa / 1e9;
 
-                // Calculate Young's modulus from shear modulus and Poisson's ratio
+                // Calculate Young's modulus from shear modulus and Poisson's ratio (in GPa)
                 // E = 2μ(1 + ν)
-                double youngsModulus = 2 * shearModulus * (1 + poissonsRatio);
-                double youngsModulusGPa = youngsModulus / 1e9;
+                double youngsModulusGPa = 2 * shearModulusGPa * (1 + poissonsRatio);
 
-                // Calculate bulk modulus from Young's modulus and Poisson's ratio
+                // Calculate bulk modulus from Young's modulus and Poisson's ratio (in GPa)
                 // K = E / (3(1 - 2ν))
-                double bulkModulus = youngsModulus / (3 * (1 - 2 * poissonsRatio));
-                double bulkModulusGPa = bulkModulus / 1e9;
+                double bulkModulusGPa = youngsModulusGPa / (3 * (1 - 2 * poissonsRatio));
+
+                // Calculate Lamé's first parameter (λ) (in GPa)
+                double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
+
+                // Calculate P-wave modulus (M = λ + 2μ = K + 4/3μ) (in GPa)
+                double pWaveModulusGPa = lameFirstParameterGPa + 2 * shearModulusGPa;
 
                 // Propagate calculated properties to the elastic properties input section
                 txtYoungsModulus.Text = youngsModulusGPa.ToString("F2");
@@ -331,7 +346,14 @@ namespace SeismicWaveCalculator
                 AppendNormalText($"  Young's Modulus: {youngsModulusGPa:F2} GPa\n");
                 AppendNormalText($"  Poisson's Ratio: {poissonsRatio:F4}\n");
                 AppendNormalText($"  Bulk Modulus: {bulkModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Shear Modulus: {shearModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Shear Modulus: {shearModulusGPa:F2} GPa\n\n");
+
+                AppendBoldDarkBlueText("Stiffness Properties:\n");
+                AppendNormalText($"  Bulk Stiffness (K): {bulkModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Shear Stiffness (G): {shearModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Lamé's First Parameter (λ): {lameFirstParameterGPa:F2} GPa\n");
+                AppendNormalText($"  P-Wave Modulus (M): {pWaveModulusGPa:F2} GPa\n");
+                AppendNormalText($"  Young's Modulus (E): {youngsModulusGPa:F2} GPa\n");
 
                 // Scroll to top
                 txtResults.Select(0, 0);
@@ -451,6 +473,11 @@ namespace SeismicWaveCalculator
             {
                 MessageBox.Show($"Error printing to file: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
