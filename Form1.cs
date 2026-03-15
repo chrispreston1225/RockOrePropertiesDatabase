@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Printing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,9 +14,14 @@ namespace SeismicWaveCalculator
 {
     public partial class Form1 : Form
     {
+        private PrintDocument printDocument;
+        private string printContent;
+
         public Form1()
         {
             InitializeComponent();
+            printDocument = new PrintDocument();
+            printDocument.PrintPage += new PrintPageEventHandler(PrintDocument_PrintPage);
         }
 
         private void AppendBoldText(string text)
@@ -432,7 +438,7 @@ namespace SeismicWaveCalculator
             }
         }
 
-        private void btnPrintToFile_Click(object sender, EventArgs e)
+        private void btnPrint_Click(object sender, EventArgs e)
         {
             try
             {
@@ -442,37 +448,71 @@ namespace SeismicWaveCalculator
                     return;
                 }
 
-                SaveFileDialog saveFileDialog = new SaveFileDialog();
-                saveFileDialog.Filter = "Text Files (*.txt)|*.txt|Rich Text Format (*.rtf)|*.rtf|All Files (*.*)|*.*";
-                saveFileDialog.DefaultExt = "txt";
-                saveFileDialog.FileName = $"SeismicCalculation_Print_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
-                saveFileDialog.Title = "Print to File";
+                // Prepare the content for printing
+                StringBuilder printBuilder = new StringBuilder();
+                printBuilder.AppendLine("================================================================================");
+                printBuilder.AppendLine("                    SEISMIC WAVE CALCULATOR");
+                printBuilder.AppendLine("                  WITH TIME DISPLACEMENT");
+                printBuilder.AppendLine("================================================================================");
+                printBuilder.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+                printBuilder.AppendLine("================================================================================");
+                printBuilder.AppendLine();
+                printBuilder.AppendLine(txtResults.Text);
+                printBuilder.AppendLine();
+                printBuilder.AppendLine("================================================================================");
+                printBuilder.AppendLine("End of Report");
+                printBuilder.AppendLine("================================================================================");
 
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                printContent = printBuilder.ToString();
+
+                // Show print dialog
+                PrintDialog printDialog = new PrintDialog();
+                printDialog.Document = printDocument;
+
+                if (printDialog.ShowDialog() == DialogResult.OK)
                 {
-                    // Create a formatted output with header and timestamp
-                    StringBuilder printOutput = new StringBuilder();
-                    printOutput.AppendLine("================================================================================");
-                    printOutput.AppendLine("                    SEISMIC WAVE CALCULATOR");
-                    printOutput.AppendLine("                  WITH TIME DISPLACEMENT");
-                    printOutput.AppendLine("================================================================================");
-                    printOutput.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                    printOutput.AppendLine("================================================================================");
-                    printOutput.AppendLine();
-                    printOutput.AppendLine(txtResults.Text);
-                    printOutput.AppendLine();
-                    printOutput.AppendLine("================================================================================");
-                    printOutput.AppendLine("End of Report");
-                    printOutput.AppendLine("================================================================================");
-
-                    File.WriteAllText(saveFileDialog.FileName, printOutput.ToString());
-                    MessageBox.Show($"Results printed to file successfully:\n{saveFileDialog.FileName}", "Print Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    printDocument.Print();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error printing to file: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error printing: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void PrintDocument_PrintPage(object sender, PrintPageEventArgs e)
+        {
+            // Set up fonts
+            Font headerFont = new Font("Arial", 10, FontStyle.Bold);
+            Font bodyFont = new Font("Courier New", 9);
+
+            // Set up brushes
+            Brush brush = Brushes.Black;
+
+            // Set margins
+            float leftMargin = e.MarginBounds.Left;
+            float topMargin = e.MarginBounds.Top;
+            float yPos = topMargin;
+            float lineHeight = bodyFont.GetHeight(e.Graphics);
+
+            // Print the content
+            string[] lines = printContent.Split('\n');
+            
+            foreach (string line in lines)
+            {
+                // Check if we need a new page
+                if (yPos + lineHeight > e.MarginBounds.Bottom)
+                {
+                    e.HasMorePages = true;
+                    return;
+                }
+
+                // Print the line
+                e.Graphics.DrawString(line, bodyFont, brush, leftMargin, yPos);
+                yPos += lineHeight;
+            }
+
+            e.HasMorePages = false;
         }
 
         private void Form1_Load(object sender, EventArgs e)
