@@ -30,7 +30,7 @@ namespace SeismicWaveCalculator
             txtResults.AppendText(text);
             int end = txtResults.TextLength;
             txtResults.Select(start, end - start);
-            txtResults.SelectionFont = new Font(txtResults.Font, FontStyle.Bold);
+            txtResults.SelectionFont = new Font("Microsoft Sans Serif", 8F, FontStyle.Bold);
             txtResults.SelectionColor = Color.Red;
             txtResults.Select(end, 0);
             txtResults.SelectionColor = txtResults.ForeColor; // Reset to default color
@@ -42,7 +42,7 @@ namespace SeismicWaveCalculator
             txtResults.AppendText(text);
             int end = txtResults.TextLength;
             txtResults.Select(start, end - start);
-            txtResults.SelectionFont = new Font(txtResults.Font, FontStyle.Bold);
+            txtResults.SelectionFont = new Font("Microsoft Sans Serif", 8F, FontStyle.Bold);
             txtResults.SelectionColor = Color.DarkBlue;
             txtResults.Select(end, 0);
             txtResults.SelectionColor = txtResults.ForeColor; // Reset to default color
@@ -234,12 +234,31 @@ namespace SeismicWaveCalculator
 
         private void btnClear_Click(object sender, EventArgs e)
         {
-            txtYoungsModulus.Clear();
-            txtPoissonsRatio.Clear();
-            txtDensity.Clear();
-            txtDistance.Clear();
-            txtResults.Clear();
-            txtYoungsModulus.Focus();
+            DialogResult result = MessageBox.Show(
+                "Do you want to clear all fields in the Calculate Wave Velocities section?",
+                "Confirm Clear",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                // User clicked Yes - clear all textboxes
+                txtYoungsModulus.Clear();
+                txtPoissonsRatio.Clear();
+                txtDensity.Clear();
+                txtDistance.Clear();
+                txtResults.Clear();
+                txtYoungsModulus.Focus();
+            }
+            else
+            {
+                // User clicked No - set to default values with 3 decimal places
+                txtYoungsModulus.Text = "60.000";
+                txtPoissonsRatio.Text = "0.350";
+                txtDensity.Text = "2700.000";
+                txtDistance.Text = "1.000";
+                txtYoungsModulus.Focus();
+            }
         }
 
         private void btnCalculateFromVelocity_Click(object sender, EventArgs e)
@@ -429,7 +448,27 @@ namespace SeismicWaveCalculator
                     {
                         File.WriteAllText(saveFileDialog.FileName, txtResults.Text);
                     }
+                    
                     MessageBox.Show($"Results saved successfully to:\n{saveFileDialog.FileName}", "Save Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Ask if user wants to open the saved file
+                    DialogResult openFile = MessageBox.Show(
+                        "Do you want to open the saved file?",
+                        "Open File",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (openFile == DialogResult.Yes)
+                    {
+                        try
+                        {
+                            System.Diagnostics.Process.Start(saveFileDialog.FileName);
+                        }
+                        catch (Exception openEx)
+                        {
+                            MessageBox.Show($"Error opening file: {openEx.Message}", "Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    }
                 }
             }
             catch (Exception ex)

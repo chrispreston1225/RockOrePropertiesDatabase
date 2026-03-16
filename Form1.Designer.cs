@@ -74,7 +74,7 @@
             this.grpInput.Controls.Add(this.lblYoungsModulus);
             this.grpInput.Controls.Add(this.btnCalculate);
             this.grpInput.Controls.Add(this.btnClear);
-            this.grpInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
+            this.grpInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
             this.grpInput.Location = new System.Drawing.Point(12, 76);
             this.grpInput.Name = "grpInput";
             this.grpInput.Size = new System.Drawing.Size(360, 171);
@@ -89,6 +89,7 @@
             this.txtDistance.Name = "txtDistance";
             this.txtDistance.Size = new System.Drawing.Size(150, 21);
             this.txtDistance.TabIndex = 7;
+            this.txtDistance.Text = "1.000";
             // 
             // txtDensity
             // 
@@ -97,6 +98,7 @@
             this.txtDensity.Name = "txtDensity";
             this.txtDensity.Size = new System.Drawing.Size(150, 21);
             this.txtDensity.TabIndex = 6;
+            this.txtDensity.Text = "2700.000";
             // 
             // txtPoissonsRatio
             // 
@@ -105,6 +107,7 @@
             this.txtPoissonsRatio.Name = "txtPoissonsRatio";
             this.txtPoissonsRatio.Size = new System.Drawing.Size(150, 21);
             this.txtPoissonsRatio.TabIndex = 5;
+            this.txtPoissonsRatio.Text = "0.350";
             // 
             // txtYoungsModulus
             // 
@@ -113,6 +116,7 @@
             this.txtYoungsModulus.Name = "txtYoungsModulus";
             this.txtYoungsModulus.Size = new System.Drawing.Size(150, 21);
             this.txtYoungsModulus.TabIndex = 4;
+            this.txtYoungsModulus.Text = "60.000";
             // 
             // lblDistance
             // 
@@ -162,7 +166,7 @@
             this.btnCalculate.Name = "btnCalculate";
             this.btnCalculate.Size = new System.Drawing.Size(153, 35);
             this.btnCalculate.TabIndex = 1;
-            this.btnCalculate.Text = "Calculate";
+            this.btnCalculate.Text = "&Calculate";
             this.btnCalculate.UseVisualStyleBackColor = true;
             this.btnCalculate.Click += new System.EventHandler(this.btnCalculate_Click);
             // 
@@ -187,7 +191,7 @@
             this.grpResults.Size = new System.Drawing.Size(400, 497);
             this.grpResults.TabIndex = 3;
             this.grpResults.TabStop = false;
-            this.grpResults.Text = "Results";
+            this.grpResults.Text = "Dynamic Results";
             // 
             // txtResults
             // 
@@ -234,7 +238,7 @@
             this.grpVelocityInput.Controls.Add(this.lblVelocityDensity);
             this.grpVelocityInput.Controls.Add(this.lblSWaveVelocity);
             this.grpVelocityInput.Controls.Add(this.lblPWaveVelocity);
-            this.grpVelocityInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F);
+            this.grpVelocityInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F);
             this.grpVelocityInput.Location = new System.Drawing.Point(12, 253);
             this.grpVelocityInput.Name = "grpVelocityInput";
             this.grpVelocityInput.Size = new System.Drawing.Size(360, 147);
@@ -286,7 +290,7 @@
             this.btnCalculateFromVelocity.Name = "btnCalculateFromVelocity";
             this.btnCalculateFromVelocity.Size = new System.Drawing.Size(153, 35);
             this.btnCalculateFromVelocity.TabIndex = 1;
-            this.btnCalculateFromVelocity.Text = "Calculate";
+            this.btnCalculateFromVelocity.Text = "&Calculate";
             this.btnCalculateFromVelocity.UseVisualStyleBackColor = true;
             this.btnCalculateFromVelocity.Click += new System.EventHandler(this.btnCalculateFromVelocity_Click);
             // 
