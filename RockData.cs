@@ -1,0 +1,41 @@
+using System;
+
+namespace SeismicWaveCalculator
+{
+    public class RockData
+    {
+        public int Id { get; set; }
+        
+        // Rock/Ore Information
+        public string RockName { get; set; }
+        public string Alias { get; set; }
+        public string RockType { get; set; }
+        public string InfoSource { get; set; }
+        
+        // Geology and Structure
+        public double? GeologyDensity { get; set; }
+        public double? RMR { get; set; }
+        public double? RQD { get; set; }
+        public double? SpecificDensity { get; set; }
+        public double? JRC { get; set; }
+        
+        // Dynamic Characteristics
+        public double? DynamicYoungsModulus { get; set; }
+        public double? DynamicBulkModulus { get; set; }
+        public double? DynamicShearModulus { get; set; }
+        public double? DynamicPoissonsRatio { get; set; }
+        public double? FractureIndex { get; set; }
+        public double? InSituCrackVelocity { get; set; }
+        
+        // Local Strengths
+        public double? StaticTensile { get; set; }
+        public double? StaticCompressive { get; set; }
+        public double? DynamicTensile { get; set; }
+        public double? DynamicCompressive { get; set; }
+        public double? InSituTensile { get; set; }
+        public double? InSituCompressive { get; set; }
+        
+        public DateTime DateCreated { get; set; }
+        public DateTime DateModified { get; set; }
+    }
+}

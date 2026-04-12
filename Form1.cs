@@ -16,41 +16,76 @@ namespace SeismicWaveCalculator
     {
         private PrintDocument printDocument;
         private string printContent;
+        private DatabaseHelper dbHelper;
+        private RockData currentRecord;
+        private bool isUpdatingComboBox = false;
 
         public Form1()
         {
             InitializeComponent();
             printDocument = new PrintDocument();
             printDocument.PrintPage += new PrintPageEventHandler(PrintDocument_PrintPage);
+            InitializeDataGridView();
+            dbHelper = new DatabaseHelper();
+            LoadSavedRecords();
+        }
+
+        private void InitializeDataGridView()
+        {
+            dgvResults.ColumnCount = 3;
+            dgvResults.Columns[0].Name = "Parameters";
+            dgvResults.Columns[0].Width = 200;
+            dgvResults.Columns[1].Name = "Values";
+            dgvResults.Columns[1].Width = 100;
+            dgvResults.Columns[1].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvResults.Columns[2].Name = "Units";
+            dgvResults.Columns[2].Width = 80;
+            dgvResults.DefaultCellStyle.Font = new Font("Calibri", 9F);
+            dgvResults.DefaultCellStyle.ForeColor = Color.Black;
+            dgvResults.DefaultCellStyle.Padding = new Padding(2, 0, 2, 0);
+            dgvResults.RowTemplate.Height = 18;
+            dgvResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvResults.MultiSelect = false;
+            dgvResults.AllowUserToResizeRows = false;
+            dgvResults.RowHeadersVisible = false;
+        }
+
+        private void AddHeaderRow(string text, Color color)
+        {
+            int rowIndex = dgvResults.Rows.Add(text, "", "");
+            dgvResults.Rows[rowIndex].DefaultCellStyle.Font = new Font("Calibri", 9F, FontStyle.Bold);
+            dgvResults.Rows[rowIndex].DefaultCellStyle.ForeColor = color;
+        }
+
+        private void AddHeaderRow(string text, Color color, float fontSize)
+        {
+            int rowIndex = dgvResults.Rows.Add(text, "", "");
+            dgvResults.Rows[rowIndex].DefaultCellStyle.Font = new Font("Calibri", fontSize, FontStyle.Bold);
+            dgvResults.Rows[rowIndex].DefaultCellStyle.ForeColor = color;
+        }
+
+        private void AddDataRow(string parameter, string value, string units)
+        {
+            dgvResults.Rows.Add(parameter, value, units);
+        }
+
+        private void AddBlankRow()
+        {
+            dgvResults.Rows.Add("", "", "");
         }
 
         private void AppendBoldText(string text)
         {
-            int start = txtResults.TextLength;
-            txtResults.AppendText(text);
-            int end = txtResults.TextLength;
-            txtResults.Select(start, end - start);
-            txtResults.SelectionFont = new Font("Microsoft Sans Serif", 8F, FontStyle.Bold);
-            txtResults.SelectionColor = Color.Red;
-            txtResults.Select(end, 0);
-            txtResults.SelectionColor = txtResults.ForeColor; // Reset to default color
+            AddHeaderRow(text.TrimEnd('\n'), Color.Red);
         }
 
         private void AppendBoldDarkBlueText(string text)
         {
-            int start = txtResults.TextLength;
-            txtResults.AppendText(text);
-            int end = txtResults.TextLength;
-            txtResults.Select(start, end - start);
-            txtResults.SelectionFont = new Font("Microsoft Sans Serif", 8F, FontStyle.Bold);
-            txtResults.SelectionColor = Color.DarkBlue;
-            txtResults.Select(end, 0);
-            txtResults.SelectionColor = txtResults.ForeColor; // Reset to default color
+            AddHeaderRow(text.TrimEnd('\n'), Color.DarkBlue);
         }
 
         private void AppendNormalText(string text)
         {
-            txtResults.AppendText(text);
         }
 
         private void btnCalculate_Click(object sender, EventArgs e)
@@ -58,7 +93,7 @@ namespace SeismicWaveCalculator
             try
             {
                 // Clear previous results
-                txtResults.Clear();
+                dgvResults.Rows.Clear();
 
                 // Get input values
                 if (!double.TryParse(txtYoungsModulus.Text, out double youngsModulusGPa))
@@ -163,16 +198,17 @@ namespace SeismicWaveCalculator
                 txtSWaveVelocity.Text = vs.ToString("F2");
                 txtVelocityDensity.Text = density.ToString("F2");
 
-                // Calculate travel times if distance is provided
-                double travelTimeP = distance > 0 ? distance / vp : 0;
-                double travelTimeS = distance > 0 ? distance / vs : 0;
-                double timeDifference = travelTimeS - travelTimeP;
-
                 // Calculate bulk modulus from Young's modulus and Poisson's ratio (in GPa)
                 double bulkModulusGPa = youngsModulusGPa / (3 * (1 - 2 * poissonsRatio));
 
                 // Calculate shear modulus from Young's modulus and Poisson's ratio (in GPa)
                 double shearModulusGPa = youngsModulusGPa / (2 * (1 + poissonsRatio));
+
+                // Propagate values to Dynamic Characteristics groupbox
+                txtDynamicYoungsModulus.Text = youngsModulusGPa.ToString("F2");
+                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
+                txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
 
                 // Calculate Lamé's first parameter (λ) (in GPa)
                 double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
@@ -180,41 +216,57 @@ namespace SeismicWaveCalculator
                 // Calculate P-wave modulus (M = λ + 2μ = K + 4/3μ) (in GPa)
                 double pWaveModulusGPa = lameFirstParameterGPa + 2 * shearModulusGPa;
 
-                // Display results with bold red headers
-                AppendBoldText("=== WAVE VELOCITY CALCULATION ===\n\n");
-                AppendBoldText("Input Parameters:\n");
-                AppendNormalText($"  Young's Modulus: {youngsModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Poisson's Ratio: {poissonsRatio:F4}\n");
-                AppendNormalText($"  Density: {density:F2} kg/m³\n\n");
-                
-                AppendBoldText("Calculated Moduli:\n");
-                AppendNormalText($"  Bulk Modulus: {bulkModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Shear Modulus: {shearModulusGPa:F2} GPa\n\n");
-                
-                AppendBoldText("Stiffness Properties:\n");
-                AppendNormalText($"  Bulk Stiffness (K): {bulkModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Shear Stiffness (G): {shearModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Lamé's First Parameter (λ): {lameFirstParameterGPa:F2} GPa\n");
-                AppendNormalText($"  P-Wave Modulus (M): {pWaveModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Young's Modulus (E): {youngsModulusGPa:F2} GPa\n\n");
-                
-                AppendBoldText("Wave Velocities:\n");
-                AppendNormalText($"  P-Wave Velocity (Vp): {vp:F2} m/s\n");
-                AppendNormalText($"  S-Wave Velocity (Vs): {vs:F2} m/s\n");
-                AppendNormalText($"  Vp/Vs Ratio: {(vp / vs):F3}\n\n");
+                // Display results with bold black headers
+                AddHeaderRow("DYNAMIC TEST RESULTS", Color.Black, 10F);
+                AddBlankRow();
+                AddHeaderRow("Input Parameters:", Color.Black);
+                AddDataRow("  Young's Modulus:", $"{youngsModulusGPa:F2}", "GPa");
+                AddDataRow("  Poisson's Ratio:", $"{poissonsRatio:F4}", "");
+                AddDataRow("  Density:", $"{density:F2}", "kg/m³");
+                AddBlankRow();
 
+                AddHeaderRow("Calculated Moduli:", Color.Black);
+                AddDataRow("  Bulk Modulus:", $"{bulkModulusGPa:F2}", "GPa");
+                AddDataRow("  Shear Modulus:", $"{shearModulusGPa:F2}", "GPa");
+                AddBlankRow();
+
+                AddHeaderRow("Stiffness Properties:", Color.Black);
+                AddDataRow("  Bulk Stiffness (K):", $"{bulkModulusGPa:F2}", "GPa");
+                AddDataRow("  Shear Stiffness (G):", $"{shearModulusGPa:F2}", "GPa");
+                AddDataRow("  Lamé's First Parameter (λ):", $"{lameFirstParameterGPa:F2}", "GPa");
+                AddDataRow("  P-Wave Modulus (M):", $"{pWaveModulusGPa:F2}", "GPa");
+                AddDataRow("  Young's Modulus (E):", $"{youngsModulusGPa:F2}", "GPa");
+                AddBlankRow();
+
+                AddHeaderRow("Wave Velocities:", Color.Black);
+                AddDataRow("  P-Wave Velocity (Vp):", $"{vp:F2}", "m/s");
+                AddDataRow("  S-Wave Velocity (Vs):", $"{vs:F2}", "m/s");
+                AddDataRow("  Vp/Vs Ratio:", $"{(vp / vs):F3}", "");
+                AddBlankRow();
+
+                // Calculate travel times if distance is provided
                 if (distance > 0)
                 {
-                    AppendBoldText("Travel Times:\n");
-                    AppendNormalText($"  Distance: {distance:F2} m\n");
-                    AppendNormalText($"  P-Wave Travel Time: {travelTimeP:F6} seconds\n");
-                    AppendNormalText($"  S-Wave Travel Time: {travelTimeS:F6} seconds\n");
-                    AppendNormalText($"  Time Difference (S-P): {timeDifference:F6} seconds\n");
+                    // Calculate single trip and round trip times for P-wave
+                    double pWaveSingleTrip = distance / vp;
+                    double pWaveRoundTrip = (2 * distance) / vp;
+
+                    // Calculate single trip and round trip times for S-wave
+                    double sWaveSingleTrip = distance / vs;
+                    double sWaveRoundTrip = (2 * distance) / vs;
+
+                    AddHeaderRow("Travel Times:", Color.Black);
+                    AddDataRow("  Distance:", $"{distance:F2}", "m");
+                    AddBlankRow();
+                    AddDataRow("  P-Wave Single Trip:", $"{pWaveSingleTrip:F6}", "seconds");
+                    AddDataRow("  P-Wave Round Trip:", $"{pWaveRoundTrip:F6}", "seconds");
+                    AddBlankRow();
+                    AddDataRow("  S-Wave Single Trip:", $"{sWaveSingleTrip:F6}", "seconds");
+                    AddDataRow("  S-Wave Round Trip:", $"{sWaveRoundTrip:F6}", "seconds");
                 }
 
-                // Scroll to top
-                txtResults.Select(0, 0);
-                txtResults.ScrollToCaret();
+                // Set focus to Rock/Ore Name textbox
+                txtRockName.Focus();
             }
             catch (FormatException)
             {
@@ -247,7 +299,7 @@ namespace SeismicWaveCalculator
                 txtPoissonsRatio.Clear();
                 txtDensity.Clear();
                 txtDistance.Clear();
-                txtResults.Clear();
+                dgvResults.Rows.Clear();
                 txtYoungsModulus.Focus();
             }
             else
@@ -266,7 +318,7 @@ namespace SeismicWaveCalculator
             try
             {
                 // Clear previous results
-                txtResults.Clear();
+                dgvResults.Rows.Clear();
 
                 // Get input values
                 if (!double.TryParse(txtPWaveVelocity.Text, out double vp))
@@ -348,6 +400,12 @@ namespace SeismicWaveCalculator
                 txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
                 txtDensity.Text = density.ToString("F2");
 
+                // Propagate values to Dynamic Characteristics groupbox
+                txtDynamicYoungsModulus.Text = youngsModulusGPa.ToString("F2");
+                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
+                txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
+
                 // Validate calculated properties
                 if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
                 {
@@ -359,30 +417,56 @@ namespace SeismicWaveCalculator
                     MessageBox.Show($"Calculated Poisson's Ratio ({poissonsRatio:F4}) is outside the expected range (0.05-0.40).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
-                // Display results with bold dark blue headers
-                AppendBoldDarkBlueText("=== ELASTIC PROPERTIES CALCULATION ===\n\n");
-                AppendBoldDarkBlueText("Input Parameters:\n");
-                AppendNormalText($"  P-Wave Velocity (Vp): {vp:F2} m/s\n");
-                AppendNormalText($"  S-Wave Velocity (Vs): {vs:F2} m/s\n");
-                AppendNormalText($"  Density: {density:F2} kg/m³\n");
-                AppendNormalText($"  Vp/Vs Ratio: {(vp / vs):F3}\n\n");
+                // Display results with bold black headers
+                AddHeaderRow("ELASTIC PROPERTIES CALCULATION", Color.Black);
+                AddBlankRow();
+                AddHeaderRow("Input Parameters:", Color.Black);
+                AddDataRow("  P-Wave Velocity (Vp):", $"{vp:F2}", "m/s");
+                AddDataRow("  S-Wave Velocity (Vs):", $"{vs:F2}", "m/s");
+                AddDataRow("  Density:", $"{density:F2}", "kg/m³");
+                AddDataRow("  Vp/Vs Ratio:", $"{(vp / vs):F3}", "");
+                AddBlankRow();
 
-                AppendBoldDarkBlueText("Calculated Elastic Properties:\n");
-                AppendNormalText($"  Young's Modulus: {youngsModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Poisson's Ratio: {poissonsRatio:F4}\n");
-                AppendNormalText($"  Bulk Modulus: {bulkModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Shear Modulus: {shearModulusGPa:F2} GPa\n\n");
+                AddHeaderRow("Calculated Elastic Properties:", Color.Black);
+                AddDataRow("  Young's Modulus:", $"{youngsModulusGPa:F2}", "GPa");
+                AddDataRow("  Poisson's Ratio:", $"{poissonsRatio:F4}", "");
+                AddDataRow("  Bulk Modulus:", $"{bulkModulusGPa:F2}", "GPa");
+                AddDataRow("  Shear Modulus:", $"{shearModulusGPa:F2}", "GPa");
+                AddBlankRow();
 
-                AppendBoldDarkBlueText("Stiffness Properties:\n");
-                AppendNormalText($"  Bulk Stiffness (K): {bulkModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Shear Stiffness (G): {shearModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Lamé's First Parameter (λ): {lameFirstParameterGPa:F2} GPa\n");
-                AppendNormalText($"  P-Wave Modulus (M): {pWaveModulusGPa:F2} GPa\n");
-                AppendNormalText($"  Young's Modulus (E): {youngsModulusGPa:F2} GPa\n");
+                AddHeaderRow("Stiffness Properties:", Color.Black);
+                AddDataRow("  Bulk Stiffness (K):", $"{bulkModulusGPa:F2}", "GPa");
+                AddDataRow("  Shear Stiffness (G):", $"{shearModulusGPa:F2}", "GPa");
+                AddDataRow("  Lamé's First Parameter (λ):", $"{lameFirstParameterGPa:F2}", "GPa");
+                AddDataRow("  P-Wave Modulus (M):", $"{pWaveModulusGPa:F2}", "GPa");
+                AddDataRow("  Young's Modulus (E):", $"{youngsModulusGPa:F2}", "GPa");
 
-                // Scroll to top
-                txtResults.Select(0, 0);
-                txtResults.ScrollToCaret();
+                // Calculate travel times if distance to face is provided
+                if (!string.IsNullOrWhiteSpace(txtDistanceToFace.Text) && 
+                    double.TryParse(txtDistanceToFace.Text, out double distanceToFace) && 
+                    distanceToFace > 0)
+                {
+                    // Calculate single trip and round trip times for P-wave
+                    double pWaveSingleTrip = distanceToFace / vp;
+                    double pWaveRoundTrip = (2 * distanceToFace) / vp;
+
+                    // Calculate single trip and round trip times for S-wave
+                    double sWaveSingleTrip = distanceToFace / vs;
+                    double sWaveRoundTrip = (2 * distanceToFace) / vs;
+
+                    AddBlankRow();
+                    AddHeaderRow("Travel Times to Open Face:", Color.Black);
+                    AddDataRow("  Distance to Open Face:", $"{distanceToFace:F2}", "m");
+                    AddBlankRow();
+                    AddDataRow("  P-Wave Single Trip:", $"{pWaveSingleTrip:F6}", "seconds");
+                    AddDataRow("  P-Wave Round Trip:", $"{pWaveRoundTrip:F6}", "seconds");
+                    AddBlankRow();
+                    AddDataRow("  S-Wave Single Trip:", $"{sWaveSingleTrip:F6}", "seconds");
+                    AddDataRow("  S-Wave Round Trip:", $"{sWaveRoundTrip:F6}", "seconds");
+                }
+
+                // Set focus to Rock/Ore Name textbox
+                txtRockName.Focus();
             }
             catch (FormatException)
             {
@@ -399,7 +483,7 @@ namespace SeismicWaveCalculator
             txtPWaveVelocity.Clear();
             txtSWaveVelocity.Clear();
             txtVelocityDensity.Clear();
-            txtResults.Clear();
+            dgvResults.Rows.Clear();
             txtPWaveVelocity.Focus();
         }
 
@@ -407,13 +491,33 @@ namespace SeismicWaveCalculator
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(txtResults.Text))
+                if (dgvResults.Rows.Count == 0)
                 {
                     MessageBox.Show("No results to copy. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
-                Clipboard.SetText(txtResults.Text);
+                StringBuilder sb = new StringBuilder();
+                foreach (DataGridViewRow row in dgvResults.Rows)
+                {
+                    if (row.Cells[0].Value != null)
+                    {
+                        sb.Append(row.Cells[0].Value.ToString());
+                        if (row.Cells[1].Value != null && !string.IsNullOrEmpty(row.Cells[1].Value.ToString()))
+                        {
+                            sb.Append(" ");
+                            sb.Append(row.Cells[1].Value.ToString());
+                        }
+                        if (row.Cells[2].Value != null && !string.IsNullOrEmpty(row.Cells[2].Value.ToString()))
+                        {
+                            sb.Append(" ");
+                            sb.Append(row.Cells[2].Value.ToString());
+                        }
+                        sb.AppendLine();
+                    }
+                }
+
+                Clipboard.SetText(sb.ToString());
                 MessageBox.Show("Results copied to clipboard successfully.", "Copy Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -426,29 +530,42 @@ namespace SeismicWaveCalculator
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(txtResults.Text))
+                if (dgvResults.Rows.Count == 0)
                 {
                     MessageBox.Show("No results to save. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
-                saveFileDialog.Filter = "Text Files (*.txt)|*.txt|Rich Text Format (*.rtf)|*.rtf|All Files (*.*)|*.*";
+                saveFileDialog.Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
                 saveFileDialog.DefaultExt = "txt";
                 saveFileDialog.FileName = $"SeismicCalculation_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
                 saveFileDialog.Title = "Save Results As";
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    if (saveFileDialog.FileName.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase))
+                    StringBuilder sb = new StringBuilder();
+                    foreach (DataGridViewRow row in dgvResults.Rows)
                     {
-                        txtResults.SaveFile(saveFileDialog.FileName, RichTextBoxStreamType.RichText);
+                        if (row.Cells[0].Value != null)
+                        {
+                            sb.Append(row.Cells[0].Value.ToString());
+                            if (row.Cells[1].Value != null && !string.IsNullOrEmpty(row.Cells[1].Value.ToString()))
+                            {
+                                sb.Append(" ");
+                                sb.Append(row.Cells[1].Value.ToString());
+                            }
+                            if (row.Cells[2].Value != null && !string.IsNullOrEmpty(row.Cells[2].Value.ToString()))
+                            {
+                                sb.Append(" ");
+                                sb.Append(row.Cells[2].Value.ToString());
+                            }
+                            sb.AppendLine();
+                        }
                     }
-                    else
-                    {
-                        File.WriteAllText(saveFileDialog.FileName, txtResults.Text);
-                    }
-                    
+
+                    File.WriteAllText(saveFileDialog.FileName, sb.ToString());
+
                     MessageBox.Show($"Results saved successfully to:\n{saveFileDialog.FileName}", "Save Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     // Ask if user wants to open the saved file
@@ -481,7 +598,7 @@ namespace SeismicWaveCalculator
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(txtResults.Text))
+                if (dgvResults.Rows.Count == 0)
                 {
                     MessageBox.Show("No results to print. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
@@ -496,7 +613,26 @@ namespace SeismicWaveCalculator
                 printBuilder.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
                 printBuilder.AppendLine("================================================================================");
                 printBuilder.AppendLine();
-                printBuilder.AppendLine(txtResults.Text);
+
+                foreach (DataGridViewRow row in dgvResults.Rows)
+                {
+                    if (row.Cells[0].Value != null)
+                    {
+                        printBuilder.Append(row.Cells[0].Value.ToString());
+                        if (row.Cells[1].Value != null && !string.IsNullOrEmpty(row.Cells[1].Value.ToString()))
+                        {
+                            printBuilder.Append(" ");
+                            printBuilder.Append(row.Cells[1].Value.ToString());
+                        }
+                        if (row.Cells[2].Value != null && !string.IsNullOrEmpty(row.Cells[2].Value.ToString()))
+                        {
+                            printBuilder.Append(" ");
+                            printBuilder.Append(row.Cells[2].Value.ToString());
+                        }
+                        printBuilder.AppendLine();
+                    }
+                }
+
                 printBuilder.AppendLine();
                 printBuilder.AppendLine("================================================================================");
                 printBuilder.AppendLine("End of Report");
@@ -557,6 +693,311 @@ namespace SeismicWaveCalculator
         private void Form1_Load(object sender, EventArgs e)
         {
 
+        }
+
+        private void lblTitle_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtRockName_TextChanged(object sender, EventArgs e)
+        {
+            // Prevent re-entrancy
+            if (isUpdatingComboBox)
+                return;
+
+            // If user starts typing and no record is loaded, clear combobox selection
+            if (currentRecord == null)
+            {
+                try
+                {
+                    isUpdatingComboBox = true;
+
+                    // Clear selection to indicate new record mode
+                    if (cboSavedRecords.SelectedIndex != -1)
+                    {
+                        cboSavedRecords.SelectedIndex = -1;
+                    }
+                }
+                finally
+                {
+                    isUpdatingComboBox = false;
+                }
+            }
+        }
+
+        // Database Methods
+        private void LoadSavedRecords()
+        {
+            try
+            {
+                List<RockData> records = dbHelper.GetAllRockData();
+                cboSavedRecords.Items.Clear();
+
+                foreach (var record in records)
+                {
+                    string displayText = $"{record.RockName ?? "Unnamed"} - {record.DateModified:yyyy-MM-dd HH:mm}";
+                    cboSavedRecords.Items.Add(new ComboBoxItem { Text = displayText, Value = record.Id });
+                }
+
+                // No default selection - start in new record mode
+                cboSavedRecords.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading saved records: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void cboSavedRecords_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // Prevent re-entrancy during combobox updates
+            if (isUpdatingComboBox)
+                return;
+
+            if (cboSavedRecords.SelectedIndex >= 0 && cboSavedRecords.SelectedItem is ComboBoxItem)
+            {
+                var item = (ComboBoxItem)cboSavedRecords.SelectedItem;
+                LoadRecord(item.Value);
+            }
+            else if (cboSavedRecords.SelectedIndex == -1)
+            {
+                // No selection - new record mode
+                // Only clear if not currently typing
+                if (currentRecord != null)
+                {
+                    ClearAllFields();
+                }
+            }
+        }
+
+        private void btnAddRecord_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                RockData newRecord = GetRockDataFromForm();
+                newRecord.DateCreated = DateTime.Now;
+                newRecord.DateModified = DateTime.Now;
+
+                int newId = dbHelper.AddRockData(newRecord);
+
+                MessageBox.Show($"Record added successfully!\nRecord ID: {newId}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                LoadSavedRecords();
+
+                // Select the newly added record
+                for (int i = 0; i < cboSavedRecords.Items.Count; i++)
+                {
+                    if (cboSavedRecords.Items[i] is ComboBoxItem item && item.Value == newId)
+                    {
+                        cboSavedRecords.SelectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error adding record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnSaveRecord_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (currentRecord == null || currentRecord.Id == 0)
+                {
+                    MessageBox.Show("Please select a record to update or use ADD to create a new record.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                RockData updatedRecord = GetRockDataFromForm();
+                updatedRecord.Id = currentRecord.Id;
+                updatedRecord.DateCreated = currentRecord.DateCreated;
+                updatedRecord.DateModified = DateTime.Now;
+
+                bool success = dbHelper.UpdateRockData(updatedRecord);
+
+                if (success)
+                {
+                    MessageBox.Show("Record updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadSavedRecords();
+                }
+                else
+                {
+                    MessageBox.Show("Failed to update record.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDeleteRecord_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (currentRecord == null || currentRecord.Id == 0)
+                {
+                    MessageBox.Show("Please select a record to delete.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                DialogResult result = MessageBox.Show(
+                    $"Are you sure you want to delete the record '{currentRecord.RockName}'?",
+                    "Confirm Delete",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Yes)
+                {
+                    bool success = dbHelper.DeleteRockData(currentRecord.Id);
+
+                    if (success)
+                    {
+                        MessageBox.Show("Record deleted successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        ClearAllFields();
+                        LoadSavedRecords();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Failed to delete record.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error deleting record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadRecord(int id)
+        {
+            try
+            {
+                currentRecord = dbHelper.GetRockDataById(id);
+
+                if (currentRecord != null)
+                {
+                    // Rock/Ore Information
+                    txtRockName.Text = currentRecord.RockName ?? "";
+                    txtAlias.Text = currentRecord.Alias ?? "";
+                    txtRockType.Text = currentRecord.RockType ?? "";
+                    txtInfoSource.Text = currentRecord.InfoSource ?? "";
+
+                    // Geology and Structure
+                    txtGeologyDensity.Text = currentRecord.GeologyDensity?.ToString("F2") ?? "";
+                    txtRMR.Text = currentRecord.RMR?.ToString("F2") ?? "";
+                    txtRQD.Text = currentRecord.RQD?.ToString("F2") ?? "";
+                    txtSpecificDensity.Text = currentRecord.SpecificDensity?.ToString("F4") ?? "";
+                    txtJRC.Text = currentRecord.JRC?.ToString("F2") ?? "";
+
+                    // Dynamic Characteristics
+                    txtDynamicYoungsModulus.Text = currentRecord.DynamicYoungsModulus?.ToString("F2") ?? "";
+                    txtDynamicBulkModulus.Text = currentRecord.DynamicBulkModulus?.ToString("F2") ?? "";
+                    txtDynamicShearModulus.Text = currentRecord.DynamicShearModulus?.ToString("F2") ?? "";
+                    txtDynamicPoissonsRatio.Text = currentRecord.DynamicPoissonsRatio?.ToString("F4") ?? "";
+                    txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F2") ?? "";
+                    txtInSituCrackVelocity.Text = currentRecord.InSituCrackVelocity?.ToString("F2") ?? "";
+
+                    // Local Strengths
+                    txtStaticTensile.Text = currentRecord.StaticTensile?.ToString("F2") ?? "";
+                    txtStaticCompressive.Text = currentRecord.StaticCompressive?.ToString("F2") ?? "";
+                    txtDynamicTensile.Text = currentRecord.DynamicTensile?.ToString("F2") ?? "";
+                    txtDynamicCompressive.Text = currentRecord.DynamicCompressive?.ToString("F2") ?? "";
+                    txtInSituTensile.Text = currentRecord.InSituTensile?.ToString("F2") ?? "";
+                    txtInSituCompressive.Text = currentRecord.InSituCompressive?.ToString("F2") ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private RockData GetRockDataFromForm()
+        {
+            return new RockData
+            {
+                // Rock/Ore Information
+                RockName = string.IsNullOrWhiteSpace(txtRockName.Text) ? null : txtRockName.Text,
+                Alias = string.IsNullOrWhiteSpace(txtAlias.Text) ? null : txtAlias.Text,
+                RockType = string.IsNullOrWhiteSpace(txtRockType.Text) ? null : txtRockType.Text,
+                InfoSource = string.IsNullOrWhiteSpace(txtInfoSource.Text) ? null : txtInfoSource.Text,
+
+                // Geology and Structure
+                GeologyDensity = double.TryParse(txtGeologyDensity.Text, out double gd) ? gd : (double?)null,
+                RMR = double.TryParse(txtRMR.Text, out double rmr) ? rmr : (double?)null,
+                RQD = double.TryParse(txtRQD.Text, out double rqd) ? rqd : (double?)null,
+                SpecificDensity = double.TryParse(txtSpecificDensity.Text, out double sd) ? sd : (double?)null,
+                JRC = double.TryParse(txtJRC.Text, out double jrc) ? jrc : (double?)null,
+
+                // Dynamic Characteristics
+                DynamicYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dym) ? dym : (double?)null,
+                DynamicBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double dbm) ? dbm : (double?)null,
+                DynamicShearModulus = double.TryParse(txtDynamicShearModulus.Text, out double dsm) ? dsm : (double?)null,
+                DynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dpr) ? dpr : (double?)null,
+                FractureIndex = double.TryParse(txtFractureIndex.Text, out double fi) ? fi : (double?)null,
+                InSituCrackVelocity = double.TryParse(txtInSituCrackVelocity.Text, out double iscv) ? iscv : (double?)null,
+
+                // Local Strengths
+                StaticTensile = double.TryParse(txtStaticTensile.Text, out double st) ? st : (double?)null,
+                StaticCompressive = double.TryParse(txtStaticCompressive.Text, out double sc) ? sc : (double?)null,
+                DynamicTensile = double.TryParse(txtDynamicTensile.Text, out double dt) ? dt : (double?)null,
+                DynamicCompressive = double.TryParse(txtDynamicCompressive.Text, out double dc) ? dc : (double?)null,
+                InSituTensile = double.TryParse(txtInSituTensile.Text, out double ist) ? ist : (double?)null,
+                InSituCompressive = double.TryParse(txtInSituCompressive.Text, out double isc) ? isc : (double?)null
+            };
+        }
+
+        private void ClearAllFields()
+        {
+            currentRecord = null;
+
+            // Rock/Ore Information
+            txtRockName.Clear();
+            txtAlias.Clear();
+            txtRockType.Clear();
+            txtInfoSource.Clear();
+
+            // Geology and Structure
+            txtGeologyDensity.Clear();
+            txtRMR.Clear();
+            txtRQD.Clear();
+            txtSpecificDensity.Clear();
+            txtJRC.Clear();
+
+            // Dynamic Characteristics
+            txtDynamicYoungsModulus.Clear();
+            txtDynamicBulkModulus.Clear();
+            txtDynamicShearModulus.Clear();
+            txtDynamicPoissonsRatio.Clear();
+            txtFractureIndex.Clear();
+            txtInSituCrackVelocity.Clear();
+
+            // Local Strengths
+            txtStaticTensile.Clear();
+            txtStaticCompressive.Clear();
+            txtDynamicTensile.Clear();
+            txtDynamicCompressive.Clear();
+            txtInSituTensile.Clear();
+            txtInSituCompressive.Clear();
+
+            // Set focus to Rock/Ore Name for new record entry
+            txtRockName.Focus();
+        }
+    }
+
+    // Helper class for ComboBox items
+    public class ComboBoxItem
+    {
+        public string Text { get; set; }
+        public int Value { get; set; }
+
+        public override string ToString()
+        {
+            return Text;
         }
     }
 }
