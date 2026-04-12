@@ -10,68 +10,163 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
 
-namespace SeismicWaveCalculator
+namespace RockOrePropertiesDatabase
 {
-    public partial class Form1 : Form
+    public partial class Form1 : System.Windows.Forms.Form
     {
         private PrintDocument printDocument;
         private string printContent;
         private DatabaseHelper dbHelper;
         private RockData currentRecord;
         private bool isUpdatingComboBox = false;
+        private BindingList<ResultRow> resultsData;
+
+        // Cached fonts to avoid creating new font objects on every cell formatting
+        private Font normalFont;
+        private Font boldFont9;
+        private Font boldFont10;
 
         public Form1()
         {
             InitializeComponent();
+
+            // Initialize cached fonts BEFORE InitializeGridView
+            normalFont = new Font("Tahoma", 8F, FontStyle.Regular);
+            boldFont9 = new Font("Tahoma", 8F, FontStyle.Bold);
+            boldFont10 = new Font("Tahoma", 8F, FontStyle.Bold);
+
             printDocument = new PrintDocument();
             printDocument.PrintPage += new PrintPageEventHandler(PrintDocument_PrintPage);
-            InitializeDataGridView();
+
+            InitializeGridView();
             dbHelper = new DatabaseHelper();
             LoadSavedRecords();
         }
 
-        private void InitializeDataGridView()
+        private void InitializeGridView()
         {
-            dgvResults.ColumnCount = 3;
-            dgvResults.Columns[0].Name = "Parameters";
-            dgvResults.Columns[0].Width = 200;
-            dgvResults.Columns[1].Name = "Values";
-            dgvResults.Columns[1].Width = 100;
-            dgvResults.Columns[1].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dgvResults.Columns[2].Name = "Units";
-            dgvResults.Columns[2].Width = 80;
-            dgvResults.DefaultCellStyle.Font = new Font("Calibri", 9F);
-            dgvResults.DefaultCellStyle.ForeColor = Color.Black;
-            dgvResults.DefaultCellStyle.Padding = new Padding(2, 0, 2, 0);
-            dgvResults.RowTemplate.Height = 18;
-            dgvResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvResults.MultiSelect = false;
-            dgvResults.AllowUserToResizeRows = false;
-            dgvResults.RowHeadersVisible = false;
+            resultsData = new BindingList<ResultRow>();
+
+            // Configure DataGridView settings BEFORE setting DataSource
+            gridResults.AutoGenerateColumns = false;
+            gridResults.AllowUserToAddRows = false;
+            gridResults.AllowUserToDeleteRows = false;
+            gridResults.ReadOnly = true;
+            gridResults.RowHeadersVisible = false;
+            gridResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridResults.ColumnHeadersVisible = false;
+
+            // FIX: Change AutoSizeColumnsMode to None since headers are invisible and we're setting explicit widths
+            gridResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+
+            // Manually create columns
+            gridResults.Columns.Clear();
+
+            gridResults.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Parameters",
+                DataPropertyName = "Parameters",
+                Width = 200,
+                HeaderText = "Parameters"
+            });
+
+            gridResults.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Values",
+                DataPropertyName = "Values",
+                Width = 100,
+                HeaderText = "Values"
+            });
+
+            gridResults.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Units",
+                DataPropertyName = "Units",
+                Width = 80,
+                HeaderText = "Units"
+            });
+
+            // Now set the DataSource
+            gridResults.DataSource = resultsData;
+
+            // Use cached font instead of creating a new one
+            gridResults.DefaultCellStyle.Font = normalFont;
+            gridResults.DefaultCellStyle.ForeColor = Color.Black;
+
+            // Add custom formatting for bold and colored text
+            gridResults.CellFormatting += GridViewResults_CellFormatting;
+        }
+
+        private void GridViewResults_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (resultsData == null || e.RowIndex < 0 || e.RowIndex >= resultsData.Count)
+                return;
+
+            ResultRow row = resultsData[e.RowIndex];
+
+            if (row == null)
+                return;
+
+            if (row.IsBold)
+            {
+                // Use cached fonts based on font size
+                if (row.FontSize >= 10F)
+                    e.CellStyle.Font = boldFont10;
+                else
+                    e.CellStyle.Font = boldFont9;
+
+                e.CellStyle.ForeColor = row.TextColor;
+            }
+            else
+            {
+                e.CellStyle.Font = normalFont;
+                e.CellStyle.ForeColor = Color.Black;
+            }
         }
 
         private void AddHeaderRow(string text, Color color)
         {
-            int rowIndex = dgvResults.Rows.Add(text, "", "");
-            dgvResults.Rows[rowIndex].DefaultCellStyle.Font = new Font("Calibri", 9F, FontStyle.Bold);
-            dgvResults.Rows[rowIndex].DefaultCellStyle.ForeColor = color;
+            resultsData.Add(new ResultRow
+            {
+                Parameters = text,
+                Values = "",
+                Units = "",
+                IsBold = true,
+                TextColor = color
+            });
         }
 
         private void AddHeaderRow(string text, Color color, float fontSize)
         {
-            int rowIndex = dgvResults.Rows.Add(text, "", "");
-            dgvResults.Rows[rowIndex].DefaultCellStyle.Font = new Font("Calibri", fontSize, FontStyle.Bold);
-            dgvResults.Rows[rowIndex].DefaultCellStyle.ForeColor = color;
+            resultsData.Add(new ResultRow
+            {
+                Parameters = text,
+                Values = "",
+                Units = "",
+                IsBold = true,
+                TextColor = color,
+                FontSize = fontSize
+            });
         }
 
         private void AddDataRow(string parameter, string value, string units)
         {
-            dgvResults.Rows.Add(parameter, value, units);
+            resultsData.Add(new ResultRow
+            {
+                Parameters = parameter,
+                Values = value,
+                Units = units
+            });
         }
 
         private void AddBlankRow()
         {
-            dgvResults.Rows.Add("", "", "");
+            resultsData.Add(new ResultRow
+            {
+                Parameters = "",
+                Values = "",
+                Units = ""
+            });
         }
 
         private void AppendBoldText(string text)
@@ -88,12 +183,27 @@ namespace SeismicWaveCalculator
         {
         }
 
+        /// <summary>
+        /// Calculates the Fracture Index based on dynamic properties.
+        /// Formula: FractureIndex = (1 - exp(-(1.0 / (3.0 * (1 - 2 * ν))))) * exp(E / K)
+        /// where ν is Poisson's Ratio, E is Young's Modulus, and K is Bulk Modulus
+        /// </summary>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="youngsModulusGPa">Young's Modulus in GPa</param>
+        /// <param name="bulkModulusGPa">Bulk Modulus in GPa</param>
+        /// <returns>Calculated Fracture Index</returns>
+        private double CalculateFractureIndex(double poissonsRatio, double youngsModulusGPa, double bulkModulusGPa)
+        {
+            return (1 - Math.Exp(-(1.0 / (3.0 * (1 - 2 * poissonsRatio))))) *
+                   Math.Exp(youngsModulusGPa / bulkModulusGPa);
+        }
+
         private void btnCalculate_Click(object sender, EventArgs e)
         {
             try
             {
                 // Clear previous results
-                dgvResults.Rows.Clear();
+                resultsData.Clear();
 
                 // Get input values
                 if (!double.TryParse(txtYoungsModulus.Text, out double youngsModulusGPa))
@@ -210,6 +320,10 @@ namespace SeismicWaveCalculator
                 txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
 
+                // Calculate Fracture Index
+                double fractureIndex = CalculateFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
+                txtFractureIndex.Text = fractureIndex.ToString("F4");
+
                 // Calculate Lamé's first parameter (λ) (in GPa)
                 double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
 
@@ -218,17 +332,14 @@ namespace SeismicWaveCalculator
 
                 // Display results with bold black headers
                 AddHeaderRow("DYNAMIC TEST RESULTS", Color.Black, 10F);
-                AddBlankRow();
                 AddHeaderRow("Input Parameters:", Color.Black);
                 AddDataRow("  Young's Modulus:", $"{youngsModulusGPa:F2}", "GPa");
                 AddDataRow("  Poisson's Ratio:", $"{poissonsRatio:F4}", "");
                 AddDataRow("  Density:", $"{density:F2}", "kg/m³");
-                AddBlankRow();
 
                 AddHeaderRow("Calculated Moduli:", Color.Black);
                 AddDataRow("  Bulk Modulus:", $"{bulkModulusGPa:F2}", "GPa");
                 AddDataRow("  Shear Modulus:", $"{shearModulusGPa:F2}", "GPa");
-                AddBlankRow();
 
                 AddHeaderRow("Stiffness Properties:", Color.Black);
                 AddDataRow("  Bulk Stiffness (K):", $"{bulkModulusGPa:F2}", "GPa");
@@ -236,13 +347,12 @@ namespace SeismicWaveCalculator
                 AddDataRow("  Lamé's First Parameter (λ):", $"{lameFirstParameterGPa:F2}", "GPa");
                 AddDataRow("  P-Wave Modulus (M):", $"{pWaveModulusGPa:F2}", "GPa");
                 AddDataRow("  Young's Modulus (E):", $"{youngsModulusGPa:F2}", "GPa");
-                AddBlankRow();
 
                 AddHeaderRow("Wave Velocities:", Color.Black);
                 AddDataRow("  P-Wave Velocity (Vp):", $"{vp:F2}", "m/s");
                 AddDataRow("  S-Wave Velocity (Vs):", $"{vs:F2}", "m/s");
                 AddDataRow("  Vp/Vs Ratio:", $"{(vp / vs):F3}", "");
-                AddBlankRow();
+                AddDataRow("  Fracture Index:", $"{fractureIndex:F4}", "");
 
                 // Calculate travel times if distance is provided
                 if (distance > 0)
@@ -257,10 +367,8 @@ namespace SeismicWaveCalculator
 
                     AddHeaderRow("Travel Times:", Color.Black);
                     AddDataRow("  Distance:", $"{distance:F2}", "m");
-                    AddBlankRow();
                     AddDataRow("  P-Wave Single Trip:", $"{pWaveSingleTrip:F6}", "seconds");
                     AddDataRow("  P-Wave Round Trip:", $"{pWaveRoundTrip:F6}", "seconds");
-                    AddBlankRow();
                     AddDataRow("  S-Wave Single Trip:", $"{sWaveSingleTrip:F6}", "seconds");
                     AddDataRow("  S-Wave Round Trip:", $"{sWaveRoundTrip:F6}", "seconds");
                 }
@@ -299,7 +407,7 @@ namespace SeismicWaveCalculator
                 txtPoissonsRatio.Clear();
                 txtDensity.Clear();
                 txtDistance.Clear();
-                dgvResults.Rows.Clear();
+                resultsData.Clear();
                 txtYoungsModulus.Focus();
             }
             else
@@ -318,7 +426,7 @@ namespace SeismicWaveCalculator
             try
             {
                 // Clear previous results
-                dgvResults.Rows.Clear();
+                resultsData.Clear();
 
                 // Get input values
                 if (!double.TryParse(txtPWaveVelocity.Text, out double vp))
@@ -405,6 +513,12 @@ namespace SeismicWaveCalculator
                 txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
                 txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
+                txtDynamicPWaveVelocity.Text = vp.ToString("F2");
+                txtDynamicSWaveVelocity.Text = vs.ToString("F2");
+
+                // Calculate Fracture Index
+                double fractureIndex = CalculateFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
+                txtFractureIndex.Text = fractureIndex.ToString("F4");
 
                 // Validate calculated properties
                 if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
@@ -419,20 +533,18 @@ namespace SeismicWaveCalculator
 
                 // Display results with bold black headers
                 AddHeaderRow("ELASTIC PROPERTIES CALCULATION", Color.Black);
-                AddBlankRow();
                 AddHeaderRow("Input Parameters:", Color.Black);
                 AddDataRow("  P-Wave Velocity (Vp):", $"{vp:F2}", "m/s");
                 AddDataRow("  S-Wave Velocity (Vs):", $"{vs:F2}", "m/s");
                 AddDataRow("  Density:", $"{density:F2}", "kg/m³");
                 AddDataRow("  Vp/Vs Ratio:", $"{(vp / vs):F3}", "");
-                AddBlankRow();
 
                 AddHeaderRow("Calculated Elastic Properties:", Color.Black);
                 AddDataRow("  Young's Modulus:", $"{youngsModulusGPa:F2}", "GPa");
                 AddDataRow("  Poisson's Ratio:", $"{poissonsRatio:F4}", "");
                 AddDataRow("  Bulk Modulus:", $"{bulkModulusGPa:F2}", "GPa");
                 AddDataRow("  Shear Modulus:", $"{shearModulusGPa:F2}", "GPa");
-                AddBlankRow();
+                AddDataRow("  Fracture Index:", $"{fractureIndex:F4}", "");
 
                 AddHeaderRow("Stiffness Properties:", Color.Black);
                 AddDataRow("  Bulk Stiffness (K):", $"{bulkModulusGPa:F2}", "GPa");
@@ -454,13 +566,10 @@ namespace SeismicWaveCalculator
                     double sWaveSingleTrip = distanceToFace / vs;
                     double sWaveRoundTrip = (2 * distanceToFace) / vs;
 
-                    AddBlankRow();
                     AddHeaderRow("Travel Times to Open Face:", Color.Black);
                     AddDataRow("  Distance to Open Face:", $"{distanceToFace:F2}", "m");
-                    AddBlankRow();
                     AddDataRow("  P-Wave Single Trip:", $"{pWaveSingleTrip:F6}", "seconds");
                     AddDataRow("  P-Wave Round Trip:", $"{pWaveRoundTrip:F6}", "seconds");
-                    AddBlankRow();
                     AddDataRow("  S-Wave Single Trip:", $"{sWaveSingleTrip:F6}", "seconds");
                     AddDataRow("  S-Wave Round Trip:", $"{sWaveRoundTrip:F6}", "seconds");
                 }
@@ -483,7 +592,7 @@ namespace SeismicWaveCalculator
             txtPWaveVelocity.Clear();
             txtSWaveVelocity.Clear();
             txtVelocityDensity.Clear();
-            dgvResults.Rows.Clear();
+            resultsData.Clear();
             txtPWaveVelocity.Focus();
         }
 
@@ -491,27 +600,27 @@ namespace SeismicWaveCalculator
         {
             try
             {
-                if (dgvResults.Rows.Count == 0)
+                if (resultsData.Count == 0)
                 {
                     MessageBox.Show("No results to copy. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
 
                 StringBuilder sb = new StringBuilder();
-                foreach (DataGridViewRow row in dgvResults.Rows)
+                foreach (ResultRow row in resultsData)
                 {
-                    if (row.Cells[0].Value != null)
+                    if (!string.IsNullOrEmpty(row.Parameters))
                     {
-                        sb.Append(row.Cells[0].Value.ToString());
-                        if (row.Cells[1].Value != null && !string.IsNullOrEmpty(row.Cells[1].Value.ToString()))
+                        sb.Append(row.Parameters);
+                        if (!string.IsNullOrEmpty(row.Values))
                         {
                             sb.Append(" ");
-                            sb.Append(row.Cells[1].Value.ToString());
+                            sb.Append(row.Values);
                         }
-                        if (row.Cells[2].Value != null && !string.IsNullOrEmpty(row.Cells[2].Value.ToString()))
+                        if (!string.IsNullOrEmpty(row.Units))
                         {
                             sb.Append(" ");
-                            sb.Append(row.Cells[2].Value.ToString());
+                            sb.Append(row.Units);
                         }
                         sb.AppendLine();
                     }
@@ -530,7 +639,7 @@ namespace SeismicWaveCalculator
         {
             try
             {
-                if (dgvResults.Rows.Count == 0)
+                if (resultsData.Count == 0)
                 {
                     MessageBox.Show("No results to save. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
@@ -545,20 +654,20 @@ namespace SeismicWaveCalculator
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     StringBuilder sb = new StringBuilder();
-                    foreach (DataGridViewRow row in dgvResults.Rows)
+                    foreach (ResultRow row in resultsData)
                     {
-                        if (row.Cells[0].Value != null)
+                        if (!string.IsNullOrEmpty(row.Parameters))
                         {
-                            sb.Append(row.Cells[0].Value.ToString());
-                            if (row.Cells[1].Value != null && !string.IsNullOrEmpty(row.Cells[1].Value.ToString()))
+                            sb.Append(row.Parameters);
+                            if (!string.IsNullOrEmpty(row.Values))
                             {
                                 sb.Append(" ");
-                                sb.Append(row.Cells[1].Value.ToString());
+                                sb.Append(row.Values);
                             }
-                            if (row.Cells[2].Value != null && !string.IsNullOrEmpty(row.Cells[2].Value.ToString()))
+                            if (!string.IsNullOrEmpty(row.Units))
                             {
                                 sb.Append(" ");
-                                sb.Append(row.Cells[2].Value.ToString());
+                                sb.Append(row.Units);
                             }
                             sb.AppendLine();
                         }
@@ -598,7 +707,7 @@ namespace SeismicWaveCalculator
         {
             try
             {
-                if (dgvResults.Rows.Count == 0)
+                if (resultsData.Count == 0)
                 {
                     MessageBox.Show("No results to print. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
@@ -614,20 +723,20 @@ namespace SeismicWaveCalculator
                 printBuilder.AppendLine("================================================================================");
                 printBuilder.AppendLine();
 
-                foreach (DataGridViewRow row in dgvResults.Rows)
+                foreach (ResultRow row in resultsData)
                 {
-                    if (row.Cells[0].Value != null)
+                    if (!string.IsNullOrEmpty(row.Parameters))
                     {
-                        printBuilder.Append(row.Cells[0].Value.ToString());
-                        if (row.Cells[1].Value != null && !string.IsNullOrEmpty(row.Cells[1].Value.ToString()))
+                        printBuilder.Append(row.Parameters);
+                        if (!string.IsNullOrEmpty(row.Values))
                         {
                             printBuilder.Append(" ");
-                            printBuilder.Append(row.Cells[1].Value.ToString());
+                            printBuilder.Append(row.Values);
                         }
-                        if (row.Cells[2].Value != null && !string.IsNullOrEmpty(row.Cells[2].Value.ToString()))
+                        if (!string.IsNullOrEmpty(row.Units))
                         {
                             printBuilder.Append(" ");
-                            printBuilder.Append(row.Cells[2].Value.ToString());
+                            printBuilder.Append(row.Units);
                         }
                         printBuilder.AppendLine();
                     }
@@ -657,37 +766,37 @@ namespace SeismicWaveCalculator
 
         private void PrintDocument_PrintPage(object sender, PrintPageEventArgs e)
         {
-            // Set up fonts
-            Font headerFont = new Font("Arial", 10, FontStyle.Bold);
-            Font bodyFont = new Font("Courier New", 9);
-
-            // Set up brushes
-            Brush brush = Brushes.Black;
-
             // Set margins
             float leftMargin = e.MarginBounds.Left;
             float topMargin = e.MarginBounds.Top;
             float yPos = topMargin;
-            float lineHeight = bodyFont.GetHeight(e.Graphics);
 
-            // Print the content
-            string[] lines = printContent.Split('\n');
-            
-            foreach (string line in lines)
+            // Use using statements to ensure fonts are disposed
+            using (Font headerFont = new Font("Arial", 10, FontStyle.Bold))
+            using (Font bodyFont = new Font("Courier New", 9))
+            using (Brush brush = Brushes.Black)
             {
-                // Check if we need a new page
-                if (yPos + lineHeight > e.MarginBounds.Bottom)
+                float lineHeight = bodyFont.GetHeight(e.Graphics);
+
+                // Print the content
+                string[] lines = printContent.Split('\n');
+
+                foreach (string line in lines)
                 {
-                    e.HasMorePages = true;
-                    return;
+                    // Check if we need a new page
+                    if (yPos + lineHeight > e.MarginBounds.Bottom)
+                    {
+                        e.HasMorePages = true;
+                        return;
+                    }
+
+                    // Print the line
+                    e.Graphics.DrawString(line, bodyFont, brush, leftMargin, yPos);
+                    yPos += lineHeight;
                 }
 
-                // Print the line
-                e.Graphics.DrawString(line, bodyFont, brush, leftMargin, yPos);
-                yPos += lineHeight;
+                e.HasMorePages = false;
             }
-
-            e.HasMorePages = false;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -731,17 +840,31 @@ namespace SeismicWaveCalculator
         {
             try
             {
+                if (dbHelper == null)
+                    return;
+
                 List<RockData> records = dbHelper.GetAllRockData();
-                cboSavedRecords.Items.Clear();
+                var items = new List<ComboBoxItem>();
 
                 foreach (var record in records)
                 {
                     string displayText = $"{record.RockName ?? "Unnamed"} - {record.DateModified:yyyy-MM-dd HH:mm}";
-                    cboSavedRecords.Items.Add(new ComboBoxItem { Text = displayText, Value = record.Id });
+                    items.Add(new ComboBoxItem { Text = displayText, Value = record.Id });
                 }
 
-                // No default selection - start in new record mode
-                cboSavedRecords.SelectedIndex = -1;
+                if (cboSavedRecords != null)
+                {
+                    // Temporarily disable the event handler to prevent triggering during binding
+                    cboSavedRecords.SelectedIndexChanged -= cboSavedRecords_SelectedIndexChanged;
+
+                    cboSavedRecords.DataSource = items;
+                    cboSavedRecords.DisplayMember = "Text";
+                    cboSavedRecords.ValueMember = "Value";
+                    cboSavedRecords.SelectedIndex = -1;
+
+                    // Re-enable the event handler
+                    cboSavedRecords.SelectedIndexChanged += cboSavedRecords_SelectedIndexChanged;
+                }
             }
             catch (Exception ex)
             {
@@ -755,12 +878,23 @@ namespace SeismicWaveCalculator
             if (isUpdatingComboBox)
                 return;
 
-            if (cboSavedRecords.SelectedIndex >= 0 && cboSavedRecords.SelectedItem is ComboBoxItem)
+            if (cboSavedRecords == null)
+                return;
+
+            // Check if there's a valid selection
+            if (cboSavedRecords.SelectedIndex >= 0 && cboSavedRecords.SelectedValue != null)
             {
-                var item = (ComboBoxItem)cboSavedRecords.SelectedItem;
-                LoadRecord(item.Value);
+                try
+                {
+                    int id = Convert.ToInt32(cboSavedRecords.SelectedValue);
+                    LoadRecord(id);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading selected record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
-            else if (cboSavedRecords.SelectedIndex == -1)
+            else
             {
                 // No selection - new record mode
                 // Only clear if not currently typing
@@ -775,28 +909,42 @@ namespace SeismicWaveCalculator
         {
             try
             {
+                if (dbHelper == null)
+                {
+                    MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // Show progress bar
+                if (progressBarSave != null)
+                {
+                    progressBarSave.Visible = true;
+                    Application.DoEvents();
+                }
+
                 RockData newRecord = GetRockDataFromForm();
                 newRecord.DateCreated = DateTime.Now;
                 newRecord.DateModified = DateTime.Now;
 
                 int newId = dbHelper.AddRockData(newRecord);
 
+                // Hide progress bar
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
+
                 MessageBox.Show($"Record added successfully!\nRecord ID: {newId}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 LoadSavedRecords();
 
                 // Select the newly added record
-                for (int i = 0; i < cboSavedRecords.Items.Count; i++)
-                {
-                    if (cboSavedRecords.Items[i] is ComboBoxItem item && item.Value == newId)
-                    {
-                        cboSavedRecords.SelectedIndex = i;
-                        break;
-                    }
-                }
+                if (cboSavedRecords != null)
+                    cboSavedRecords.SelectedValue = newId;
             }
             catch (Exception ex)
             {
+                // Hide progress bar on error
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
                 MessageBox.Show($"Error adding record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -805,10 +953,23 @@ namespace SeismicWaveCalculator
         {
             try
             {
+                if (dbHelper == null)
+                {
+                    MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 if (currentRecord == null || currentRecord.Id == 0)
                 {
                     MessageBox.Show("Please select a record to update or use ADD to create a new record.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
+                }
+
+                // Show progress bar
+                if (progressBarSave != null)
+                {
+                    progressBarSave.Visible = true;
+                    Application.DoEvents();
                 }
 
                 RockData updatedRecord = GetRockDataFromForm();
@@ -818,10 +979,17 @@ namespace SeismicWaveCalculator
 
                 bool success = dbHelper.UpdateRockData(updatedRecord);
 
+                // Hide progress bar
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
+
                 if (success)
                 {
                     MessageBox.Show("Record updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     LoadSavedRecords();
+
+                    // Clear all fields and initialize for new record
+                    ClearAllFields();
                 }
                 else
                 {
@@ -830,6 +998,9 @@ namespace SeismicWaveCalculator
             }
             catch (Exception ex)
             {
+                // Hide progress bar on error
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
                 MessageBox.Show($"Error saving record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -838,6 +1009,12 @@ namespace SeismicWaveCalculator
         {
             try
             {
+                if (dbHelper == null)
+                {
+                    MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
                 if (currentRecord == null || currentRecord.Id == 0)
                 {
                     MessageBox.Show("Please select a record to delete.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -852,7 +1029,18 @@ namespace SeismicWaveCalculator
 
                 if (result == DialogResult.Yes)
                 {
+                    // Show progress bar
+                    if (progressBarSave != null)
+                    {
+                        progressBarSave.Visible = true;
+                        Application.DoEvents();
+                    }
+
                     bool success = dbHelper.DeleteRockData(currentRecord.Id);
+
+                    // Hide progress bar
+                    if (progressBarSave != null)
+                        progressBarSave.Visible = false;
 
                     if (success)
                     {
@@ -868,6 +1056,9 @@ namespace SeismicWaveCalculator
             }
             catch (Exception ex)
             {
+                // Hide progress bar on error
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
                 MessageBox.Show($"Error deleting record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -876,6 +1067,9 @@ namespace SeismicWaveCalculator
         {
             try
             {
+                if (dbHelper == null)
+                    return;
+
                 currentRecord = dbHelper.GetRockDataById(id);
 
                 if (currentRecord != null)
@@ -975,6 +1169,8 @@ namespace SeismicWaveCalculator
             txtDynamicPoissonsRatio.Clear();
             txtFractureIndex.Clear();
             txtInSituCrackVelocity.Clear();
+            txtDynamicPWaveVelocity.Clear();
+            txtDynamicSWaveVelocity.Clear();
 
             // Local Strengths
             txtStaticTensile.Clear();
@@ -999,5 +1195,16 @@ namespace SeismicWaveCalculator
         {
             return Text;
         }
+    }
+
+    // Helper class for Grid Results
+    public class ResultRow
+    {
+        public string Parameters { get; set; }
+        public string Values { get; set; }
+        public string Units { get; set; }
+        public bool IsBold { get; set; }
+        public Color TextColor { get; set; } = Color.Black;
+        public float FontSize { get; set; } = 9F;
     }
 }

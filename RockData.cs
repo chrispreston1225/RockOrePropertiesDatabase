@@ -1,6 +1,6 @@
 using System;
 
-namespace SeismicWaveCalculator
+namespace RockOrePropertiesDatabase
 {
     public class RockData
     {

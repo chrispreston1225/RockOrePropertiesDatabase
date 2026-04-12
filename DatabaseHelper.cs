@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.SQLite;
 using System.IO;
 
-namespace SeismicWaveCalculator
+namespace RockOrePropertiesDatabase
 {
     public class DatabaseHelper
     {
