@@ -13,7 +13,7 @@ namespace RockOrePropertiesDatabase
 
         public DatabaseHelper()
         {
-            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SeismicWaveCalculator");
+            string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RockOrePropertiesDatabase");
             Directory.CreateDirectory(appDataPath);
             dbPath = Path.Combine(appDataPath, "RockData.db");
             connectionString = $"Data Source={dbPath};Version=3;";

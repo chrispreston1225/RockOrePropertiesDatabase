@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace SeismicWaveCalculator.Properties
+namespace RockOrePropertiesDatabase.Properties
 {
 
 
