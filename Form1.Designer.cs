@@ -3,7 +3,7 @@ using System.Drawing;
 
 namespace RockOrePropertiesDatabase
 {
-    partial class Form1
+    partial class Form1 : System.Windows.Forms.Form
     {
         /// <summary>
         /// Required designer variable.
@@ -272,10 +272,10 @@ namespace RockOrePropertiesDatabase
             this.grpResults.Controls.Add(this.btnSaveAs);
             this.grpResults.Controls.Add(this.btnPrint);
             this.grpResults.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.grpResults.Location = new System.Drawing.Point(418, 512);
+            this.grpResults.Location = new System.Drawing.Point(422, 578);
             this.grpResults.Name = "grpResults";
-            this.grpResults.Size = new System.Drawing.Size(400, 147);
-            this.grpResults.TabIndex = 46;
+            this.grpResults.Size = new System.Drawing.Size(400, 172);
+            this.grpResults.TabIndex = 56;
             this.grpResults.TabStop = false;
             this.grpResults.Text = "Test Results";
             // 
@@ -299,18 +299,18 @@ namespace RockOrePropertiesDatabase
             this.gridResults.ShowCellToolTips = false;
             this.gridResults.ShowEditingIcon = false;
             this.gridResults.ShowRowErrors = false;
-            this.gridResults.Size = new System.Drawing.Size(388, 75);
-            this.gridResults.TabIndex = 47;
+            this.gridResults.Size = new System.Drawing.Size(388, 108);
+            this.gridResults.TabIndex = 57;
             // 
             // btnCopyToClipboard
             // 
             this.btnCopyToClipboard.Font = new System.Drawing.Font("Tahoma", 8F);
             this.btnCopyToClipboard.ForeColor = System.Drawing.Color.Black;
-            this.btnCopyToClipboard.Location = new System.Drawing.Point(220, 98);
+            this.btnCopyToClipboard.Location = new System.Drawing.Point(220, 131);
             this.btnCopyToClipboard.Name = "btnCopyToClipboard";
             this.btnCopyToClipboard.Size = new System.Drawing.Size(174, 35);
             this.btnCopyToClipboard.TabIndex = 50;
-            this.btnCopyToClipboard.Text = "Copy to Clipboard";
+            this.btnCopyToClipboard.Text = "&Copy to Clipboard ...";
             this.btnCopyToClipboard.UseVisualStyleBackColor = true;
             this.btnCopyToClipboard.Click += new System.EventHandler(this.btnCopyToClipboard_Click);
             // 
@@ -318,11 +318,11 @@ namespace RockOrePropertiesDatabase
             // 
             this.btnSaveAs.Font = new System.Drawing.Font("Tahoma", 8F);
             this.btnSaveAs.ForeColor = System.Drawing.Color.Black;
-            this.btnSaveAs.Location = new System.Drawing.Point(114, 98);
+            this.btnSaveAs.Location = new System.Drawing.Point(114, 131);
             this.btnSaveAs.Name = "btnSaveAs";
             this.btnSaveAs.Size = new System.Drawing.Size(100, 35);
-            this.btnSaveAs.TabIndex = 49;
-            this.btnSaveAs.Text = "Save As ...";
+            this.btnSaveAs.TabIndex = 59;
+            this.btnSaveAs.Text = "&Save As ...";
             this.btnSaveAs.UseVisualStyleBackColor = true;
             this.btnSaveAs.Click += new System.EventHandler(this.btnSaveAs_Click);
             // 
@@ -330,11 +330,11 @@ namespace RockOrePropertiesDatabase
             // 
             this.btnPrint.Font = new System.Drawing.Font("Tahoma", 8F);
             this.btnPrint.ForeColor = System.Drawing.Color.Black;
-            this.btnPrint.Location = new System.Drawing.Point(6, 98);
+            this.btnPrint.Location = new System.Drawing.Point(6, 131);
             this.btnPrint.Name = "btnPrint";
             this.btnPrint.Size = new System.Drawing.Size(100, 35);
-            this.btnPrint.TabIndex = 48;
-            this.btnPrint.Text = "Print ...";
+            this.btnPrint.TabIndex = 58;
+            this.btnPrint.Text = "&Print ...";
             this.btnPrint.UseVisualStyleBackColor = true;
             this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
             // 
@@ -398,6 +398,7 @@ namespace RockOrePropertiesDatabase
             this.txtSWaveVelocity.Name = "txtSWaveVelocity";
             this.txtSWaveVelocity.Size = new System.Drawing.Size(230, 20);
             this.txtSWaveVelocity.TabIndex = 304;
+            this.txtSWaveVelocity.TextChanged += new System.EventHandler(this.txtSWaveVelocity_TextChanged);
             // 
             // txtPWaveVelocity
             // 
@@ -407,6 +408,7 @@ namespace RockOrePropertiesDatabase
             this.txtPWaveVelocity.Name = "txtPWaveVelocity";
             this.txtPWaveVelocity.Size = new System.Drawing.Size(230, 20);
             this.txtPWaveVelocity.TabIndex = 302;
+            this.txtPWaveVelocity.TextChanged += new System.EventHandler(this.txtPWaveVelocity_TextChanged);
             // 
             // txtDistanceToFace
             // 
@@ -415,7 +417,7 @@ namespace RockOrePropertiesDatabase
             this.txtDistanceToFace.Location = new System.Drawing.Point(181, 97);
             this.txtDistanceToFace.Name = "txtDistanceToFace";
             this.txtDistanceToFace.Size = new System.Drawing.Size(199, 20);
-            this.txtDistanceToFace.TabIndex = 309;
+            this.txtDistanceToFace.TabIndex = 308;
             this.txtDistanceToFace.Text = "1.0";
             // 
             // btnClearVelocity
@@ -425,7 +427,7 @@ namespace RockOrePropertiesDatabase
             this.btnClearVelocity.Location = new System.Drawing.Point(181, 123);
             this.btnClearVelocity.Name = "btnClearVelocity";
             this.btnClearVelocity.Size = new System.Drawing.Size(148, 35);
-            this.btnClearVelocity.TabIndex = 308;
+            this.btnClearVelocity.TabIndex = 310;
             this.btnClearVelocity.Text = "Clear";
             this.btnClearVelocity.UseVisualStyleBackColor = true;
             this.btnClearVelocity.Click += new System.EventHandler(this.btnClearVelocity_Click);
@@ -437,7 +439,7 @@ namespace RockOrePropertiesDatabase
             this.btnCalculateFromVelocity.Location = new System.Drawing.Point(22, 123);
             this.btnCalculateFromVelocity.Name = "btnCalculateFromVelocity";
             this.btnCalculateFromVelocity.Size = new System.Drawing.Size(153, 35);
-            this.btnCalculateFromVelocity.TabIndex = 307;
+            this.btnCalculateFromVelocity.TabIndex = 309;
             this.btnCalculateFromVelocity.Text = "&Calculate";
             this.btnCalculateFromVelocity.UseVisualStyleBackColor = true;
             this.btnCalculateFromVelocity.Click += new System.EventHandler(this.btnCalculateFromVelocity_Click);
@@ -483,7 +485,7 @@ namespace RockOrePropertiesDatabase
             this.lblDistanceToFace.Location = new System.Drawing.Point(20, 102);
             this.lblDistanceToFace.Name = "lblDistanceToFace";
             this.lblDistanceToFace.Size = new System.Drawing.Size(158, 13);
-            this.lblDistanceToFace.TabIndex = 310;
+            this.lblDistanceToFace.TabIndex = 307;
             this.lblDistanceToFace.Text = "Set Distance to Open Face (m):";
             // 
             // grpRockInfo
@@ -500,7 +502,7 @@ namespace RockOrePropertiesDatabase
             this.grpRockInfo.Location = new System.Drawing.Point(12, 79);
             this.grpRockInfo.Name = "grpRockInfo";
             this.grpRockInfo.Size = new System.Drawing.Size(400, 130);
-            this.grpRockInfo.TabIndex = 0;
+            this.grpRockInfo.TabIndex = 6;
             this.grpRockInfo.TabStop = false;
             this.grpRockInfo.Text = "Rock/Ore Information";
             // 
@@ -511,7 +513,7 @@ namespace RockOrePropertiesDatabase
             this.txtRockName.Location = new System.Drawing.Point(150, 19);
             this.txtRockName.Name = "txtRockName";
             this.txtRockName.Size = new System.Drawing.Size(230, 20);
-            this.txtRockName.TabIndex = 2;
+            this.txtRockName.TabIndex = 8;
             this.txtRockName.TextChanged += new System.EventHandler(this.txtRockName_TextChanged);
             // 
             // txtAlias
@@ -521,7 +523,7 @@ namespace RockOrePropertiesDatabase
             this.txtAlias.Location = new System.Drawing.Point(150, 45);
             this.txtAlias.Name = "txtAlias";
             this.txtAlias.Size = new System.Drawing.Size(230, 20);
-            this.txtAlias.TabIndex = 4;
+            this.txtAlias.TabIndex = 10;
             // 
             // txtRockType
             // 
@@ -530,15 +532,16 @@ namespace RockOrePropertiesDatabase
             this.txtRockType.Location = new System.Drawing.Point(150, 71);
             this.txtRockType.Name = "txtRockType";
             this.txtRockType.Size = new System.Drawing.Size(230, 20);
-            this.txtRockType.TabIndex = 6;
+            this.txtRockType.TabIndex = 12;
             // 
             // txtInfoSource
             // 
+            this.txtInfoSource.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtInfoSource.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtInfoSource.Location = new System.Drawing.Point(150, 97);
             this.txtInfoSource.Name = "txtInfoSource";
             this.txtInfoSource.Size = new System.Drawing.Size(230, 20);
-            this.txtInfoSource.TabIndex = 8;
+            this.txtInfoSource.TabIndex = 14;
             // 
             // lblRockName
             // 
@@ -547,7 +550,7 @@ namespace RockOrePropertiesDatabase
             this.lblRockName.Location = new System.Drawing.Point(20, 22);
             this.lblRockName.Name = "lblRockName";
             this.lblRockName.Size = new System.Drawing.Size(86, 13);
-            this.lblRockName.TabIndex = 0;
+            this.lblRockName.TabIndex = 7;
             this.lblRockName.Text = "Rock/Ore Name:";
             // 
             // lblAlias
@@ -557,7 +560,7 @@ namespace RockOrePropertiesDatabase
             this.lblAlias.Location = new System.Drawing.Point(20, 48);
             this.lblAlias.Name = "lblAlias";
             this.lblAlias.Size = new System.Drawing.Size(64, 13);
-            this.lblAlias.TabIndex = 3;
+            this.lblAlias.TabIndex = 9;
             this.lblAlias.Text = "Other Alias:";
             // 
             // lblRockType
@@ -567,7 +570,7 @@ namespace RockOrePropertiesDatabase
             this.lblRockType.Location = new System.Drawing.Point(20, 74);
             this.lblRockType.Name = "lblRockType";
             this.lblRockType.Size = new System.Drawing.Size(83, 13);
-            this.lblRockType.TabIndex = 5;
+            this.lblRockType.TabIndex = 11;
             this.lblRockType.Text = "Rock/Ore Type:";
             // 
             // lblInfoSource
@@ -577,7 +580,7 @@ namespace RockOrePropertiesDatabase
             this.lblInfoSource.Location = new System.Drawing.Point(20, 100);
             this.lblInfoSource.Name = "lblInfoSource";
             this.lblInfoSource.Size = new System.Drawing.Size(103, 13);
-            this.lblInfoSource.TabIndex = 7;
+            this.lblInfoSource.TabIndex = 13;
             this.lblInfoSource.Text = "Information Source:";
             // 
             // grpGeology
@@ -596,7 +599,7 @@ namespace RockOrePropertiesDatabase
             this.grpGeology.Location = new System.Drawing.Point(12, 215);
             this.grpGeology.Name = "grpGeology";
             this.grpGeology.Size = new System.Drawing.Size(400, 158);
-            this.grpGeology.TabIndex = 9;
+            this.grpGeology.TabIndex = 15;
             this.grpGeology.TabStop = false;
             this.grpGeology.Text = "Geology and Structure";
             // 
@@ -606,7 +609,8 @@ namespace RockOrePropertiesDatabase
             this.txtGeologyDensity.Location = new System.Drawing.Point(150, 19);
             this.txtGeologyDensity.Name = "txtGeologyDensity";
             this.txtGeologyDensity.Size = new System.Drawing.Size(230, 20);
-            this.txtGeologyDensity.TabIndex = 11;
+            this.txtGeologyDensity.TabIndex = 17;
+            this.txtGeologyDensity.TextChanged += new System.EventHandler(this.txtGeologyDensity_TextChanged);
             // 
             // txtRMR
             // 
@@ -614,7 +618,7 @@ namespace RockOrePropertiesDatabase
             this.txtRMR.Location = new System.Drawing.Point(150, 45);
             this.txtRMR.Name = "txtRMR";
             this.txtRMR.Size = new System.Drawing.Size(230, 20);
-            this.txtRMR.TabIndex = 13;
+            this.txtRMR.TabIndex = 19;
             // 
             // txtRQD
             // 
@@ -622,15 +626,17 @@ namespace RockOrePropertiesDatabase
             this.txtRQD.Location = new System.Drawing.Point(150, 71);
             this.txtRQD.Name = "txtRQD";
             this.txtRQD.Size = new System.Drawing.Size(230, 20);
-            this.txtRQD.TabIndex = 15;
+            this.txtRQD.TabIndex = 21;
             // 
             // txtSpecificDensity
             // 
+            this.txtSpecificDensity.BackColor = System.Drawing.SystemColors.Control;
             this.txtSpecificDensity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtSpecificDensity.Location = new System.Drawing.Point(150, 123);
             this.txtSpecificDensity.Name = "txtSpecificDensity";
+            this.txtSpecificDensity.ReadOnly = true;
             this.txtSpecificDensity.Size = new System.Drawing.Size(230, 20);
-            this.txtSpecificDensity.TabIndex = 19;
+            this.txtSpecificDensity.TabIndex = 25;
             // 
             // txtJRC
             // 
@@ -638,7 +644,7 @@ namespace RockOrePropertiesDatabase
             this.txtJRC.Location = new System.Drawing.Point(150, 97);
             this.txtJRC.Name = "txtJRC";
             this.txtJRC.Size = new System.Drawing.Size(230, 20);
-            this.txtJRC.TabIndex = 17;
+            this.txtJRC.TabIndex = 23;
             // 
             // lblGeologyDensity
             // 
@@ -647,7 +653,7 @@ namespace RockOrePropertiesDatabase
             this.lblGeologyDensity.Location = new System.Drawing.Point(20, 22);
             this.lblGeologyDensity.Name = "lblGeologyDensity";
             this.lblGeologyDensity.Size = new System.Drawing.Size(108, 13);
-            this.lblGeologyDensity.TabIndex = 10;
+            this.lblGeologyDensity.TabIndex = 16;
             this.lblGeologyDensity.Text = "Bulk Density (kg/m³):";
             // 
             // lblRMR
@@ -657,7 +663,7 @@ namespace RockOrePropertiesDatabase
             this.lblRMR.Location = new System.Drawing.Point(20, 48);
             this.lblRMR.Name = "lblRMR";
             this.lblRMR.Size = new System.Drawing.Size(33, 13);
-            this.lblRMR.TabIndex = 12;
+            this.lblRMR.TabIndex = 18;
             this.lblRMR.Text = "RMR:";
             // 
             // lblRQD
@@ -667,7 +673,7 @@ namespace RockOrePropertiesDatabase
             this.lblRQD.Location = new System.Drawing.Point(20, 74);
             this.lblRQD.Name = "lblRQD";
             this.lblRQD.Size = new System.Drawing.Size(33, 13);
-            this.lblRQD.TabIndex = 14;
+            this.lblRQD.TabIndex = 20;
             this.lblRQD.Text = "RQD:";
             // 
             // lblSpecificDensity
@@ -676,9 +682,9 @@ namespace RockOrePropertiesDatabase
             this.lblSpecificDensity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.lblSpecificDensity.Location = new System.Drawing.Point(20, 126);
             this.lblSpecificDensity.Name = "lblSpecificDensity";
-            this.lblSpecificDensity.Size = new System.Drawing.Size(125, 13);
-            this.lblSpecificDensity.TabIndex = 18;
-            this.lblSpecificDensity.Text = "Specific Density (m³/kg):";
+            this.lblSpecificDensity.Size = new System.Drawing.Size(126, 13);
+            this.lblSpecificDensity.TabIndex = 24;
+            this.lblSpecificDensity.Text = "Specific Density (m3/kg):";
             // 
             // lblJRC
             // 
@@ -687,7 +693,7 @@ namespace RockOrePropertiesDatabase
             this.lblJRC.Location = new System.Drawing.Point(20, 100);
             this.lblJRC.Name = "lblJRC";
             this.lblJRC.Size = new System.Drawing.Size(30, 13);
-            this.lblJRC.TabIndex = 16;
+            this.lblJRC.TabIndex = 22;
             this.lblJRC.Text = "JRC:";
             // 
             // grpLocalStrengths
@@ -705,10 +711,10 @@ namespace RockOrePropertiesDatabase
             this.grpLocalStrengths.Controls.Add(this.lblInSituTensile);
             this.grpLocalStrengths.Controls.Add(this.lblInSituCompressive);
             this.grpLocalStrengths.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.grpLocalStrengths.Location = new System.Drawing.Point(418, 324);
+            this.grpLocalStrengths.Location = new System.Drawing.Point(422, 390);
             this.grpLocalStrengths.Name = "grpLocalStrengths";
             this.grpLocalStrengths.Size = new System.Drawing.Size(400, 182);
-            this.grpLocalStrengths.TabIndex = 33;
+            this.grpLocalStrengths.TabIndex = 43;
             this.grpLocalStrengths.TabStop = false;
             this.grpLocalStrengths.Text = "Local Strength Vaues";
             // 
@@ -718,7 +724,8 @@ namespace RockOrePropertiesDatabase
             this.txtStaticTensile.Location = new System.Drawing.Point(230, 19);
             this.txtStaticTensile.Name = "txtStaticTensile";
             this.txtStaticTensile.Size = new System.Drawing.Size(150, 20);
-            this.txtStaticTensile.TabIndex = 35;
+            this.txtStaticTensile.TabIndex = 45;
+            this.txtStaticTensile.TextChanged += new System.EventHandler(this.txtStaticTensile_TextChanged);
             // 
             // txtStaticCompressive
             // 
@@ -726,23 +733,28 @@ namespace RockOrePropertiesDatabase
             this.txtStaticCompressive.Location = new System.Drawing.Point(230, 45);
             this.txtStaticCompressive.Name = "txtStaticCompressive";
             this.txtStaticCompressive.Size = new System.Drawing.Size(150, 20);
-            this.txtStaticCompressive.TabIndex = 37;
+            this.txtStaticCompressive.TabIndex = 47;
+            this.txtStaticCompressive.TextChanged += new System.EventHandler(this.txtStaticCompressive_TextChanged);
             // 
             // txtDynamicTensile
             // 
             this.txtDynamicTensile.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicTensile.Location = new System.Drawing.Point(230, 71);
             this.txtDynamicTensile.Name = "txtDynamicTensile";
+            this.txtDynamicTensile.ReadOnly = true;
             this.txtDynamicTensile.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicTensile.TabIndex = 39;
+            this.txtDynamicTensile.TabIndex = 49;
+            this.txtDynamicTensile.BackColor = System.Drawing.SystemColors.Control;
             // 
             // txtDynamicCompressive
             // 
             this.txtDynamicCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicCompressive.Location = new System.Drawing.Point(230, 97);
             this.txtDynamicCompressive.Name = "txtDynamicCompressive";
+            this.txtDynamicCompressive.ReadOnly = true;
             this.txtDynamicCompressive.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicCompressive.TabIndex = 41;
+            this.txtDynamicCompressive.TabIndex = 51;
+            this.txtDynamicCompressive.BackColor = System.Drawing.SystemColors.Control;
             // 
             // txtInSituTensile
             // 
@@ -750,7 +762,7 @@ namespace RockOrePropertiesDatabase
             this.txtInSituTensile.Location = new System.Drawing.Point(230, 123);
             this.txtInSituTensile.Name = "txtInSituTensile";
             this.txtInSituTensile.Size = new System.Drawing.Size(150, 20);
-            this.txtInSituTensile.TabIndex = 43;
+            this.txtInSituTensile.TabIndex = 53;
             // 
             // txtInSituCompressive
             // 
@@ -759,7 +771,7 @@ namespace RockOrePropertiesDatabase
             this.txtInSituCompressive.Location = new System.Drawing.Point(230, 149);
             this.txtInSituCompressive.Name = "txtInSituCompressive";
             this.txtInSituCompressive.Size = new System.Drawing.Size(150, 20);
-            this.txtInSituCompressive.TabIndex = 45;
+            this.txtInSituCompressive.TabIndex = 55;
             // 
             // lblStaticTensile
             // 
@@ -768,7 +780,7 @@ namespace RockOrePropertiesDatabase
             this.lblStaticTensile.Location = new System.Drawing.Point(20, 22);
             this.lblStaticTensile.Name = "lblStaticTensile";
             this.lblStaticTensile.Size = new System.Drawing.Size(179, 13);
-            this.lblStaticTensile.TabIndex = 34;
+            this.lblStaticTensile.TabIndex = 44;
             this.lblStaticTensile.Text = "Static Tensile Strength - UTS (MPa):";
             // 
             // lblStaticCompressive
@@ -778,7 +790,7 @@ namespace RockOrePropertiesDatabase
             this.lblStaticCompressive.Location = new System.Drawing.Point(20, 48);
             this.lblStaticCompressive.Name = "lblStaticCompressive";
             this.lblStaticCompressive.Size = new System.Drawing.Size(208, 13);
-            this.lblStaticCompressive.TabIndex = 36;
+            this.lblStaticCompressive.TabIndex = 46;
             this.lblStaticCompressive.Text = "Static Compressive Strength - UCS (MPa):";
             // 
             // lblDynamicTensile
@@ -788,7 +800,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicTensile.Location = new System.Drawing.Point(20, 74);
             this.lblDynamicTensile.Name = "lblDynamicTensile";
             this.lblDynamicTensile.Size = new System.Drawing.Size(163, 13);
-            this.lblDynamicTensile.TabIndex = 38;
+            this.lblDynamicTensile.TabIndex = 48;
             this.lblDynamicTensile.Text = "Dynamic Tensile Strength (MPa):";
             // 
             // lblDynamicCompressive
@@ -798,7 +810,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicCompressive.Location = new System.Drawing.Point(20, 100);
             this.lblDynamicCompressive.Name = "lblDynamicCompressive";
             this.lblDynamicCompressive.Size = new System.Drawing.Size(191, 13);
-            this.lblDynamicCompressive.TabIndex = 40;
+            this.lblDynamicCompressive.TabIndex = 50;
             this.lblDynamicCompressive.Text = "Dynamic Compressive Strength (MPa):";
             // 
             // lblInSituTensile
@@ -808,7 +820,7 @@ namespace RockOrePropertiesDatabase
             this.lblInSituTensile.Location = new System.Drawing.Point(20, 126);
             this.lblInSituTensile.Name = "lblInSituTensile";
             this.lblInSituTensile.Size = new System.Drawing.Size(155, 13);
-            this.lblInSituTensile.TabIndex = 42;
+            this.lblInSituTensile.TabIndex = 52;
             this.lblInSituTensile.Text = "In-Situ Tensile Strength (MPa):";
             // 
             // lblInSituCompressive
@@ -818,7 +830,7 @@ namespace RockOrePropertiesDatabase
             this.lblInSituCompressive.Location = new System.Drawing.Point(20, 152);
             this.lblInSituCompressive.Name = "lblInSituCompressive";
             this.lblInSituCompressive.Size = new System.Drawing.Size(183, 13);
-            this.lblInSituCompressive.TabIndex = 44;
+            this.lblInSituCompressive.TabIndex = 54;
             this.lblInSituCompressive.Text = "In-Situ Compressive Strength (MPa):";
             // 
             // grpDynamicChar
@@ -840,10 +852,10 @@ namespace RockOrePropertiesDatabase
             this.grpDynamicChar.Controls.Add(this.lblDynamicPWaveVelocity);
             this.grpDynamicChar.Controls.Add(this.lblDynamicSWaveVelocity);
             this.grpDynamicChar.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.grpDynamicChar.Location = new System.Drawing.Point(424, 79);
+            this.grpDynamicChar.Location = new System.Drawing.Point(422, 150);
             this.grpDynamicChar.Name = "grpDynamicChar";
-            this.grpDynamicChar.Size = new System.Drawing.Size(400, 239);
-            this.grpDynamicChar.TabIndex = 20;
+            this.grpDynamicChar.Size = new System.Drawing.Size(400, 234);
+            this.grpDynamicChar.TabIndex = 26;
             this.grpDynamicChar.TabStop = false;
             this.grpDynamicChar.Text = "Dynamic Characteristics";
             // 
@@ -853,7 +865,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicYoungsModulus.Location = new System.Drawing.Point(230, 19);
             this.txtDynamicYoungsModulus.Name = "txtDynamicYoungsModulus";
             this.txtDynamicYoungsModulus.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicYoungsModulus.TabIndex = 22;
+            this.txtDynamicYoungsModulus.TabIndex = 28;
             // 
             // txtDynamicBulkModulus
             // 
@@ -861,7 +873,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicBulkModulus.Location = new System.Drawing.Point(230, 45);
             this.txtDynamicBulkModulus.Name = "txtDynamicBulkModulus";
             this.txtDynamicBulkModulus.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicBulkModulus.TabIndex = 24;
+            this.txtDynamicBulkModulus.TabIndex = 30;
             // 
             // txtDynamicShearModulus
             // 
@@ -869,7 +881,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicShearModulus.Location = new System.Drawing.Point(230, 71);
             this.txtDynamicShearModulus.Name = "txtDynamicShearModulus";
             this.txtDynamicShearModulus.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicShearModulus.TabIndex = 26;
+            this.txtDynamicShearModulus.TabIndex = 32;
             // 
             // txtDynamicPoissonsRatio
             // 
@@ -877,7 +889,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicPoissonsRatio.Location = new System.Drawing.Point(230, 97);
             this.txtDynamicPoissonsRatio.Name = "txtDynamicPoissonsRatio";
             this.txtDynamicPoissonsRatio.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicPoissonsRatio.TabIndex = 28;
+            this.txtDynamicPoissonsRatio.TabIndex = 34;
             // 
             // txtFractureIndex
             // 
@@ -885,7 +897,7 @@ namespace RockOrePropertiesDatabase
             this.txtFractureIndex.Location = new System.Drawing.Point(230, 125);
             this.txtFractureIndex.Name = "txtFractureIndex";
             this.txtFractureIndex.Size = new System.Drawing.Size(150, 20);
-            this.txtFractureIndex.TabIndex = 30;
+            this.txtFractureIndex.TabIndex = 36;
             // 
             // txtDynamicPWaveVelocity
             // 
@@ -895,7 +907,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicPWaveVelocity.Name = "txtDynamicPWaveVelocity";
             this.txtDynamicPWaveVelocity.ReadOnly = true;
             this.txtDynamicPWaveVelocity.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicPWaveVelocity.TabIndex = 34;
+            this.txtDynamicPWaveVelocity.TabIndex = 40;
             this.txtDynamicPWaveVelocity.TabStop = false;
             // 
             // txtDynamicSWaveVelocity
@@ -906,7 +918,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicSWaveVelocity.Name = "txtDynamicSWaveVelocity";
             this.txtDynamicSWaveVelocity.ReadOnly = true;
             this.txtDynamicSWaveVelocity.Size = new System.Drawing.Size(150, 20);
-            this.txtDynamicSWaveVelocity.TabIndex = 36;
+            this.txtDynamicSWaveVelocity.TabIndex = 42;
             this.txtDynamicSWaveVelocity.TabStop = false;
             // 
             // lblDynamicYoungsModulus
@@ -916,7 +928,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicYoungsModulus.Location = new System.Drawing.Point(20, 22);
             this.lblDynamicYoungsModulus.Name = "lblDynamicYoungsModulus";
             this.lblDynamicYoungsModulus.Size = new System.Drawing.Size(120, 13);
-            this.lblDynamicYoungsModulus.TabIndex = 21;
+            this.lblDynamicYoungsModulus.TabIndex = 27;
             this.lblDynamicYoungsModulus.Text = "Young\'s Modulus (GPa):";
             // 
             // lblDynamicBulkModulus
@@ -926,7 +938,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicBulkModulus.Location = new System.Drawing.Point(20, 48);
             this.lblDynamicBulkModulus.Name = "lblDynamicBulkModulus";
             this.lblDynamicBulkModulus.Size = new System.Drawing.Size(102, 13);
-            this.lblDynamicBulkModulus.TabIndex = 23;
+            this.lblDynamicBulkModulus.TabIndex = 29;
             this.lblDynamicBulkModulus.Text = "Bulk Modulus (GPa):";
             // 
             // txtInSituCrackVelocity
@@ -937,7 +949,7 @@ namespace RockOrePropertiesDatabase
             this.txtInSituCrackVelocity.Location = new System.Drawing.Point(230, 151);
             this.txtInSituCrackVelocity.Name = "txtInSituCrackVelocity";
             this.txtInSituCrackVelocity.Size = new System.Drawing.Size(150, 20);
-            this.txtInSituCrackVelocity.TabIndex = 32;
+            this.txtInSituCrackVelocity.TabIndex = 38;
             // 
             // lblDynamicShearModulus
             // 
@@ -946,7 +958,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicShearModulus.Location = new System.Drawing.Point(20, 74);
             this.lblDynamicShearModulus.Name = "lblDynamicShearModulus";
             this.lblDynamicShearModulus.Size = new System.Drawing.Size(111, 13);
-            this.lblDynamicShearModulus.TabIndex = 25;
+            this.lblDynamicShearModulus.TabIndex = 31;
             this.lblDynamicShearModulus.Text = "Shear Modulus (GPa):";
             // 
             // lblDynamicPoissonsRatio
@@ -956,7 +968,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicPoissonsRatio.Location = new System.Drawing.Point(20, 100);
             this.lblDynamicPoissonsRatio.Name = "lblDynamicPoissonsRatio";
             this.lblDynamicPoissonsRatio.Size = new System.Drawing.Size(82, 13);
-            this.lblDynamicPoissonsRatio.TabIndex = 27;
+            this.lblDynamicPoissonsRatio.TabIndex = 33;
             this.lblDynamicPoissonsRatio.Text = "Poisson\'s Ratio:";
             // 
             // lblInSituCrackVelocity
@@ -966,7 +978,7 @@ namespace RockOrePropertiesDatabase
             this.lblInSituCrackVelocity.Location = new System.Drawing.Point(20, 154);
             this.lblInSituCrackVelocity.Name = "lblInSituCrackVelocity";
             this.lblInSituCrackVelocity.Size = new System.Drawing.Size(141, 13);
-            this.lblInSituCrackVelocity.TabIndex = 31;
+            this.lblInSituCrackVelocity.TabIndex = 37;
             this.lblInSituCrackVelocity.Text = "In-Situ Crack Velocity (m/s):";
             // 
             // lblFractureIndex
@@ -976,7 +988,7 @@ namespace RockOrePropertiesDatabase
             this.lblFractureIndex.Location = new System.Drawing.Point(20, 128);
             this.lblFractureIndex.Name = "lblFractureIndex";
             this.lblFractureIndex.Size = new System.Drawing.Size(83, 13);
-            this.lblFractureIndex.TabIndex = 29;
+            this.lblFractureIndex.TabIndex = 35;
             this.lblFractureIndex.Text = "Fracture Index:";
             // 
             // lblDynamicPWaveVelocity
@@ -986,7 +998,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicPWaveVelocity.Location = new System.Drawing.Point(20, 180);
             this.lblDynamicPWaveVelocity.Name = "lblDynamicPWaveVelocity";
             this.lblDynamicPWaveVelocity.Size = new System.Drawing.Size(117, 13);
-            this.lblDynamicPWaveVelocity.TabIndex = 33;
+            this.lblDynamicPWaveVelocity.TabIndex = 39;
             this.lblDynamicPWaveVelocity.Text = "P-Wave Velocity (m/s):";
             // 
             // lblDynamicSWaveVelocity
@@ -996,7 +1008,7 @@ namespace RockOrePropertiesDatabase
             this.lblDynamicSWaveVelocity.Location = new System.Drawing.Point(20, 206);
             this.lblDynamicSWaveVelocity.Name = "lblDynamicSWaveVelocity";
             this.lblDynamicSWaveVelocity.Size = new System.Drawing.Size(117, 13);
-            this.lblDynamicSWaveVelocity.TabIndex = 35;
+            this.lblDynamicSWaveVelocity.TabIndex = 41;
             this.lblDynamicSWaveVelocity.Text = "S-Wave Velocity (m/s):";
             // 
             // cboSavedRecords
@@ -1007,41 +1019,41 @@ namespace RockOrePropertiesDatabase
             this.cboSavedRecords.Location = new System.Drawing.Point(6, 23);
             this.cboSavedRecords.Name = "cboSavedRecords";
             this.cboSavedRecords.Size = new System.Drawing.Size(388, 21);
-            this.cboSavedRecords.TabIndex = 301;
+            this.cboSavedRecords.TabIndex = 2;
             this.cboSavedRecords.SelectedIndexChanged += new System.EventHandler(this.cboSavedRecords_SelectedIndexChanged);
             // 
             // btnAddRecord
             // 
-            this.btnAddRecord.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.btnAddRecord.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
+            this.btnAddRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAddRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
             this.btnAddRecord.Location = new System.Drawing.Point(6, 49);
             this.btnAddRecord.Name = "btnAddRecord";
             this.btnAddRecord.Size = new System.Drawing.Size(68, 23);
-            this.btnAddRecord.TabIndex = 302;
+            this.btnAddRecord.TabIndex = 3;
             this.btnAddRecord.Text = "&Add";
             this.btnAddRecord.UseVisualStyleBackColor = true;
             this.btnAddRecord.Click += new System.EventHandler(this.btnAddRecord_Click);
             // 
             // btnSaveRecord
             // 
-            this.btnSaveRecord.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.btnSaveRecord.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
+            this.btnSaveRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSaveRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
             this.btnSaveRecord.Location = new System.Drawing.Point(178, 49);
             this.btnSaveRecord.Name = "btnSaveRecord";
             this.btnSaveRecord.Size = new System.Drawing.Size(68, 23);
-            this.btnSaveRecord.TabIndex = 304;
+            this.btnSaveRecord.TabIndex = 5;
             this.btnSaveRecord.Text = "&Save";
             this.btnSaveRecord.UseVisualStyleBackColor = true;
             this.btnSaveRecord.Click += new System.EventHandler(this.btnSaveRecord_Click);
             // 
             // btnDeleteRecord
             // 
-            this.btnDeleteRecord.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.btnDeleteRecord.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
+            this.btnDeleteRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnDeleteRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
             this.btnDeleteRecord.Location = new System.Drawing.Point(92, 49);
             this.btnDeleteRecord.Name = "btnDeleteRecord";
             this.btnDeleteRecord.Size = new System.Drawing.Size(68, 23);
-            this.btnDeleteRecord.TabIndex = 303;
+            this.btnDeleteRecord.TabIndex = 4;
             this.btnDeleteRecord.Text = "&Delete";
             this.btnDeleteRecord.UseVisualStyleBackColor = true;
             this.btnDeleteRecord.Click += new System.EventHandler(this.btnDeleteRecord_Click);
@@ -1052,11 +1064,12 @@ namespace RockOrePropertiesDatabase
             this.groupBox1.Controls.Add(this.btnAddRecord);
             this.groupBox1.Controls.Add(this.btnDeleteRecord);
             this.groupBox1.Controls.Add(this.btnSaveRecord);
-            this.groupBox1.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.groupBox1.Location = new System.Drawing.Point(418, 665);
+            this.groupBox1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBox1.ForeColor = System.Drawing.Color.DarkOliveGreen;
+            this.groupBox1.Location = new System.Drawing.Point(422, 62);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(400, 82);
-            this.groupBox1.TabIndex = 300;
+            this.groupBox1.TabIndex = 1;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Saved Records:";
             // 
@@ -1077,7 +1090,7 @@ namespace RockOrePropertiesDatabase
             this.progressBarSave.Location = new System.Drawing.Point(12, 756);
             this.progressBarSave.Name = "progressBarSave";
             this.progressBarSave.Size = new System.Drawing.Size(805, 20);
-            this.progressBarSave.TabIndex = 205;
+            this.progressBarSave.TabIndex = 400;
             this.progressBarSave.Visible = false;
             // 
             // Form1
