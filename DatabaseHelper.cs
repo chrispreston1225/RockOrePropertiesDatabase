@@ -37,10 +37,13 @@ namespace RockOrePropertiesDatabase
                         RQD REAL,
                         SpecificDensity REAL,
                         JRC REAL,
+                        GSI REAL,
                         DynamicYoungsModulus REAL,
                         DynamicBulkModulus REAL,
                         DynamicShearModulus REAL,
                         DynamicPoissonsRatio REAL,
+                        DynamicPWaveVelocity REAL,
+                        DynamicSWaveVelocity REAL,
                         FractureIndex REAL,
                         InSituCrackVelocity REAL,
                         StaticTensile REAL,
@@ -57,6 +60,66 @@ namespace RockOrePropertiesDatabase
                 {
                     cmd.ExecuteNonQuery();
                 }
+
+                // Migrate existing databases to add new columns if they don't exist
+                MigrateDatabase(conn);
+            }
+        }
+
+        private void MigrateDatabase(SQLiteConnection conn)
+        {
+            try
+            {
+                // Check if DynamicPWaveVelocity column exists
+                string checkColumnQuery = "PRAGMA table_info(RockData)";
+                bool hasDynamicPWaveVelocity = false;
+                bool hasDynamicSWaveVelocity = false;
+                bool hasGSI = false;
+
+                using (SQLiteCommand cmd = new SQLiteCommand(checkColumnQuery, conn))
+                using (SQLiteDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string columnName = reader.GetString(1); // Column name is in index 1
+                        if (columnName == "DynamicPWaveVelocity")
+                            hasDynamicPWaveVelocity = true;
+                        if (columnName == "DynamicSWaveVelocity")
+                            hasDynamicSWaveVelocity = true;
+                        if (columnName == "GSI")
+                            hasGSI = true;
+                    }
+                }
+
+                // Add missing columns
+                if (!hasDynamicPWaveVelocity)
+                {
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN DynamicPWaveVelocity REAL", conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                if (!hasDynamicSWaveVelocity)
+                {
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN DynamicSWaveVelocity REAL", conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                if (!hasGSI)
+                {
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN GSI REAL", conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // If migration fails, it's likely because columns already exist or database is new
+                // Safe to ignore
             }
         }
 
@@ -68,17 +131,19 @@ namespace RockOrePropertiesDatabase
                 string query = @"
                     INSERT INTO RockData (
                         RockName, Alias, RockType, InfoSource,
-                        GeologyDensity, RMR, RQD, SpecificDensity, JRC,
+                        GeologyDensity, RMR, RQD, SpecificDensity, JRC, GSI,
                         DynamicYoungsModulus, DynamicBulkModulus, DynamicShearModulus, 
-                        DynamicPoissonsRatio, FractureIndex, InSituCrackVelocity,
+                        DynamicPoissonsRatio, DynamicPWaveVelocity, DynamicSWaveVelocity,
+                        FractureIndex, InSituCrackVelocity,
                         StaticTensile, StaticCompressive, DynamicTensile, 
                         DynamicCompressive, InSituTensile, InSituCompressive,
                         DateCreated, DateModified
                     ) VALUES (
                         @RockName, @Alias, @RockType, @InfoSource,
-                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC,
+                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC, @GSI,
                         @DynamicYoungsModulus, @DynamicBulkModulus, @DynamicShearModulus,
-                        @DynamicPoissonsRatio, @FractureIndex, @InSituCrackVelocity,
+                        @DynamicPoissonsRatio, @DynamicPWaveVelocity, @DynamicSWaveVelocity,
+                        @FractureIndex, @InSituCrackVelocity,
                         @StaticTensile, @StaticCompressive, @DynamicTensile,
                         @DynamicCompressive, @InSituTensile, @InSituCompressive,
                         @DateCreated, @DateModified
@@ -105,9 +170,10 @@ namespace RockOrePropertiesDatabase
                     UPDATE RockData SET
                         RockName = @RockName, Alias = @Alias, RockType = @RockType, InfoSource = @InfoSource,
                         GeologyDensity = @GeologyDensity, RMR = @RMR, RQD = @RQD, 
-                        SpecificDensity = @SpecificDensity, JRC = @JRC,
+                        SpecificDensity = @SpecificDensity, JRC = @JRC, GSI = @GSI,
                         DynamicYoungsModulus = @DynamicYoungsModulus, DynamicBulkModulus = @DynamicBulkModulus,
                         DynamicShearModulus = @DynamicShearModulus, DynamicPoissonsRatio = @DynamicPoissonsRatio,
+                        DynamicPWaveVelocity = @DynamicPWaveVelocity, DynamicSWaveVelocity = @DynamicSWaveVelocity,
                         FractureIndex = @FractureIndex, InSituCrackVelocity = @InSituCrackVelocity,
                         StaticTensile = @StaticTensile, StaticCompressive = @StaticCompressive,
                         DynamicTensile = @DynamicTensile, DynamicCompressive = @DynamicCompressive,
@@ -198,11 +264,14 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@RQD", data.RQD ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@SpecificDensity", data.SpecificDensity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@JRC", data.JRC ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@GSI", data.GSI ?? (object)DBNull.Value);
 
             cmd.Parameters.AddWithValue("@DynamicYoungsModulus", data.DynamicYoungsModulus ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicBulkModulus", data.DynamicBulkModulus ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicShearModulus", data.DynamicShearModulus ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicPoissonsRatio", data.DynamicPoissonsRatio ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@DynamicPWaveVelocity", data.DynamicPWaveVelocity ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@DynamicSWaveVelocity", data.DynamicSWaveVelocity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@FractureIndex", data.FractureIndex ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@InSituCrackVelocity", data.InSituCrackVelocity ?? (object)DBNull.Value);
 
@@ -232,11 +301,14 @@ namespace RockOrePropertiesDatabase
                 RQD = reader.IsDBNull(reader.GetOrdinal("RQD")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("RQD")),
                 SpecificDensity = reader.IsDBNull(reader.GetOrdinal("SpecificDensity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("SpecificDensity")),
                 JRC = reader.IsDBNull(reader.GetOrdinal("JRC")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("JRC")),
+                GSI = reader.IsDBNull(reader.GetOrdinal("GSI")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("GSI")),
 
                 DynamicYoungsModulus = reader.IsDBNull(reader.GetOrdinal("DynamicYoungsModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicYoungsModulus")),
                 DynamicBulkModulus = reader.IsDBNull(reader.GetOrdinal("DynamicBulkModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicBulkModulus")),
                 DynamicShearModulus = reader.IsDBNull(reader.GetOrdinal("DynamicShearModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicShearModulus")),
                 DynamicPoissonsRatio = reader.IsDBNull(reader.GetOrdinal("DynamicPoissonsRatio")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicPoissonsRatio")),
+                DynamicPWaveVelocity = reader.IsDBNull(reader.GetOrdinal("DynamicPWaveVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicPWaveVelocity")),
+                DynamicSWaveVelocity = reader.IsDBNull(reader.GetOrdinal("DynamicSWaveVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicSWaveVelocity")),
                 FractureIndex = reader.IsDBNull(reader.GetOrdinal("FractureIndex")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("FractureIndex")),
                 InSituCrackVelocity = reader.IsDBNull(reader.GetOrdinal("InSituCrackVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("InSituCrackVelocity")),
 

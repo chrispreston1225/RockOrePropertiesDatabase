@@ -200,20 +200,20 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Fracture Index based on dynamic properties.
-        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] * e^(-(E / K))
+        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] * e^(E / K)
         /// where ν is Dynamic Poisson's Ratio, E is Dynamic Young's Modulus, and K is Dynamic Bulk Modulus
         /// </summary>
         /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
         /// <param name="dynamicYoungsModulus">Dynamic Young's Modulus in GPa</param>
         /// <param name="dynamicBulkModulus">Dynamic Bulk Modulus in GPa</param>
         /// <returns>Calculated Fracture Index (dimensionless)</returns>
-        private double ComputeFractureIndex(
+        public static double ComputeFractureIndex(
             double dynamicPoissonsRatio,
             double dynamicYoungsModulus,
             double dynamicBulkModulus)
         {
             double term1 = 1.0 - Math.Exp(-(1.0 / (3.0 * (1.0 - 2.0 * dynamicPoissonsRatio))));
-            double term2 = Math.Exp(-(dynamicYoungsModulus / dynamicBulkModulus));
+            double term2 = Math.Exp(dynamicYoungsModulus / dynamicBulkModulus);
 
             return term1 * term2;
         }
@@ -337,21 +337,21 @@ namespace RockOrePropertiesDatabase
         /// CrackVelocity = (Vs / StiffnessFactor) * (1 / FractureIndex) * (STS / SCS) * e^(1 - νd)
         /// </summary>
         /// <param name="sWaveVelocity">S-Wave Velocity (m/s)</param>
-        /// <param name="stiffnessFactorSwave">Stiffness Factor S-Wave (dimensionless)</param>
+        /// <param name="stiffnessFactorSWave">Stiffness Factor S-Wave (dimensionless)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="staticCompressiveStrength">Static Compressive Strength (MPa)</param>
         /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
         /// <returns>In-Situ Crack Velocity (m/s)</returns>
-        private double ComputeCrackVelocity(
+        public static double ComputeCrackVelocity(
             double sWaveVelocity,
-            double stiffnessFactorSwave,
+            double stiffnessFactorSWave,
             double fractureIndex,
             double staticTensileStrength,
             double staticCompressiveStrength,
             double dynamicPoissonsRatio)
         {
-            double ratioWave = sWaveVelocity / stiffnessFactorSwave;
+            double ratioWave = sWaveVelocity / stiffnessFactorSWave;
             double ratioFracture = 1.0 / fractureIndex;
             double ratioStrength = staticTensileStrength / staticCompressiveStrength;
             double expTerm = Math.Exp(1.0 - dynamicPoissonsRatio);
@@ -361,14 +361,14 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the break rate using:
-        /// BreakRate = e^(-(FractureIndex + ν))
+        /// BreakRate = e^(ν - FractureIndex)
         /// </summary>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
         /// <returns>Break Rate (dimensionless)</returns>
-        private double ComputeBreakRate(double fractureIndex, double poissonsRatio)
+        public static double ComputeBreakRate(double fractureIndex, double dynamicPoissonsRatio)
         {
-            return Math.Exp(-(fractureIndex + poissonsRatio));
+            return Math.Exp(dynamicPoissonsRatio - fractureIndex);
         }
 
         /// <summary>
@@ -383,6 +383,122 @@ namespace RockOrePropertiesDatabase
             double dynamicShearModulus)
         {
             return dynamicYoungsModulus / dynamicShearModulus;
+        }
+
+        /// <summary>
+        /// Computes the Elasticity Index using:
+        /// ElasticityIndex = E / K
+        /// </summary>
+        /// <param name="dynamicYoungsModulus">Dynamic Young's Modulus (GPa)</param>
+        /// <param name="dynamicBulkModulus">Dynamic Bulk Modulus (GPa)</param>
+        /// <returns>Elasticity Index (dimensionless)</returns>
+        public static double ComputeElasticityIndex(
+            double dynamicYoungsModulus,
+            double dynamicBulkModulus)
+        {
+            return dynamicYoungsModulus / dynamicBulkModulus;
+        }
+
+        /// <summary>
+        /// Computes the in-situ tensile strength (MPa) using rock mass properties.
+        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √(QV² × RMR² × RQD² × GSI²) × ln(BR × EI)
+        /// </summary>
+        /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
+        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
+        /// <param name="qvValue">QV Value (0-100)</param>
+        /// <param name="rmrValue">RMR Value (0-100)</param>
+        /// <param name="rqdValue">RQD Value (0-100)</param>
+        /// <param name="gsiValue">GSI Value (0-100)</param>
+        /// <param name="breakRate">Break Rate (dimensionless)</param>
+        /// <param name="elasticityIndex">Elasticity Index (dimensionless)</param>
+        /// <returns>In-Situ Tensile Strength (MPa)</returns>
+        public static double ComputeInSituTensileStrength(
+            double staticTensileStrength,
+            double fractureIndex,
+            double dynamicPoissonsRatio,
+            double qvValue,
+            double rmrValue,
+            double rqdValue,
+            double gsiValue,
+            double breakRate,
+            double elasticityIndex)
+        {
+            double expFracture = Math.Exp(1.0 - fractureIndex);
+            double expPoisson = Math.Exp(1.0 + dynamicPoissonsRatio);
+
+            double qv = qvValue / 100.0;
+            double rmr = rmrValue / 100.0;
+            double rqd = rqdValue / 100.0;
+            double gsi = gsiValue / 100.0;
+
+            double rockMassFactor = Math.Sqrt(
+                (qv * qv) *
+                (rmr * rmr) *
+                (rqd * rqd) *
+                (gsi * gsi)
+            );
+
+            double logTerm = Math.Log(breakRate * elasticityIndex);
+
+            return staticTensileStrength * expFracture * expPoisson * rockMassFactor * logTerm;
+        }
+
+        /// <summary>
+        /// Attempts to calculate and update In-Situ Tensile Strength when all required parameters are available.
+        /// </summary>
+        private void TryCalculateInSituTensileStrength()
+        {
+            // Check if all required parameters are available
+            bool hasStaticTensile = double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0;
+            bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
+            bool hasDynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0;
+            bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue > 0;
+            bool hasRMR = double.TryParse(txtRMR.Text, out double rmrValue) && rmrValue > 0;
+            bool hasRQD = double.TryParse(txtRQD.Text, out double rqdValue) && rqdValue > 0;
+            bool hasGSI = double.TryParse(txtGSI.Text, out double gsiValue) && gsiValue > 0;
+            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dynamicYoungsModulus) && dynamicYoungsModulus > 0;
+            bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double dynamicBulkModulus) && dynamicBulkModulus > 0;
+
+            // If all parameters are available, calculate In-Situ Tensile Strength
+            if (hasStaticTensile && hasFractureIndex && hasDynamicPoissonsRatio && 
+                hasJRC && hasRMR && hasRQD && hasGSI && hasYoungsModulus && hasBulkModulus)
+            {
+                try
+                {
+                    // Calculate Break Rate
+                    double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
+
+                    // Calculate Elasticity Index (E / K)
+                    double elasticityIndex = ComputeElasticityIndex(dynamicYoungsModulus, dynamicBulkModulus);
+
+                    // QV = JRC (as specified by user)
+                    double qvValue = jrcValue;
+
+                    // Calculate In-Situ Tensile Strength
+                    double inSituTensile = ComputeInSituTensileStrength(
+                        staticTensile,
+                        fractureIndex,
+                        dynamicPoissonsRatio,
+                        qvValue,
+                        rmrValue,
+                        rqdValue,
+                        gsiValue,
+                        breakRate,
+                        elasticityIndex);
+
+                    txtInSituTensile.Text = inSituTensile.ToString("F2");
+                }
+                catch (Exception)
+                {
+                    txtInSituTensile.Clear();
+                }
+            }
+            else
+            {
+                // Not all parameters available - clear the result
+                txtInSituTensile.Clear();
+            }
         }
 
         /// <summary>
@@ -407,11 +523,11 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     // Calculate Stiffness Factor S-Wave
-                    double stiffnessFactorSwave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
+                    double stiffnessFactorSWave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
 
                     double crackVelocity = ComputeCrackVelocity(
                         sWaveVelocity,
-                        stiffnessFactorSwave,
+                        stiffnessFactorSWave,
                         fractureIndex,
                         staticTensile,
                         staticCompressive,
@@ -559,6 +675,9 @@ namespace RockOrePropertiesDatabase
 
                 // Try to calculate In-Situ Crack Velocity
                 TryCalculateInSituCrackVelocity();
+
+                // Try to calculate In-Situ Tensile Strength
+                TryCalculateInSituTensileStrength();
 
                 // Calculate Lamé's first parameter (λ) (in GPa)
                 double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
@@ -758,6 +877,9 @@ namespace RockOrePropertiesDatabase
 
                 // Try to calculate In-Situ Crack Velocity
                 TryCalculateInSituCrackVelocity();
+
+                // Try to calculate In-Situ Tensile Strength
+                TryCalculateInSituTensileStrength();
 
                 // Validate calculated properties
                 if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
@@ -1354,6 +1476,13 @@ namespace RockOrePropertiesDatabase
                 txtJRC.Font = new Font(txtJRC.Font, FontStyle.Bold);
             }
 
+            if (IsFieldChanged(txtGSI.Text, currentRecord.GSI, "F2"))
+            {
+                changedFields.Add("GSI");
+                txtGSI.ForeColor = Color.Red;
+                txtGSI.Font = new Font(txtGSI.Font, FontStyle.Bold);
+            }
+
             // Check Dynamic Characteristics
             if (IsFieldChanged(txtDynamicYoungsModulus.Text, currentRecord.DynamicYoungsModulus, "F2"))
             {
@@ -1381,6 +1510,20 @@ namespace RockOrePropertiesDatabase
                 changedFields.Add("Dynamic Poisson's Ratio");
                 txtDynamicPoissonsRatio.ForeColor = Color.Red;
                 txtDynamicPoissonsRatio.Font = new Font(txtDynamicPoissonsRatio.Font, FontStyle.Bold);
+            }
+
+            if (IsFieldChanged(txtDynamicPWaveVelocity.Text, currentRecord.DynamicPWaveVelocity, "F2"))
+            {
+                changedFields.Add("Dynamic P-Wave Velocity");
+                txtDynamicPWaveVelocity.ForeColor = Color.Red;
+                txtDynamicPWaveVelocity.Font = new Font(txtDynamicPWaveVelocity.Font, FontStyle.Bold);
+            }
+
+            if (IsFieldChanged(txtDynamicSWaveVelocity.Text, currentRecord.DynamicSWaveVelocity, "F2"))
+            {
+                changedFields.Add("Dynamic S-Wave Velocity");
+                txtDynamicSWaveVelocity.ForeColor = Color.Red;
+                txtDynamicSWaveVelocity.Font = new Font(txtDynamicSWaveVelocity.Font, FontStyle.Bold);
             }
 
             if (IsFieldChanged(txtFractureIndex.Text, currentRecord.FractureIndex, "F2"))
@@ -1500,6 +1643,8 @@ namespace RockOrePropertiesDatabase
             txtSpecificDensity.Font = regularFont;
             txtJRC.ForeColor = Color.Black;
             txtJRC.Font = regularFont;
+            txtGSI.ForeColor = Color.Black;
+            txtGSI.Font = regularFont;
 
             // Dynamic Characteristics
             txtDynamicYoungsModulus.ForeColor = Color.Black;
@@ -1618,12 +1763,15 @@ namespace RockOrePropertiesDatabase
                     txtRQD.Text = currentRecord.RQD?.ToString("F2") ?? "";
                     txtSpecificDensity.Text = currentRecord.SpecificDensity?.ToString("F3") ?? "";
                     txtJRC.Text = currentRecord.JRC?.ToString("F2") ?? "";
+                    txtGSI.Text = currentRecord.GSI?.ToString("F2") ?? "";
 
                     // Dynamic Characteristics
                     txtDynamicYoungsModulus.Text = currentRecord.DynamicYoungsModulus?.ToString("F2") ?? "";
                     txtDynamicBulkModulus.Text = currentRecord.DynamicBulkModulus?.ToString("F2") ?? "";
                     txtDynamicShearModulus.Text = currentRecord.DynamicShearModulus?.ToString("F2") ?? "";
                     txtDynamicPoissonsRatio.Text = currentRecord.DynamicPoissonsRatio?.ToString("F4") ?? "";
+                    txtDynamicPWaveVelocity.Text = currentRecord.DynamicPWaveVelocity?.ToString("F2") ?? "";
+                    txtDynamicSWaveVelocity.Text = currentRecord.DynamicSWaveVelocity?.ToString("F2") ?? "";
                     txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F2") ?? "";
                     txtInSituCrackVelocity.Text = currentRecord.InSituCrackVelocity?.ToString("F2") ?? "";
 
@@ -1658,12 +1806,15 @@ namespace RockOrePropertiesDatabase
                 RQD = double.TryParse(txtRQD.Text, out double rqd) ? rqd : (double?)null,
                 SpecificDensity = double.TryParse(txtSpecificDensity.Text, out double sd) ? sd : (double?)null,
                 JRC = double.TryParse(txtJRC.Text, out double jrc) ? jrc : (double?)null,
+                GSI = double.TryParse(txtGSI.Text, out double gsi) ? gsi : (double?)null,
 
                 // Dynamic Characteristics
                 DynamicYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dym) ? dym : (double?)null,
                 DynamicBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double dbm) ? dbm : (double?)null,
                 DynamicShearModulus = double.TryParse(txtDynamicShearModulus.Text, out double dsm) ? dsm : (double?)null,
                 DynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dpr) ? dpr : (double?)null,
+                DynamicPWaveVelocity = double.TryParse(txtDynamicPWaveVelocity.Text, out double dpv) ? dpv : (double?)null,
+                DynamicSWaveVelocity = double.TryParse(txtDynamicSWaveVelocity.Text, out double dsv) ? dsv : (double?)null,
                 FractureIndex = double.TryParse(txtFractureIndex.Text, out double fi) ? fi : (double?)null,
                 InSituCrackVelocity = double.TryParse(txtInSituCrackVelocity.Text, out double iscv) ? iscv : (double?)null,
 
@@ -1693,6 +1844,7 @@ namespace RockOrePropertiesDatabase
             txtRQD.Clear();
             txtSpecificDensity.Clear();
             txtJRC.Clear();
+            txtGSI.Clear();
 
             // Dynamic Characteristics
             txtDynamicYoungsModulus.Clear();
@@ -1797,6 +1949,9 @@ namespace RockOrePropertiesDatabase
 
             // Try to calculate In-Situ Crack Velocity
             TryCalculateInSituCrackVelocity();
+
+            // Try to calculate In-Situ Tensile Strength
+            TryCalculateInSituTensileStrength();
         }
 
         private void txtStaticCompressive_TextChanged(object sender, EventArgs e)
@@ -1866,6 +2021,54 @@ namespace RockOrePropertiesDatabase
 
             // Try to calculate In-Situ Crack Velocity
             TryCalculateInSituCrackVelocity();
+        }
+
+        private void txtRMR_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when RMR changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtRQD_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when RQD changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtJRC_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when JRC (QV) changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtGSI_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when GSI changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtDynamicYoungsModulus_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when Young's Modulus changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtDynamicBulkModulus_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when Bulk Modulus changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtDynamicPoissonsRatio_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when Poisson's Ratio changes
+            TryCalculateInSituTensileStrength();
+        }
+
+        private void txtFractureIndex_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Tensile Strength when Fracture Index changes
+            TryCalculateInSituTensileStrength();
         }
     }
 
