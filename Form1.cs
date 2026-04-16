@@ -401,7 +401,7 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √(QV² × RMR² × RQD² × GSI²) × ln(BR × EI)
+        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √(QV² × RMR² × RQD²) × ln(BR × EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
@@ -409,7 +409,6 @@ namespace RockOrePropertiesDatabase
         /// <param name="qvValue">QV Value (0-100)</param>
         /// <param name="rmrValue">RMR Value (0-100)</param>
         /// <param name="rqdValue">RQD Value (0-100)</param>
-        /// <param name="gsiValue">GSI Value (0-100)</param>
         /// <param name="breakRate">Break Rate (dimensionless)</param>
         /// <param name="elasticityIndex">Elasticity Index (dimensionless)</param>
         /// <returns>In-Situ Tensile Strength (MPa)</returns>
@@ -420,7 +419,6 @@ namespace RockOrePropertiesDatabase
             double qvValue,
             double rmrValue,
             double rqdValue,
-            double gsiValue,
             double breakRate,
             double elasticityIndex)
         {
@@ -430,13 +428,11 @@ namespace RockOrePropertiesDatabase
             double qv = qvValue / 100.0;
             double rmr = rmrValue / 100.0;
             double rqd = rqdValue / 100.0;
-            double gsi = gsiValue / 100.0;
 
             double rockMassFactor = Math.Sqrt(
                 (qv * qv) *
                 (rmr * rmr) *
-                (rqd * rqd) *
-                (gsi * gsi)
+                (rqd * rqd)
             );
 
             double logTerm = Math.Log(breakRate * elasticityIndex);
@@ -456,13 +452,12 @@ namespace RockOrePropertiesDatabase
             bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue > 0;
             bool hasRMR = double.TryParse(txtRMR.Text, out double rmrValue) && rmrValue > 0;
             bool hasRQD = double.TryParse(txtRQD.Text, out double rqdValue) && rqdValue > 0;
-            bool hasGSI = double.TryParse(txtGSI.Text, out double gsiValue) && gsiValue > 0;
             bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dynamicYoungsModulus) && dynamicYoungsModulus > 0;
             bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double dynamicBulkModulus) && dynamicBulkModulus > 0;
 
             // If all parameters are available, calculate In-Situ Tensile Strength
             if (hasStaticTensile && hasFractureIndex && hasDynamicPoissonsRatio && 
-                hasJRC && hasRMR && hasRQD && hasGSI && hasYoungsModulus && hasBulkModulus)
+                hasJRC && hasRMR && hasRQD && hasYoungsModulus && hasBulkModulus)
             {
                 try
                 {
@@ -483,7 +478,6 @@ namespace RockOrePropertiesDatabase
                         qvValue,
                         rmrValue,
                         rqdValue,
-                        gsiValue,
                         breakRate,
                         elasticityIndex);
 
@@ -1476,13 +1470,6 @@ namespace RockOrePropertiesDatabase
                 txtJRC.Font = new Font(txtJRC.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtGSI.Text, currentRecord.GSI, "F2"))
-            {
-                changedFields.Add("GSI");
-                txtGSI.ForeColor = Color.Red;
-                txtGSI.Font = new Font(txtGSI.Font, FontStyle.Bold);
-            }
-
             // Check Dynamic Characteristics
             if (IsFieldChanged(txtDynamicYoungsModulus.Text, currentRecord.DynamicYoungsModulus, "F2"))
             {
@@ -1643,8 +1630,6 @@ namespace RockOrePropertiesDatabase
             txtSpecificDensity.Font = regularFont;
             txtJRC.ForeColor = Color.Black;
             txtJRC.Font = regularFont;
-            txtGSI.ForeColor = Color.Black;
-            txtGSI.Font = regularFont;
 
             // Dynamic Characteristics
             txtDynamicYoungsModulus.ForeColor = Color.Black;
@@ -1763,7 +1748,6 @@ namespace RockOrePropertiesDatabase
                     txtRQD.Text = currentRecord.RQD?.ToString("F2") ?? "";
                     txtSpecificDensity.Text = currentRecord.SpecificDensity?.ToString("F3") ?? "";
                     txtJRC.Text = currentRecord.JRC?.ToString("F2") ?? "";
-                    txtGSI.Text = currentRecord.GSI?.ToString("F2") ?? "";
 
                     // Dynamic Characteristics
                     txtDynamicYoungsModulus.Text = currentRecord.DynamicYoungsModulus?.ToString("F2") ?? "";
@@ -1806,7 +1790,6 @@ namespace RockOrePropertiesDatabase
                 RQD = double.TryParse(txtRQD.Text, out double rqd) ? rqd : (double?)null,
                 SpecificDensity = double.TryParse(txtSpecificDensity.Text, out double sd) ? sd : (double?)null,
                 JRC = double.TryParse(txtJRC.Text, out double jrc) ? jrc : (double?)null,
-                GSI = double.TryParse(txtGSI.Text, out double gsi) ? gsi : (double?)null,
 
                 // Dynamic Characteristics
                 DynamicYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dym) ? dym : (double?)null,
@@ -1844,7 +1827,6 @@ namespace RockOrePropertiesDatabase
             txtRQD.Clear();
             txtSpecificDensity.Clear();
             txtJRC.Clear();
-            txtGSI.Clear();
 
             // Dynamic Characteristics
             txtDynamicYoungsModulus.Clear();
@@ -2038,12 +2020,6 @@ namespace RockOrePropertiesDatabase
         private void txtJRC_TextChanged(object sender, EventArgs e)
         {
             // Try to calculate In-Situ Tensile Strength when JRC (QV) changes
-            TryCalculateInSituTensileStrength();
-        }
-
-        private void txtGSI_TextChanged(object sender, EventArgs e)
-        {
-            // Try to calculate In-Situ Tensile Strength when GSI changes
             TryCalculateInSituTensileStrength();
         }
 

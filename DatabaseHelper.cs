@@ -37,7 +37,6 @@ namespace RockOrePropertiesDatabase
                         RQD REAL,
                         SpecificDensity REAL,
                         JRC REAL,
-                        GSI REAL,
                         DynamicYoungsModulus REAL,
                         DynamicBulkModulus REAL,
                         DynamicShearModulus REAL,
@@ -74,7 +73,6 @@ namespace RockOrePropertiesDatabase
                 string checkColumnQuery = "PRAGMA table_info(RockData)";
                 bool hasDynamicPWaveVelocity = false;
                 bool hasDynamicSWaveVelocity = false;
-                bool hasGSI = false;
 
                 using (SQLiteCommand cmd = new SQLiteCommand(checkColumnQuery, conn))
                 using (SQLiteDataReader reader = cmd.ExecuteReader())
@@ -86,8 +84,6 @@ namespace RockOrePropertiesDatabase
                             hasDynamicPWaveVelocity = true;
                         if (columnName == "DynamicSWaveVelocity")
                             hasDynamicSWaveVelocity = true;
-                        if (columnName == "GSI")
-                            hasGSI = true;
                     }
                 }
 
@@ -103,14 +99,6 @@ namespace RockOrePropertiesDatabase
                 if (!hasDynamicSWaveVelocity)
                 {
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN DynamicSWaveVelocity REAL", conn))
-                    {
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-
-                if (!hasGSI)
-                {
-                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN GSI REAL", conn))
                     {
                         cmd.ExecuteNonQuery();
                     }
@@ -131,8 +119,8 @@ namespace RockOrePropertiesDatabase
                 string query = @"
                     INSERT INTO RockData (
                         RockName, Alias, RockType, InfoSource,
-                        GeologyDensity, RMR, RQD, SpecificDensity, JRC, GSI,
-                        DynamicYoungsModulus, DynamicBulkModulus, DynamicShearModulus, 
+                        GeologyDensity, RMR, RQD, SpecificDensity, JRC,
+                        DynamicYoungsModulus, DynamicBulkModulus, DynamicShearModulus,
                         DynamicPoissonsRatio, DynamicPWaveVelocity, DynamicSWaveVelocity,
                         FractureIndex, InSituCrackVelocity,
                         StaticTensile, StaticCompressive, DynamicTensile, 
@@ -140,7 +128,7 @@ namespace RockOrePropertiesDatabase
                         DateCreated, DateModified
                     ) VALUES (
                         @RockName, @Alias, @RockType, @InfoSource,
-                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC, @GSI,
+                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC,
                         @DynamicYoungsModulus, @DynamicBulkModulus, @DynamicShearModulus,
                         @DynamicPoissonsRatio, @DynamicPWaveVelocity, @DynamicSWaveVelocity,
                         @FractureIndex, @InSituCrackVelocity,
@@ -170,7 +158,7 @@ namespace RockOrePropertiesDatabase
                     UPDATE RockData SET
                         RockName = @RockName, Alias = @Alias, RockType = @RockType, InfoSource = @InfoSource,
                         GeologyDensity = @GeologyDensity, RMR = @RMR, RQD = @RQD, 
-                        SpecificDensity = @SpecificDensity, JRC = @JRC, GSI = @GSI,
+                        SpecificDensity = @SpecificDensity, JRC = @JRC,
                         DynamicYoungsModulus = @DynamicYoungsModulus, DynamicBulkModulus = @DynamicBulkModulus,
                         DynamicShearModulus = @DynamicShearModulus, DynamicPoissonsRatio = @DynamicPoissonsRatio,
                         DynamicPWaveVelocity = @DynamicPWaveVelocity, DynamicSWaveVelocity = @DynamicSWaveVelocity,
@@ -264,7 +252,6 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@RQD", data.RQD ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@SpecificDensity", data.SpecificDensity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@JRC", data.JRC ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@GSI", data.GSI ?? (object)DBNull.Value);
 
             cmd.Parameters.AddWithValue("@DynamicYoungsModulus", data.DynamicYoungsModulus ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicBulkModulus", data.DynamicBulkModulus ?? (object)DBNull.Value);
@@ -301,7 +288,6 @@ namespace RockOrePropertiesDatabase
                 RQD = reader.IsDBNull(reader.GetOrdinal("RQD")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("RQD")),
                 SpecificDensity = reader.IsDBNull(reader.GetOrdinal("SpecificDensity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("SpecificDensity")),
                 JRC = reader.IsDBNull(reader.GetOrdinal("JRC")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("JRC")),
-                GSI = reader.IsDBNull(reader.GetOrdinal("GSI")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("GSI")),
 
                 DynamicYoungsModulus = reader.IsDBNull(reader.GetOrdinal("DynamicYoungsModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicYoungsModulus")),
                 DynamicBulkModulus = reader.IsDBNull(reader.GetOrdinal("DynamicBulkModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicBulkModulus")),

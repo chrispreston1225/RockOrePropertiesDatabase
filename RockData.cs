@@ -18,7 +18,6 @@ namespace RockOrePropertiesDatabase
         public double? RQD { get; set; }
         public double? SpecificDensity { get; set; }
         public double? JRC { get; set; }
-        public double? GSI { get; set; }
         
         // Dynamic Characteristics
         public double? DynamicYoungsModulus { get; set; }
