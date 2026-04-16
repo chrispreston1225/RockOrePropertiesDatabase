@@ -401,12 +401,12 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √(QV² × RMR² × RQD²) × ln(BR × EI)
+        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √(JRC² × RMR² × RQD²) × ln(BR × EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <param name="qvValue">QV Value (0-100)</param>
+        /// <param name="jrcValue">JRC Value (0-100)</param>
         /// <param name="rmrValue">RMR Value (0-100)</param>
         /// <param name="rqdValue">RQD Value (0-100)</param>
         /// <param name="breakRate">Break Rate (dimensionless)</param>
@@ -416,7 +416,7 @@ namespace RockOrePropertiesDatabase
             double staticTensileStrength,
             double fractureIndex,
             double dynamicPoissonsRatio,
-            double qvValue,
+            double jrcValue,
             double rmrValue,
             double rqdValue,
             double breakRate,
@@ -425,12 +425,12 @@ namespace RockOrePropertiesDatabase
             double expFracture = Math.Exp(1.0 - fractureIndex);
             double expPoisson = Math.Exp(1.0 + dynamicPoissonsRatio);
 
-            double qv = qvValue / 100.0;
+            double jrc = jrcValue / 100.0;
             double rmr = rmrValue / 100.0;
             double rqd = rqdValue / 100.0;
 
             double rockMassFactor = Math.Sqrt(
-                (qv * qv) *
+                (jrc * jrc) *
                 (rmr * rmr) *
                 (rqd * rqd)
             );
@@ -467,15 +467,12 @@ namespace RockOrePropertiesDatabase
                     // Calculate Elasticity Index (E / K)
                     double elasticityIndex = ComputeElasticityIndex(dynamicYoungsModulus, dynamicBulkModulus);
 
-                    // QV = JRC (as specified by user)
-                    double qvValue = jrcValue;
-
                     // Calculate In-Situ Tensile Strength
                     double inSituTensile = ComputeInSituTensileStrength(
                         staticTensile,
                         fractureIndex,
                         dynamicPoissonsRatio,
-                        qvValue,
+                        jrcValue,
                         rmrValue,
                         rqdValue,
                         breakRate,
@@ -2019,7 +2016,7 @@ namespace RockOrePropertiesDatabase
 
         private void txtJRC_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Tensile Strength when JRC (QV) changes
+            // Try to calculate In-Situ Tensile Strength when JRC changes
             TryCalculateInSituTensileStrength();
         }
 
