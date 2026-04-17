@@ -401,11 +401,11 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √(JRC² × RMR² × RQD²) × ln(BR × EI)
+        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
         /// <param name="jrcValue">JRC Value (0-100)</param>
         /// <param name="rmrValue">RMR Value (0-100)</param>
         /// <param name="rqdValue">RQD Value (0-100)</param>
@@ -415,29 +415,37 @@ namespace RockOrePropertiesDatabase
         public static double ComputeInSituTensileStrength(
             double staticTensileStrength,
             double fractureIndex,
-            double dynamicPoissonsRatio,
+            double poissonsRatio,
             double jrcValue,
             double rmrValue,
             double rqdValue,
             double breakRate,
             double elasticityIndex)
         {
-            double expFracture = Math.Exp(1.0 - fractureIndex);
-            double expPoisson = Math.Exp(1.0 + dynamicPoissonsRatio);
+            // Exponential terms
+            double exp1 = Math.Exp(1.0 - fractureIndex);
+            double exp2 = Math.Exp(1.0 + poissonsRatio);
 
-            double jrc = jrcValue / 100.0;
-            double rmr = rmrValue / 100.0;
-            double rqd = rqdValue / 100.0;
+            // Square root term
+            double sqrtTerm =
+                Math.Sqrt(
+                    Math.Pow(jrcValue / 20.0, 2) +
+                    Math.Pow(rmrValue / 100.0, 2) +
+                    Math.Pow(rqdValue / 100.0, 2)
+                );
 
-            double rockMassFactor = Math.Sqrt(
-                (jrc * jrc) *
-                (rmr * rmr) *
-                (rqd * rqd)
-            );
+            // Logarithmic term
+            double logTerm = Math.Log(breakRate + elasticityIndex);
 
-            double logTerm = Math.Log(breakRate * elasticityIndex);
+            // Final equation
+            double inSituTS =
+                staticTensileStrength *
+                exp1 *
+                exp2 *
+                sqrtTerm *
+                logTerm;
 
-            return staticTensileStrength * expFracture * expPoisson * rockMassFactor * logTerm;
+            return inSituTS;
         }
 
         /// <summary>
