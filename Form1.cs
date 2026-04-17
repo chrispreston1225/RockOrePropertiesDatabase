@@ -435,7 +435,15 @@ namespace RockOrePropertiesDatabase
                 );
 
             // Logarithmic term
-            double logTerm = Math.Log(breakRate + elasticityIndex);
+            double logSum = breakRate + elasticityIndex;
+
+            // Validate logarithm input
+            if (logSum <= 0)
+            {
+                throw new ArgumentException($"Logarithm input must be positive. BR + EI = {logSum:F6} (BR={breakRate:F6}, EI={elasticityIndex:F6})");
+            }
+
+            double logTerm = Math.Log(logSum);
 
             // Final equation
             double inSituTS =
@@ -487,6 +495,13 @@ namespace RockOrePropertiesDatabase
                         elasticityIndex);
 
                     txtInSituTensile.Text = inSituTensile.ToString("F2");
+                }
+                catch (ArgumentException ex)
+                {
+                    // Show detailed error message for validation issues
+                    MessageBox.Show($"Calculation error in In-Situ Tensile Strength:\n\n{ex.Message}", 
+                        "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtInSituTensile.Clear();
                 }
                 catch (Exception)
                 {
