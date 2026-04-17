@@ -2167,6 +2167,47 @@ namespace RockOrePropertiesDatabase
             TryCalculateInSituCrackVelocity();
         }
 
+        private void txtYoungsModulus_TextChanged(object sender, EventArgs e)
+        {
+            // Propagate Young's Modulus directly to Dynamic Characteristics groupbox
+            if (double.TryParse(txtYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0)
+            {
+                txtDynamicYoungsModulus.Text = youngsModulus.ToString("F2");
+            }
+            else
+            {
+                txtDynamicYoungsModulus.Clear();
+            }
+        }
+
+        private void txtPoissonsRatio_TextChanged(object sender, EventArgs e)
+        {
+            // Propagate Poisson's Ratio directly to Dynamic Characteristics groupbox
+            if (double.TryParse(txtPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0)
+            {
+                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
+            }
+            else
+            {
+                txtDynamicPoissonsRatio.Clear();
+            }
+        }
+
+        private void txtDensity_TextChanged(object sender, EventArgs e)
+        {
+            // Propagate Density to Geology groupbox and velocity calculation section
+            if (double.TryParse(txtDensity.Text, out double density) && density > 0)
+            {
+                txtGeologyDensity.Text = density.ToString("F2");
+                txtVelocityDensity.Text = density.ToString("F2");
+            }
+            else
+            {
+                txtGeologyDensity.Clear();
+                txtVelocityDensity.Clear();
+            }
+        }
+
         private void txtRMR_TextChanged(object sender, EventArgs e)
         {
             // Try to calculate In-Situ Tensile Strength when RMR changes

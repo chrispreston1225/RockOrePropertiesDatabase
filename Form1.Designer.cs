@@ -153,7 +153,7 @@ namespace RockOrePropertiesDatabase
             this.grpInput.Controls.Add(this.lblYoungsModulus);
             this.grpInput.Controls.Add(this.btnCalculate);
             this.grpInput.Controls.Add(this.btnClear);
-            this.grpInput.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpInput.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpInput.ForeColor = System.Drawing.Color.Indigo;
             this.grpInput.Location = new System.Drawing.Point(12, 398);
             this.grpInput.Name = "grpInput";
@@ -180,6 +180,7 @@ namespace RockOrePropertiesDatabase
             this.txtDensity.Name = "txtDensity";
             this.txtDensity.Size = new System.Drawing.Size(230, 20);
             this.txtDensity.TabIndex = 206;
+            this.txtDensity.TextChanged += new System.EventHandler(this.txtDensity_TextChanged);
             // 
             // txtPoissonsRatio
             // 
@@ -189,6 +190,7 @@ namespace RockOrePropertiesDatabase
             this.txtPoissonsRatio.Name = "txtPoissonsRatio";
             this.txtPoissonsRatio.Size = new System.Drawing.Size(230, 20);
             this.txtPoissonsRatio.TabIndex = 204;
+            this.txtPoissonsRatio.TextChanged += new System.EventHandler(this.txtPoissonsRatio_TextChanged);
             // 
             // txtYoungsModulus
             // 
@@ -198,6 +200,7 @@ namespace RockOrePropertiesDatabase
             this.txtYoungsModulus.Name = "txtYoungsModulus";
             this.txtYoungsModulus.Size = new System.Drawing.Size(230, 20);
             this.txtYoungsModulus.TabIndex = 202;
+            this.txtYoungsModulus.TextChanged += new System.EventHandler(this.txtYoungsModulus_TextChanged);
             // 
             // lblDistance
             // 
@@ -273,7 +276,7 @@ namespace RockOrePropertiesDatabase
             this.grpResults.Controls.Add(this.btnCopyToClipboard);
             this.grpResults.Controls.Add(this.btnSaveAs);
             this.grpResults.Controls.Add(this.btnPrint);
-            this.grpResults.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpResults.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpResults.Location = new System.Drawing.Point(422, 576);
             this.grpResults.Name = "grpResults";
             this.grpResults.Size = new System.Drawing.Size(400, 172);
@@ -374,7 +377,7 @@ namespace RockOrePropertiesDatabase
             this.grpVelocityInput.Controls.Add(this.lblSWaveVelocity);
             this.grpVelocityInput.Controls.Add(this.lblPWaveVelocity);
             this.grpVelocityInput.Controls.Add(this.lblDistanceToFace);
-            this.grpVelocityInput.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpVelocityInput.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpVelocityInput.ForeColor = System.Drawing.Color.Indigo;
             this.grpVelocityInput.Location = new System.Drawing.Point(12, 575);
             this.grpVelocityInput.Name = "grpVelocityInput";
@@ -500,7 +503,7 @@ namespace RockOrePropertiesDatabase
             this.grpRockInfo.Controls.Add(this.lblAlias);
             this.grpRockInfo.Controls.Add(this.lblRockType);
             this.grpRockInfo.Controls.Add(this.lblInfoSource);
-            this.grpRockInfo.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpRockInfo.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpRockInfo.Location = new System.Drawing.Point(12, 79);
             this.grpRockInfo.Name = "grpRockInfo";
             this.grpRockInfo.Size = new System.Drawing.Size(400, 130);
@@ -597,7 +600,7 @@ namespace RockOrePropertiesDatabase
             this.grpGeology.Controls.Add(this.lblRQD);
             this.grpGeology.Controls.Add(this.lblSpecificDensity);
             this.grpGeology.Controls.Add(this.lblJRC);
-            this.grpGeology.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpGeology.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpGeology.Location = new System.Drawing.Point(12, 215);
             this.grpGeology.Name = "grpGeology";
             this.grpGeology.Size = new System.Drawing.Size(400, 158);
@@ -715,7 +718,7 @@ namespace RockOrePropertiesDatabase
             this.grpLocalStrengths.Controls.Add(this.lblDynamicCompressive);
             this.grpLocalStrengths.Controls.Add(this.lblInSituTensile);
             this.grpLocalStrengths.Controls.Add(this.lblInSituCompressive);
-            this.grpLocalStrengths.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpLocalStrengths.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpLocalStrengths.Location = new System.Drawing.Point(422, 390);
             this.grpLocalStrengths.Name = "grpLocalStrengths";
             this.grpLocalStrengths.Size = new System.Drawing.Size(400, 182);
@@ -856,7 +859,7 @@ namespace RockOrePropertiesDatabase
             this.grpDynamicChar.Controls.Add(this.lblFractureIndex);
             this.grpDynamicChar.Controls.Add(this.lblDynamicPWaveVelocity);
             this.grpDynamicChar.Controls.Add(this.lblDynamicSWaveVelocity);
-            this.grpDynamicChar.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.grpDynamicChar.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpDynamicChar.Location = new System.Drawing.Point(422, 150);
             this.grpDynamicChar.Name = "grpDynamicChar";
             this.grpDynamicChar.Size = new System.Drawing.Size(400, 234);
@@ -1025,7 +1028,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.cboSavedRecords.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboSavedRecords.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.cboSavedRecords.ForeColor = System.Drawing.Color.Navy;
+            this.cboSavedRecords.ForeColor = System.Drawing.Color.Firebrick;
             this.cboSavedRecords.FormattingEnabled = true;
             this.cboSavedRecords.Location = new System.Drawing.Point(6, 23);
             this.cboSavedRecords.Name = "cboSavedRecords";
@@ -1036,7 +1039,7 @@ namespace RockOrePropertiesDatabase
             // btnNewRecord
             // 
             this.btnNewRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNewRecord.ForeColor = System.Drawing.Color.Navy;
+            this.btnNewRecord.ForeColor = System.Drawing.Color.Firebrick;
             this.btnNewRecord.Location = new System.Drawing.Point(6, 49);
             this.btnNewRecord.Name = "btnNewRecord";
             this.btnNewRecord.Size = new System.Drawing.Size(68, 23);
@@ -1048,7 +1051,7 @@ namespace RockOrePropertiesDatabase
             // btnAddRecord
             // 
             this.btnAddRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAddRecord.ForeColor = System.Drawing.Color.Navy;
+            this.btnAddRecord.ForeColor = System.Drawing.Color.Firebrick;
             this.btnAddRecord.Location = new System.Drawing.Point(86, 49);
             this.btnAddRecord.Name = "btnAddRecord";
             this.btnAddRecord.Size = new System.Drawing.Size(68, 23);
@@ -1060,7 +1063,7 @@ namespace RockOrePropertiesDatabase
             // btnSaveRecord
             // 
             this.btnSaveRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveRecord.ForeColor = System.Drawing.Color.Navy;
+            this.btnSaveRecord.ForeColor = System.Drawing.Color.Firebrick;
             this.btnSaveRecord.Location = new System.Drawing.Point(246, 49);
             this.btnSaveRecord.Name = "btnSaveRecord";
             this.btnSaveRecord.Size = new System.Drawing.Size(68, 23);
@@ -1072,7 +1075,7 @@ namespace RockOrePropertiesDatabase
             // btnDeleteRecord
             // 
             this.btnDeleteRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDeleteRecord.ForeColor = System.Drawing.Color.Navy;
+            this.btnDeleteRecord.ForeColor = System.Drawing.Color.Firebrick;
             this.btnDeleteRecord.Location = new System.Drawing.Point(166, 49);
             this.btnDeleteRecord.Name = "btnDeleteRecord";
             this.btnDeleteRecord.Size = new System.Drawing.Size(68, 23);
@@ -1084,7 +1087,7 @@ namespace RockOrePropertiesDatabase
             // btnRefreshRecords
             // 
             this.btnRefreshRecords.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRefreshRecords.ForeColor = System.Drawing.Color.Navy;
+            this.btnRefreshRecords.ForeColor = System.Drawing.Color.Firebrick;
             this.btnRefreshRecords.Location = new System.Drawing.Point(326, 49);
             this.btnRefreshRecords.Name = "btnRefreshRecords";
             this.btnRefreshRecords.Size = new System.Drawing.Size(68, 23);
@@ -1102,7 +1105,7 @@ namespace RockOrePropertiesDatabase
             this.groupBox1.Controls.Add(this.btnSaveRecord);
             this.groupBox1.Controls.Add(this.btnRefreshRecords);
             this.groupBox1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.ForeColor = System.Drawing.Color.Navy;
+            this.groupBox1.ForeColor = System.Drawing.Color.Firebrick;
             this.groupBox1.Location = new System.Drawing.Point(422, 62);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(400, 82);
