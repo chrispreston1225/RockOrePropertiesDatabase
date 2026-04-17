@@ -630,9 +630,12 @@ namespace RockOrePropertiesDatabase
                 // Not all parameters available - clear the result
                 txtInSituCrackVelocity.Clear();
 
-                // Debug: Uncomment to see which parameters are missing
-                // MessageBox.Show($"Missing parameters for In-Situ Crack Velocity:\n{string.Join("\n", missingParams)}", 
-                //     "Debug Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // Debug: Show which parameters are missing
+                if (missingParams.Count > 0)
+                {
+                    MessageBox.Show($"Missing parameters for In-Situ Crack Velocity:\n\n{string.Join("\n", missingParams)}\n\nPlease enter all required values.", 
+                        "Missing Parameters", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
         }
 
