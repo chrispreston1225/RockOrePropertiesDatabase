@@ -448,8 +448,7 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × e^(1-FI) × e^(1+ν) × [(JRC/20)² + (RMR/100)² + (RQD/100)²] × ln(BR + EI)
-        /// Note: The sqrt inner term is squared, effectively removing the sqrt operation
+        /// Formula: ITS = STS × [e^(1-FI) / e^(1+ν)] × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
@@ -470,20 +469,19 @@ namespace RockOrePropertiesDatabase
             double breakRate,
             double elasticityIndex)
         {
-            // Exponential terms
-            double exp1 = Math.Exp(1.0 - fractureIndex);
-            double exp2 = Math.Exp(1.0 + poissonsRatio);
+            // Corrected exponential ratio:
+            // e^(1 - FractureIndex) / e^(1 + PoissonsRatio)
+            double expRatio =
+                Math.Exp(1.0 - fractureIndex) /
+                Math.Exp(1.0 + poissonsRatio);
 
-            // Inner sqrt term
-            double sqrtInner =
+            // Square root term
+            double sqrtTerm =
                 Math.Sqrt(
                     Math.Pow(jrcValue / 20.0, 2) +
                     Math.Pow(rmrValue / 100.0, 2) +
                     Math.Pow(rqdValue / 100.0, 2)
                 );
-
-            // Square of the sqrt term
-            double squaredTerm = sqrtInner * sqrtInner;
 
             // Logarithmic term
             double logSum = breakRate + elasticityIndex;
@@ -499,9 +497,8 @@ namespace RockOrePropertiesDatabase
             // Final equation
             double inSituTS =
                 staticTensileStrength *
-                exp1 *
-                exp2 *
-                squaredTerm *
+                expRatio *
+                sqrtTerm *
                 logTerm;
 
             return inSituTS;
