@@ -387,10 +387,13 @@ namespace RockOrePropertiesDatabase
         /// <param name="dynamicYoungsModulus">Dynamic Young's Modulus (GPa)</param>
         /// <param name="dynamicShearModulus">Dynamic Shear Modulus (GPa)</param>
         /// <returns>Stiffness Factor S-Wave (dimensionless)</returns>
-        private double ComputeStiffnessFactorSWave(
+        public static double ComputeStiffnessFactorSWave(
             double dynamicYoungsModulus,
             double dynamicShearModulus)
         {
+            if (dynamicShearModulus == 0)
+                throw new DivideByZeroException("Dynamic shear modulus cannot be zero.");
+
             return dynamicYoungsModulus / dynamicShearModulus;
         }
 
