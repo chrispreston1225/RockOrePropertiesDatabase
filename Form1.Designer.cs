@@ -619,8 +619,10 @@ namespace RockOrePropertiesDatabase
             this.txtGeologyDensity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtGeologyDensity.Location = new System.Drawing.Point(150, 19);
             this.txtGeologyDensity.Name = "txtGeologyDensity";
+            this.txtGeologyDensity.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.txtGeologyDensity.Size = new System.Drawing.Size(230, 20);
             this.txtGeologyDensity.TabIndex = 17;
+            this.txtGeologyDensity.WordWrap = false;
             this.txtGeologyDensity.TextChanged += new System.EventHandler(this.txtGeologyDensity_TextChanged);
             // 
             // txtRMR
@@ -845,9 +847,9 @@ namespace RockOrePropertiesDatabase
             // 
             this.lblDynamicCompressive.AutoSize = true;
             this.lblDynamicCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicCompressive.Location = new System.Drawing.Point(20, 100);
+            this.lblDynamicCompressive.Location = new System.Drawing.Point(20, 126);
             this.lblDynamicCompressive.Name = "lblDynamicCompressive";
-            this.lblDynamicCompressive.Size = new System.Drawing.Size(191, 13);
+            this.lblDynamicCompressive.Size = new System.Drawing.Size(192, 13);
             this.lblDynamicCompressive.TabIndex = 50;
             this.lblDynamicCompressive.Text = "Dynamic Compressive Strength (MPa):";
             // 
@@ -855,20 +857,20 @@ namespace RockOrePropertiesDatabase
             // 
             this.lblInSituTensile.AutoSize = true;
             this.lblInSituTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblInSituTensile.Location = new System.Drawing.Point(20, 126);
+            this.lblInSituTensile.Location = new System.Drawing.Point(20, 152);
             this.lblInSituTensile.Name = "lblInSituTensile";
-            this.lblInSituTensile.Size = new System.Drawing.Size(155, 13);
-            this.lblInSituTensile.TabIndex = 50;
+            this.lblInSituTensile.Size = new System.Drawing.Size(173, 13);
+            this.lblInSituTensile.TabIndex = 52;
             this.lblInSituTensile.Text = "In-Situ Tensile Strength (MPa):";
             // 
             // lblInSituCompressive
             // 
             this.lblInSituCompressive.AutoSize = true;
             this.lblInSituCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblInSituCompressive.Location = new System.Drawing.Point(20, 152);
+            this.lblInSituCompressive.Location = new System.Drawing.Point(20, 178);
             this.lblInSituCompressive.Name = "lblInSituCompressive";
-            this.lblInSituCompressive.Size = new System.Drawing.Size(183, 13);
-            this.lblInSituCompressive.TabIndex = 52;
+            this.lblInSituCompressive.Size = new System.Drawing.Size(202, 13);
+            this.lblInSituCompressive.TabIndex = 54;
             this.lblInSituCompressive.Text = "In-Situ Compressive Strength (MPa):";
             // 
             // grpDynamicChar
