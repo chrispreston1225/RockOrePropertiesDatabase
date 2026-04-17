@@ -1275,7 +1275,13 @@ namespace RockOrePropertiesDatabase
 
         private void Form1_Load(object sender, EventArgs e)
         {
-
+            // Force Left-to-Right text direction for all controls to fix reversed text display
+            this.RightToLeft = RightToLeft.No;
+            grpInput.RightToLeft = RightToLeft.No;
+            txtYoungsModulus.RightToLeft = RightToLeft.No;
+            txtPoissonsRatio.RightToLeft = RightToLeft.No;
+            txtDensity.RightToLeft = RightToLeft.No;
+            txtDistance.RightToLeft = RightToLeft.No;
         }
 
         private void lblTitle_Click(object sender, EventArgs e)
