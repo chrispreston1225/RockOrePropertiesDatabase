@@ -1317,6 +1317,41 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void btnRefreshRecords_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (dbHelper == null)
+                {
+                    MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // Show progress bar
+                if (progressBarSave != null)
+                {
+                    progressBarSave.Visible = true;
+                    Application.DoEvents();
+                }
+
+                // Reload all records from the database
+                LoadSavedRecords();
+
+                // Hide progress bar
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
+
+                MessageBox.Show("Records refreshed successfully from database.", "Refresh Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                // Hide progress bar on error
+                if (progressBarSave != null)
+                    progressBarSave.Visible = false;
+                MessageBox.Show($"Error refreshing records: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void btnAddRecord_Click(object sender, EventArgs e)
         {
             try

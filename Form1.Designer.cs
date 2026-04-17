@@ -125,6 +125,7 @@ namespace RockOrePropertiesDatabase
             this.btnAddRecord = new System.Windows.Forms.Button();
             this.btnSaveRecord = new System.Windows.Forms.Button();
             this.btnDeleteRecord = new System.Windows.Forms.Button();
+            this.btnRefreshRecords = new System.Windows.Forms.Button();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.btnHelp = new System.Windows.Forms.Button();
             this.progressBarSave = new System.Windows.Forms.ProgressBar();
@@ -1067,6 +1068,18 @@ namespace RockOrePropertiesDatabase
             this.btnSaveRecord.UseVisualStyleBackColor = true;
             this.btnSaveRecord.Click += new System.EventHandler(this.btnSaveRecord_Click);
             // 
+            // btnRefreshRecords
+            // 
+            this.btnRefreshRecords.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRefreshRecords.ForeColor = System.Drawing.Color.DarkOliveGreen;
+            this.btnRefreshRecords.Location = new System.Drawing.Point(326, 49);
+            this.btnRefreshRecords.Name = "btnRefreshRecords";
+            this.btnRefreshRecords.Size = new System.Drawing.Size(68, 23);
+            this.btnRefreshRecords.TabIndex = 7;
+            this.btnRefreshRecords.Text = "&Refresh";
+            this.btnRefreshRecords.UseVisualStyleBackColor = true;
+            this.btnRefreshRecords.Click += new System.EventHandler(this.btnRefreshRecords_Click);
+            // 
             // btnDeleteRecord
             // 
             this.btnDeleteRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -1086,6 +1099,7 @@ namespace RockOrePropertiesDatabase
             this.groupBox1.Controls.Add(this.btnAddRecord);
             this.groupBox1.Controls.Add(this.btnDeleteRecord);
             this.groupBox1.Controls.Add(this.btnSaveRecord);
+            this.groupBox1.Controls.Add(this.btnRefreshRecords);
             this.groupBox1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox1.ForeColor = System.Drawing.Color.DarkOliveGreen;
             this.groupBox1.Location = new System.Drawing.Point(422, 62);
@@ -1242,6 +1256,7 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Button btnAddRecord;
         private System.Windows.Forms.Button btnSaveRecord;
         private System.Windows.Forms.Button btnDeleteRecord;
+        private System.Windows.Forms.Button btnRefreshRecords;
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Button btnHelp;
         private System.Windows.Forms.ProgressBar progressBarSave;
