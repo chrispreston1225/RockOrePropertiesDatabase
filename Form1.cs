@@ -1364,6 +1364,9 @@ namespace RockOrePropertiesDatabase
                     Application.DoEvents();
                 }
 
+                // Clear all fields first
+                ClearAllFields();
+
                 // Reload all records from the database
                 LoadSavedRecords();
 
@@ -1371,7 +1374,7 @@ namespace RockOrePropertiesDatabase
                 if (progressBarSave != null)
                     progressBarSave.Visible = false;
 
-                MessageBox.Show("Records refreshed successfully from database.", "Refresh Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Records refreshed successfully from database.\nAll fields have been cleared.", "Refresh Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
