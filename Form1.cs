@@ -19,6 +19,7 @@ namespace RockOrePropertiesDatabase
         private DatabaseHelper dbHelper;
         private RockData currentRecord;
         private bool isUpdatingComboBox = false;
+        private bool isUpdatingDensity = false;
         private BindingList<ResultRow> resultsData;
 
         // Cached fonts to avoid creating new font objects on every cell formatting
@@ -2101,6 +2102,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtGeologyDensity_TextChanged(object sender, EventArgs e)
         {
+            // Prevent circular propagation
+            if (isUpdatingDensity)
+                return;
+
             // Auto-calculate Specific Density when Bulk Density is entered
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
@@ -2113,17 +2118,10 @@ namespace RockOrePropertiesDatabase
                 {
                     txtSpecificDensity.Clear();
                 }
-
-                // Propagate Geology Density to both density fields in calculation sections
-                txtDensity.Text = bulkDensity.ToString("F2");
-                txtVelocityDensity.Text = bulkDensity.ToString("F2");
             }
             else
             {
                 txtSpecificDensity.Clear();
-                // Clear the propagated density fields when geology density is cleared
-                txtDensity.Clear();
-                txtVelocityDensity.Clear();
             }
         }
 
@@ -2267,16 +2265,24 @@ namespace RockOrePropertiesDatabase
 
         private void txtDensity_TextChanged(object sender, EventArgs e)
         {
+            // Prevent circular propagation
+            if (isUpdatingDensity)
+                return;
+
             // Propagate Density to Geology groupbox and velocity calculation section
             if (double.TryParse(txtDensity.Text, out double density) && density > 0)
             {
+                isUpdatingDensity = true;
                 txtGeologyDensity.Text = density.ToString("F2");
                 txtVelocityDensity.Text = density.ToString("F2");
+                isUpdatingDensity = false;
             }
             else
             {
+                isUpdatingDensity = true;
                 txtGeologyDensity.Clear();
                 txtVelocityDensity.Clear();
+                isUpdatingDensity = false;
             }
         }
 
