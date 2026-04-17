@@ -343,29 +343,52 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ crack velocity (m/s) using:
-        /// CrackVelocity = (Vs / StiffnessFactor) * (1 / FractureIndex) * (STS / SCS) * e^(1 - νd)
+        /// CrackVelocity = Vs × (1 / (StiffnessFactor × FractureIndex)) × (STS / SCS) × e^(1 - ν) × BreakRate
         /// </summary>
         /// <param name="sWaveVelocity">S-Wave Velocity (m/s)</param>
-        /// <param name="stiffnessFactorSWave">Stiffness Factor S-Wave (dimensionless)</param>
+        /// <param name="stiffnessFactor">Stiffness Factor S-Wave (dimensionless)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="staticCompressiveStrength">Static Compressive Strength (MPa)</param>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="breakRate">Break Rate (dimensionless)</param>
         /// <returns>In-Situ Crack Velocity (m/s)</returns>
         public static double ComputeCrackVelocity(
             double sWaveVelocity,
-            double stiffnessFactorSWave,
+            double stiffnessFactor,
             double fractureIndex,
             double staticTensileStrength,
             double staticCompressiveStrength,
-            double dynamicPoissonsRatio)
+            double poissonsRatio,
+            double breakRate)
         {
-            double ratioWave = sWaveVelocity / stiffnessFactorSWave;
-            double ratioFracture = 1.0 / fractureIndex;
-            double ratioStrength = staticTensileStrength / staticCompressiveStrength;
-            double expTerm = Math.Exp(1.0 - dynamicPoissonsRatio);
+            if (stiffnessFactor == 0)
+                throw new DivideByZeroException("StiffnessFactor cannot be zero.");
 
-            return ratioWave * ratioFracture * ratioStrength * expTerm; // m/s
+            if (fractureIndex == 0)
+                throw new DivideByZeroException("FractureIndex cannot be zero.");
+
+            if (staticCompressiveStrength == 0)
+                throw new DivideByZeroException("StaticCompressiveStrength cannot be zero.");
+
+            // 1 / (StiffnessFactor * FractureIndex)
+            double inverseStiffFrac = 1.0 / (stiffnessFactor * fractureIndex);
+
+            // StaticTensileStrength / StaticCompressiveStrength
+            double strengthRatio = staticTensileStrength / staticCompressiveStrength;
+
+            // exp(1 - PoissonsRatio)
+            double expTerm = Math.Exp(1.0 - poissonsRatio);
+
+            // Final equation
+            double crackVelocity =
+                sWaveVelocity *
+                inverseStiffFrac *
+                strengthRatio *
+                expTerm *
+                breakRate;
+
+            return crackVelocity;
         }
 
         /// <summary>
@@ -532,10 +555,6 @@ namespace RockOrePropertiesDatabase
         /// Attempts to calculate and update In-Situ Crack Velocity when all required parameters are available.
         /// This method is called whenever any of the dependent values change.
         /// </summary>
-        /// <summary>
-        /// Attempts to calculate and update In-Situ Crack Velocity when all required parameters are available.
-        /// This method is called whenever any of the dependent values change.
-        /// </summary>
         private void TryCalculateInSituCrackVelocity()
         {
             // Check if all required parameters are available
@@ -566,19 +585,23 @@ namespace RockOrePropertiesDatabase
                     // Calculate Stiffness Factor S-Wave
                     double stiffnessFactorSWave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
 
+                    // Calculate Break Rate
+                    double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
+
                     double crackVelocity = ComputeCrackVelocity(
                         sWaveVelocity,
                         stiffnessFactorSWave,
                         fractureIndex,
                         staticTensile,
                         staticCompressive,
-                        dynamicPoissonsRatio);
+                        dynamicPoissonsRatio,
+                        breakRate);
 
                     txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
                 }
                 catch (DivideByZeroException ex)
                 {
-                    // Shear modulus is zero - show specific error
+                    // Specific validation error - show detailed message
                     MessageBox.Show($"Cannot calculate In-Situ Crack Velocity:\n{ex.Message}", 
                         "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtInSituCrackVelocity.Clear();
