@@ -1275,13 +1275,60 @@ namespace RockOrePropertiesDatabase
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            // Force Left-to-Right text direction for all controls to fix reversed text display
+            // Force Left-to-Right text direction for ALL controls to fix reversed text display
+            // This fixes the issue where typing "2700" shows as "0072"
+
+            // Set form-level
             this.RightToLeft = RightToLeft.No;
+
+            // Calculate Wave Velocities from Modulus groupbox
             grpInput.RightToLeft = RightToLeft.No;
             txtYoungsModulus.RightToLeft = RightToLeft.No;
             txtPoissonsRatio.RightToLeft = RightToLeft.No;
             txtDensity.RightToLeft = RightToLeft.No;
             txtDistance.RightToLeft = RightToLeft.No;
+
+            // Geology and Structure groupbox
+            grpGeology.RightToLeft = RightToLeft.No;
+            txtGeologyDensity.RightToLeft = RightToLeft.No;
+            txtRMR.RightToLeft = RightToLeft.No;
+            txtRQD.RightToLeft = RightToLeft.No;
+            txtSpecificDensity.RightToLeft = RightToLeft.No;
+            txtJRC.RightToLeft = RightToLeft.No;
+
+            // Calculate Modulus from Wave Velocities groupbox
+            grpVelocityInput.RightToLeft = RightToLeft.No;
+            txtPWaveVelocity.RightToLeft = RightToLeft.No;
+            txtSWaveVelocity.RightToLeft = RightToLeft.No;
+            txtVelocityDensity.RightToLeft = RightToLeft.No;
+            txtDistanceToFace.RightToLeft = RightToLeft.No;
+
+            // Dynamic Characteristics groupbox
+            grpDynamicChar.RightToLeft = RightToLeft.No;
+            txtDynamicYoungsModulus.RightToLeft = RightToLeft.No;
+            txtDynamicBulkModulus.RightToLeft = RightToLeft.No;
+            txtDynamicShearModulus.RightToLeft = RightToLeft.No;
+            txtDynamicPoissonsRatio.RightToLeft = RightToLeft.No;
+            txtFractureIndex.RightToLeft = RightToLeft.No;
+            txtDynamicPWaveVelocity.RightToLeft = RightToLeft.No;
+            txtDynamicSWaveVelocity.RightToLeft = RightToLeft.No;
+
+            // Local Strength Values groupbox
+            grpLocalStrengths.RightToLeft = RightToLeft.No;
+            txtStaticTensile.RightToLeft = RightToLeft.No;
+            txtStaticCompressive.RightToLeft = RightToLeft.No;
+            txtInSituCrackVelocity.RightToLeft = RightToLeft.No;
+            txtDynamicTensile.RightToLeft = RightToLeft.No;
+            txtDynamicCompressive.RightToLeft = RightToLeft.No;
+            txtInSituTensile.RightToLeft = RightToLeft.No;
+            txtInSituCompressive.RightToLeft = RightToLeft.No;
+
+            // Rock/Ore Information groupbox
+            grpRockInfo.RightToLeft = RightToLeft.No;
+            txtRockName.RightToLeft = RightToLeft.No;
+            txtAlias.RightToLeft = RightToLeft.No;
+            txtRockType.RightToLeft = RightToLeft.No;
+            txtInfoSource.RightToLeft = RightToLeft.No;
         }
 
         private void lblTitle_Click(object sender, EventArgs e)
