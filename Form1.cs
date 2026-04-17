@@ -1293,6 +1293,30 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void btnNewRecord_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Clear all fields and prepare for new record entry
+                ClearAllFields();
+
+                // Clear the combobox selection
+                if (cboSavedRecords != null)
+                {
+                    isUpdatingComboBox = true;
+                    cboSavedRecords.SelectedIndex = -1;
+                    isUpdatingComboBox = false;
+                }
+
+                // Set focus to Rock Name for data entry
+                txtRockName.Focus();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error preparing new record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void btnAddRecord_Click(object sender, EventArgs e)
         {
             try
