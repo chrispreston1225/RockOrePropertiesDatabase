@@ -393,14 +393,25 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the break rate using:
-        /// BreakRate = e^(ν - FractureIndex)
+        /// BreakRate = e^(1 - PressureIndex) / e^(1 - PressureRatio)
         /// </summary>
-        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
+        /// <param name="pressureIndex">Pressure Index (dimensionless)</param>
+        /// <param name="pressureRatio">Pressure Ratio (dimensionless)</param>
         /// <returns>Break Rate (dimensionless)</returns>
-        public static double ComputeBreakRate(double fractureIndex, double dynamicPoissonsRatio)
+        public static double ComputeBreakRate(
+            double pressureIndex,
+            double pressureRatio)
         {
-            return Math.Exp(dynamicPoissonsRatio - fractureIndex);
+            // e^(1 - PressureIndex)
+            double numerator = Math.Exp(1.0 - pressureIndex);
+
+            // e^(1 - PressureRatio)
+            double denominator = Math.Exp(1.0 - pressureRatio);
+
+            if (denominator == 0)
+                throw new DivideByZeroException("Denominator in BreakRate calculation cannot be zero.");
+
+            return numerator / denominator;
         }
 
         /// <summary>
@@ -513,7 +524,7 @@ namespace RockOrePropertiesDatabase
             {
                 try
                 {
-                    // Calculate Break Rate
+                    // Calculate Break Rate (pressureIndex = fractureIndex, pressureRatio = poissonsRatio)
                     double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
 
                     // Calculate Elasticity Index (E / K)
@@ -585,7 +596,7 @@ namespace RockOrePropertiesDatabase
                     // Calculate Stiffness Factor S-Wave
                     double stiffnessFactorSWave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
 
-                    // Calculate Break Rate
+                    // Calculate Break Rate (pressureIndex = fractureIndex, pressureRatio = poissonsRatio)
                     double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
 
                     double crackVelocity = ComputeCrackVelocity(
