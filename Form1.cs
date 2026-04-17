@@ -599,6 +599,22 @@ namespace RockOrePropertiesDatabase
                     // Calculate Break Rate (pressureIndex = fractureIndex, pressureRatio = poissonsRatio)
                     double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
 
+                    // Diagnostic: Build detailed calculation steps
+                    System.Text.StringBuilder diagnostic = new System.Text.StringBuilder();
+                    diagnostic.AppendLine("In-Situ Crack Velocity Calculation:");
+                    diagnostic.AppendLine($"Vs (S-Wave Velocity) = {sWaveVelocity:F2} m/s");
+                    diagnostic.AppendLine($"E (Young's Modulus) = {dynamicYoungsModulus:F2} GPa");
+                    diagnostic.AppendLine($"G (Shear Modulus) = {dynamicShearModulus:F2} GPa");
+                    diagnostic.AppendLine($"Stiffness Factor (E/G) = {stiffnessFactorSWave:F4}");
+                    diagnostic.AppendLine($"Fracture Index = {fractureIndex:F4}");
+                    diagnostic.AppendLine($"STS (Static Tensile) = {staticTensile:F2} MPa");
+                    diagnostic.AppendLine($"SCS (Static Compressive) = {staticCompressive:F2} MPa");
+                    diagnostic.AppendLine($"Strength Ratio (STS/SCS) = {(staticTensile / staticCompressive):F4}");
+                    diagnostic.AppendLine($"Poisson's Ratio = {dynamicPoissonsRatio:F4}");
+                    diagnostic.AppendLine($"exp(1 - ν) = {Math.Exp(1.0 - dynamicPoissonsRatio):F4}");
+                    diagnostic.AppendLine($"Break Rate = {breakRate:F6}");
+                    diagnostic.AppendLine($"1/(SF×FI) = {(1.0 / (stiffnessFactorSWave * fractureIndex)):F6}");
+
                     double crackVelocity = ComputeCrackVelocity(
                         sWaveVelocity,
                         stiffnessFactorSWave,
@@ -608,7 +624,14 @@ namespace RockOrePropertiesDatabase
                         dynamicPoissonsRatio,
                         breakRate);
 
+                    diagnostic.AppendLine($"\nResult = {crackVelocity:F2} m/s");
+                    diagnostic.AppendLine($"\nFormula: CV = Vs × (1/(SF×FI)) × (STS/SCS) × e^(1-ν) × BR");
+
                     txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
+
+                    // Temporary diagnostic output - comment out after debugging
+                    System.Diagnostics.Debug.WriteLine(diagnostic.ToString());
+                    // MessageBox.Show(diagnostic.ToString(), "Crack Velocity Calculation Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (DivideByZeroException ex)
                 {
