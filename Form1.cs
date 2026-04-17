@@ -448,7 +448,7 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × BreakRate × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
+        /// Formula: ITS = STS × BreakRate × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR × EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
         /// <param name="breakRate">Break Rate (dimensionless)</param>
@@ -473,16 +473,16 @@ namespace RockOrePropertiesDatabase
                     Math.Pow(rqdValue / 100.0, 2)
                 );
 
-            // Logarithmic term
-            double logSum = breakRate + elasticityIndex;
+            // Logarithmic term: ln(BreakRate * ElasticityIndex)
+            double logProduct = breakRate * elasticityIndex;
 
             // Validate logarithm input
-            if (logSum <= 0)
+            if (logProduct <= 0)
             {
-                throw new ArgumentException($"Logarithm input must be positive. BR + EI = {logSum:F6} (BR={breakRate:F6}, EI={elasticityIndex:F6})");
+                throw new ArgumentException($"Logarithm input must be positive. BR × EI = {logProduct:F6} (BR={breakRate:F6}, EI={elasticityIndex:F6})");
             }
 
-            double logTerm = Math.Log(logSum);
+            double logTerm = Math.Log(logProduct);
 
             // Final equation
             double inSituTS =
