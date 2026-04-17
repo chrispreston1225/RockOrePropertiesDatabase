@@ -169,6 +169,7 @@ namespace RockOrePropertiesDatabase
             this.txtDistance.ForeColor = System.Drawing.Color.Black;
             this.txtDistance.Location = new System.Drawing.Point(181, 97);
             this.txtDistance.Name = "txtDistance";
+            this.txtDistance.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.txtDistance.Size = new System.Drawing.Size(199, 20);
             this.txtDistance.TabIndex = 208;
             this.txtDistance.Text = "1.0";
@@ -179,6 +180,7 @@ namespace RockOrePropertiesDatabase
             this.txtDensity.ForeColor = System.Drawing.Color.Black;
             this.txtDensity.Location = new System.Drawing.Point(150, 71);
             this.txtDensity.Name = "txtDensity";
+            this.txtDensity.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.txtDensity.Size = new System.Drawing.Size(230, 20);
             this.txtDensity.TabIndex = 206;
             this.txtDensity.TextChanged += new System.EventHandler(this.txtDensity_TextChanged);
@@ -189,6 +191,7 @@ namespace RockOrePropertiesDatabase
             this.txtPoissonsRatio.ForeColor = System.Drawing.Color.Black;
             this.txtPoissonsRatio.Location = new System.Drawing.Point(150, 45);
             this.txtPoissonsRatio.Name = "txtPoissonsRatio";
+            this.txtPoissonsRatio.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.txtPoissonsRatio.Size = new System.Drawing.Size(230, 20);
             this.txtPoissonsRatio.TabIndex = 204;
             this.txtPoissonsRatio.TextChanged += new System.EventHandler(this.txtPoissonsRatio_TextChanged);
@@ -199,6 +202,7 @@ namespace RockOrePropertiesDatabase
             this.txtYoungsModulus.ForeColor = System.Drawing.Color.Black;
             this.txtYoungsModulus.Location = new System.Drawing.Point(150, 19);
             this.txtYoungsModulus.Name = "txtYoungsModulus";
+            this.txtYoungsModulus.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.txtYoungsModulus.Size = new System.Drawing.Size(230, 20);
             this.txtYoungsModulus.TabIndex = 202;
             this.txtYoungsModulus.TextChanged += new System.EventHandler(this.txtYoungsModulus_TextChanged);
@@ -221,9 +225,9 @@ namespace RockOrePropertiesDatabase
             this.lblDensity.ForeColor = System.Drawing.SystemColors.ControlText;
             this.lblDensity.Location = new System.Drawing.Point(20, 74);
             this.lblDensity.Name = "lblDensity";
-            this.lblDensity.Size = new System.Drawing.Size(86, 13);
+            this.lblDensity.Size = new System.Drawing.Size(108, 13);
             this.lblDensity.TabIndex = 205;
-            this.lblDensity.Text = "Density (kg/m³):";
+            this.lblDensity.Text = "Bulk Density (kg/m³):";
             // 
             // lblPoissonsRatio
             // 
