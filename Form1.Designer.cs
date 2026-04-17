@@ -708,12 +708,14 @@ namespace RockOrePropertiesDatabase
             // 
             this.grpLocalStrengths.Controls.Add(this.txtStaticTensile);
             this.grpLocalStrengths.Controls.Add(this.txtStaticCompressive);
+            this.grpLocalStrengths.Controls.Add(this.txtInSituCrackVelocity);
             this.grpLocalStrengths.Controls.Add(this.txtDynamicTensile);
             this.grpLocalStrengths.Controls.Add(this.txtDynamicCompressive);
             this.grpLocalStrengths.Controls.Add(this.txtInSituTensile);
             this.grpLocalStrengths.Controls.Add(this.txtInSituCompressive);
             this.grpLocalStrengths.Controls.Add(this.lblStaticTensile);
             this.grpLocalStrengths.Controls.Add(this.lblStaticCompressive);
+            this.grpLocalStrengths.Controls.Add(this.lblInSituCrackVelocity);
             this.grpLocalStrengths.Controls.Add(this.lblDynamicTensile);
             this.grpLocalStrengths.Controls.Add(this.lblDynamicCompressive);
             this.grpLocalStrengths.Controls.Add(this.lblInSituTensile);
@@ -721,7 +723,7 @@ namespace RockOrePropertiesDatabase
             this.grpLocalStrengths.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpLocalStrengths.Location = new System.Drawing.Point(422, 390);
             this.grpLocalStrengths.Name = "grpLocalStrengths";
-            this.grpLocalStrengths.Size = new System.Drawing.Size(400, 182);
+            this.grpLocalStrengths.Size = new System.Drawing.Size(400, 208);
             this.grpLocalStrengths.TabIndex = 43;
             this.grpLocalStrengths.TabStop = false;
             this.grpLocalStrengths.Text = "Local Strength Vaues";
@@ -748,7 +750,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicTensile.BackColor = System.Drawing.SystemColors.Control;
             this.txtDynamicTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicTensile.Location = new System.Drawing.Point(230, 71);
+            this.txtDynamicTensile.Location = new System.Drawing.Point(230, 97);
             this.txtDynamicTensile.Name = "txtDynamicTensile";
             this.txtDynamicTensile.ReadOnly = true;
             this.txtDynamicTensile.Size = new System.Drawing.Size(150, 20);
@@ -758,7 +760,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicCompressive.BackColor = System.Drawing.SystemColors.Control;
             this.txtDynamicCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicCompressive.Location = new System.Drawing.Point(230, 97);
+            this.txtDynamicCompressive.Location = new System.Drawing.Point(230, 123);
             this.txtDynamicCompressive.Name = "txtDynamicCompressive";
             this.txtDynamicCompressive.ReadOnly = true;
             this.txtDynamicCompressive.Size = new System.Drawing.Size(150, 20);
@@ -805,7 +807,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.lblDynamicTensile.AutoSize = true;
             this.lblDynamicTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicTensile.Location = new System.Drawing.Point(20, 74);
+            this.lblDynamicTensile.Location = new System.Drawing.Point(20, 100);
             this.lblDynamicTensile.Name = "lblDynamicTensile";
             this.lblDynamicTensile.Size = new System.Drawing.Size(163, 13);
             this.lblDynamicTensile.TabIndex = 48;
@@ -852,10 +854,8 @@ namespace RockOrePropertiesDatabase
             this.grpDynamicChar.Controls.Add(this.txtDynamicSWaveVelocity);
             this.grpDynamicChar.Controls.Add(this.lblDynamicYoungsModulus);
             this.grpDynamicChar.Controls.Add(this.lblDynamicBulkModulus);
-            this.grpDynamicChar.Controls.Add(this.txtInSituCrackVelocity);
             this.grpDynamicChar.Controls.Add(this.lblDynamicShearModulus);
             this.grpDynamicChar.Controls.Add(this.lblDynamicPoissonsRatio);
-            this.grpDynamicChar.Controls.Add(this.lblInSituCrackVelocity);
             this.grpDynamicChar.Controls.Add(this.lblFractureIndex);
             this.grpDynamicChar.Controls.Add(this.lblDynamicPWaveVelocity);
             this.grpDynamicChar.Controls.Add(this.lblDynamicSWaveVelocity);
@@ -916,7 +916,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicPWaveVelocity.BackColor = System.Drawing.SystemColors.Window;
             this.txtDynamicPWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicPWaveVelocity.Location = new System.Drawing.Point(230, 177);
+            this.txtDynamicPWaveVelocity.Location = new System.Drawing.Point(230, 151);
             this.txtDynamicPWaveVelocity.Name = "txtDynamicPWaveVelocity";
             this.txtDynamicPWaveVelocity.ReadOnly = true;
             this.txtDynamicPWaveVelocity.Size = new System.Drawing.Size(150, 20);
@@ -927,7 +927,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicSWaveVelocity.BackColor = System.Drawing.SystemColors.Window;
             this.txtDynamicSWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicSWaveVelocity.Location = new System.Drawing.Point(230, 203);
+            this.txtDynamicSWaveVelocity.Location = new System.Drawing.Point(230, 177);
             this.txtDynamicSWaveVelocity.Name = "txtDynamicSWaveVelocity";
             this.txtDynamicSWaveVelocity.ReadOnly = true;
             this.txtDynamicSWaveVelocity.Size = new System.Drawing.Size(150, 20);
@@ -956,13 +956,15 @@ namespace RockOrePropertiesDatabase
             // 
             // txtInSituCrackVelocity
             // 
-            this.txtInSituCrackVelocity.BackColor = System.Drawing.SystemColors.Window;
+            this.txtInSituCrackVelocity.BackColor = System.Drawing.SystemColors.Control;
             this.txtInSituCrackVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtInSituCrackVelocity.ForeColor = System.Drawing.SystemColors.WindowText;
-            this.txtInSituCrackVelocity.Location = new System.Drawing.Point(230, 151);
+            this.txtInSituCrackVelocity.Location = new System.Drawing.Point(230, 71);
             this.txtInSituCrackVelocity.Name = "txtInSituCrackVelocity";
+            this.txtInSituCrackVelocity.ReadOnly = true;
             this.txtInSituCrackVelocity.Size = new System.Drawing.Size(150, 20);
-            this.txtInSituCrackVelocity.TabIndex = 38;
+            this.txtInSituCrackVelocity.TabIndex = 56;
+            this.txtInSituCrackVelocity.TabStop = false;
             // 
             // lblDynamicShearModulus
             // 
@@ -988,10 +990,10 @@ namespace RockOrePropertiesDatabase
             // 
             this.lblInSituCrackVelocity.AutoSize = true;
             this.lblInSituCrackVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblInSituCrackVelocity.Location = new System.Drawing.Point(20, 154);
+            this.lblInSituCrackVelocity.Location = new System.Drawing.Point(20, 74);
             this.lblInSituCrackVelocity.Name = "lblInSituCrackVelocity";
             this.lblInSituCrackVelocity.Size = new System.Drawing.Size(141, 13);
-            this.lblInSituCrackVelocity.TabIndex = 37;
+            this.lblInSituCrackVelocity.TabIndex = 57;
             this.lblInSituCrackVelocity.Text = "In-Situ Crack Velocity (m/s):";
             // 
             // lblFractureIndex
@@ -1008,7 +1010,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.lblDynamicPWaveVelocity.AutoSize = true;
             this.lblDynamicPWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicPWaveVelocity.Location = new System.Drawing.Point(20, 180);
+            this.lblDynamicPWaveVelocity.Location = new System.Drawing.Point(20, 154);
             this.lblDynamicPWaveVelocity.Name = "lblDynamicPWaveVelocity";
             this.lblDynamicPWaveVelocity.Size = new System.Drawing.Size(117, 13);
             this.lblDynamicPWaveVelocity.TabIndex = 39;
@@ -1018,7 +1020,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.lblDynamicSWaveVelocity.AutoSize = true;
             this.lblDynamicSWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicSWaveVelocity.Location = new System.Drawing.Point(20, 206);
+            this.lblDynamicSWaveVelocity.Location = new System.Drawing.Point(20, 180);
             this.lblDynamicSWaveVelocity.Name = "lblDynamicSWaveVelocity";
             this.lblDynamicSWaveVelocity.Size = new System.Drawing.Size(117, 13);
             this.lblDynamicSWaveVelocity.TabIndex = 41;
