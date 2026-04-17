@@ -723,6 +723,8 @@ namespace RockOrePropertiesDatabase
                 txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
                 txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
+                txtDynamicPWaveVelocity.Text = vp.ToString("F2");
+                txtDynamicSWaveVelocity.Text = vs.ToString("F2");
 
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
