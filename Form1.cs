@@ -200,7 +200,7 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Fracture Index based on dynamic properties.
-        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(E / K)
+        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(-(E / K))
         /// where ν is Poisson's Ratio, E is Young's Modulus, and K is Bulk Modulus
         /// </summary>
         /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
@@ -217,9 +217,9 @@ namespace RockOrePropertiesDatabase
             double denominator = 3.0 * (1.0 - 2.0 * poissonsRatio);
             double expTerm1 = 1.0 - Math.Exp(-(1.0 / denominator));
 
-            // Second exponential term:
-            // exp( YoungsModulus / BulkModulus )
-            double expTerm2 = Math.Exp(youngsModulus / bulkModulus);
+            // Second exponential term (with NEGATIVE exponent):
+            // exp( -(YoungsModulus / BulkModulus) )
+            double expTerm2 = Math.Exp(-(youngsModulus / bulkModulus));
 
             // Final equation
             double fractureIndex = expTerm1 * expTerm2;
