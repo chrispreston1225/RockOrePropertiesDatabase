@@ -1025,6 +1025,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.cboSavedRecords.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cboSavedRecords.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.cboSavedRecords.ForeColor = System.Drawing.Color.Navy;
             this.cboSavedRecords.FormattingEnabled = true;
             this.cboSavedRecords.Location = new System.Drawing.Point(6, 23);
             this.cboSavedRecords.Name = "cboSavedRecords";
@@ -1035,7 +1036,7 @@ namespace RockOrePropertiesDatabase
             // btnNewRecord
             // 
             this.btnNewRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNewRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
+            this.btnNewRecord.ForeColor = System.Drawing.Color.Navy;
             this.btnNewRecord.Location = new System.Drawing.Point(6, 49);
             this.btnNewRecord.Name = "btnNewRecord";
             this.btnNewRecord.Size = new System.Drawing.Size(68, 23);
@@ -1047,8 +1048,8 @@ namespace RockOrePropertiesDatabase
             // btnAddRecord
             // 
             this.btnAddRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAddRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
-            this.btnAddRecord.Location = new System.Drawing.Point(80, 49);
+            this.btnAddRecord.ForeColor = System.Drawing.Color.Navy;
+            this.btnAddRecord.Location = new System.Drawing.Point(86, 49);
             this.btnAddRecord.Name = "btnAddRecord";
             this.btnAddRecord.Size = new System.Drawing.Size(68, 23);
             this.btnAddRecord.TabIndex = 4;
@@ -1059,8 +1060,8 @@ namespace RockOrePropertiesDatabase
             // btnSaveRecord
             // 
             this.btnSaveRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
-            this.btnSaveRecord.Location = new System.Drawing.Point(252, 49);
+            this.btnSaveRecord.ForeColor = System.Drawing.Color.Navy;
+            this.btnSaveRecord.Location = new System.Drawing.Point(246, 49);
             this.btnSaveRecord.Name = "btnSaveRecord";
             this.btnSaveRecord.Size = new System.Drawing.Size(68, 23);
             this.btnSaveRecord.TabIndex = 6;
@@ -1068,22 +1069,10 @@ namespace RockOrePropertiesDatabase
             this.btnSaveRecord.UseVisualStyleBackColor = true;
             this.btnSaveRecord.Click += new System.EventHandler(this.btnSaveRecord_Click);
             // 
-            // btnRefreshRecords
-            // 
-            this.btnRefreshRecords.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRefreshRecords.ForeColor = System.Drawing.Color.DarkOliveGreen;
-            this.btnRefreshRecords.Location = new System.Drawing.Point(326, 49);
-            this.btnRefreshRecords.Name = "btnRefreshRecords";
-            this.btnRefreshRecords.Size = new System.Drawing.Size(68, 23);
-            this.btnRefreshRecords.TabIndex = 7;
-            this.btnRefreshRecords.Text = "&Refresh";
-            this.btnRefreshRecords.UseVisualStyleBackColor = true;
-            this.btnRefreshRecords.Click += new System.EventHandler(this.btnRefreshRecords_Click);
-            // 
             // btnDeleteRecord
             // 
             this.btnDeleteRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDeleteRecord.ForeColor = System.Drawing.Color.DarkOliveGreen;
+            this.btnDeleteRecord.ForeColor = System.Drawing.Color.Navy;
             this.btnDeleteRecord.Location = new System.Drawing.Point(166, 49);
             this.btnDeleteRecord.Name = "btnDeleteRecord";
             this.btnDeleteRecord.Size = new System.Drawing.Size(68, 23);
@@ -1091,6 +1080,18 @@ namespace RockOrePropertiesDatabase
             this.btnDeleteRecord.Text = "&Delete";
             this.btnDeleteRecord.UseVisualStyleBackColor = true;
             this.btnDeleteRecord.Click += new System.EventHandler(this.btnDeleteRecord_Click);
+            // 
+            // btnRefreshRecords
+            // 
+            this.btnRefreshRecords.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRefreshRecords.ForeColor = System.Drawing.Color.Navy;
+            this.btnRefreshRecords.Location = new System.Drawing.Point(326, 49);
+            this.btnRefreshRecords.Name = "btnRefreshRecords";
+            this.btnRefreshRecords.Size = new System.Drawing.Size(68, 23);
+            this.btnRefreshRecords.TabIndex = 7;
+            this.btnRefreshRecords.Text = "&Refresh";
+            this.btnRefreshRecords.UseVisualStyleBackColor = true;
+            this.btnRefreshRecords.Click += new System.EventHandler(this.btnRefreshRecords_Click);
             // 
             // groupBox1
             // 
@@ -1101,7 +1102,7 @@ namespace RockOrePropertiesDatabase
             this.groupBox1.Controls.Add(this.btnSaveRecord);
             this.groupBox1.Controls.Add(this.btnRefreshRecords);
             this.groupBox1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.ForeColor = System.Drawing.Color.DarkOliveGreen;
+            this.groupBox1.ForeColor = System.Drawing.Color.Navy;
             this.groupBox1.Location = new System.Drawing.Point(422, 62);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Size = new System.Drawing.Size(400, 82);

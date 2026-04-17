@@ -532,6 +532,10 @@ namespace RockOrePropertiesDatabase
         /// Attempts to calculate and update In-Situ Crack Velocity when all required parameters are available.
         /// This method is called whenever any of the dependent values change.
         /// </summary>
+        /// <summary>
+        /// Attempts to calculate and update In-Situ Crack Velocity when all required parameters are available.
+        /// This method is called whenever any of the dependent values change.
+        /// </summary>
         private void TryCalculateInSituCrackVelocity()
         {
             // Check if all required parameters are available
@@ -542,6 +546,16 @@ namespace RockOrePropertiesDatabase
             bool hasStaticTensile = double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0;
             bool hasStaticCompressive = double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0;
             bool hasDynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0;
+
+            // Debug: Build list of missing parameters
+            List<string> missingParams = new List<string>();
+            if (!hasSWaveVelocity) missingParams.Add("S-Wave Velocity");
+            if (!hasYoungsModulus) missingParams.Add("Young's Modulus");
+            if (!hasShearModulus) missingParams.Add("Shear Modulus");
+            if (!hasFractureIndex) missingParams.Add("Fracture Index");
+            if (!hasStaticTensile) missingParams.Add("Static Tensile Strength");
+            if (!hasStaticCompressive) missingParams.Add("Static Compressive Strength");
+            if (!hasDynamicPoissonsRatio) missingParams.Add("Poisson's Ratio");
 
             // If all parameters are available, calculate In-Situ Crack Velocity
             if (hasSWaveVelocity && hasYoungsModulus && hasShearModulus && hasFractureIndex && 
@@ -562,8 +576,18 @@ namespace RockOrePropertiesDatabase
 
                     txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
                 }
-                catch (Exception)
+                catch (DivideByZeroException ex)
                 {
+                    // Shear modulus is zero - show specific error
+                    MessageBox.Show($"Cannot calculate In-Situ Crack Velocity:\n{ex.Message}", 
+                        "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtInSituCrackVelocity.Clear();
+                }
+                catch (Exception ex)
+                {
+                    // Other calculation errors
+                    MessageBox.Show($"Error calculating In-Situ Crack Velocity:\n{ex.Message}", 
+                        "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     txtInSituCrackVelocity.Clear();
                 }
             }
@@ -571,6 +595,10 @@ namespace RockOrePropertiesDatabase
             {
                 // Not all parameters available - clear the result
                 txtInSituCrackVelocity.Clear();
+
+                // Debug: Uncomment to see which parameters are missing
+                // MessageBox.Show($"Missing parameters for In-Situ Crack Velocity:\n{string.Join("\n", missingParams)}", 
+                //     "Debug Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
