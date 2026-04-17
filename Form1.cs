@@ -200,22 +200,31 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Fracture Index based on dynamic properties.
-        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] * e^(E / K)
-        /// where ν is Dynamic Poisson's Ratio, E is Dynamic Young's Modulus, and K is Dynamic Bulk Modulus
+        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(E / K)
+        /// where ν is Poisson's Ratio, E is Young's Modulus, and K is Bulk Modulus
         /// </summary>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <param name="dynamicYoungsModulus">Dynamic Young's Modulus in GPa</param>
-        /// <param name="dynamicBulkModulus">Dynamic Bulk Modulus in GPa</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="youngsModulus">Young's Modulus in GPa</param>
+        /// <param name="bulkModulus">Bulk Modulus in GPa</param>
         /// <returns>Calculated Fracture Index (dimensionless)</returns>
         public static double ComputeFractureIndex(
-            double dynamicPoissonsRatio,
-            double dynamicYoungsModulus,
-            double dynamicBulkModulus)
+            double poissonsRatio,
+            double youngsModulus,
+            double bulkModulus)
         {
-            double term1 = 1.0 - Math.Exp(-(1.0 / (3.0 * (1.0 - 2.0 * dynamicPoissonsRatio))));
-            double term2 = Math.Exp(dynamicYoungsModulus / dynamicBulkModulus);
+            // First exponential term:
+            // 1 - exp( - ( 1 / (3 * (1 - 2 * PoissonsRatio)) ) )
+            double denominator = 3.0 * (1.0 - 2.0 * poissonsRatio);
+            double expTerm1 = 1.0 - Math.Exp(-(1.0 / denominator));
 
-            return term1 * term2;
+            // Second exponential term:
+            // exp( YoungsModulus / BulkModulus )
+            double expTerm2 = Math.Exp(youngsModulus / bulkModulus);
+
+            // Final equation
+            double fractureIndex = expTerm1 * expTerm2;
+
+            return fractureIndex;
         }
 
         /// <summary>
