@@ -887,6 +887,7 @@ namespace RockOrePropertiesDatabase
             this.txtDynamicShearModulus.Name = "txtDynamicShearModulus";
             this.txtDynamicShearModulus.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicShearModulus.TabIndex = 32;
+            this.txtDynamicShearModulus.TextChanged += new System.EventHandler(this.txtDynamicShearModulus_TextChanged);
             // 
             // txtDynamicPoissonsRatio
             // 

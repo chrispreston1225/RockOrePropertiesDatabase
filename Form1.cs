@@ -2058,6 +2058,9 @@ namespace RockOrePropertiesDatabase
 
         private void txtDynamicYoungsModulus_TextChanged(object sender, EventArgs e)
         {
+            // Try to calculate In-Situ Crack Velocity when Young's Modulus changes
+            TryCalculateInSituCrackVelocity();
+
             // Try to calculate In-Situ Tensile Strength when Young's Modulus changes
             TryCalculateInSituTensileStrength();
         }
@@ -2068,14 +2071,26 @@ namespace RockOrePropertiesDatabase
             TryCalculateInSituTensileStrength();
         }
 
+        private void txtDynamicShearModulus_TextChanged(object sender, EventArgs e)
+        {
+            // Try to calculate In-Situ Crack Velocity when Shear Modulus changes
+            TryCalculateInSituCrackVelocity();
+        }
+
         private void txtDynamicPoissonsRatio_TextChanged(object sender, EventArgs e)
         {
+            // Try to calculate In-Situ Crack Velocity when Poisson's Ratio changes
+            TryCalculateInSituCrackVelocity();
+
             // Try to calculate In-Situ Tensile Strength when Poisson's Ratio changes
             TryCalculateInSituTensileStrength();
         }
 
         private void txtFractureIndex_TextChanged(object sender, EventArgs e)
         {
+            // Try to calculate In-Situ Crack Velocity when Fracture Index changes
+            TryCalculateInSituCrackVelocity();
+
             // Try to calculate In-Situ Tensile Strength when Fracture Index changes
             TryCalculateInSituTensileStrength();
         }
