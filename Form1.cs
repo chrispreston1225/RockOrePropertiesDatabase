@@ -448,33 +448,23 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × [e^(1-FI) / e^(1+ν)] × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
+        /// Formula: ITS = STS × BreakRate × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
-        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="breakRate">Break Rate (dimensionless)</param>
         /// <param name="jrcValue">JRC Value (0-100)</param>
         /// <param name="rmrValue">RMR Value (0-100)</param>
         /// <param name="rqdValue">RQD Value (0-100)</param>
-        /// <param name="breakRate">Break Rate (dimensionless)</param>
         /// <param name="elasticityIndex">Elasticity Index (dimensionless)</param>
         /// <returns>In-Situ Tensile Strength (MPa)</returns>
         public static double ComputeInSituTensileStrength(
             double staticTensileStrength,
-            double fractureIndex,
-            double poissonsRatio,
+            double breakRate,
             double jrcValue,
             double rmrValue,
             double rqdValue,
-            double breakRate,
             double elasticityIndex)
         {
-            // Corrected exponential ratio:
-            // e^(1 - FractureIndex) / e^(1 + PoissonsRatio)
-            double expRatio =
-                Math.Exp(1.0 - fractureIndex) /
-                Math.Exp(1.0 + poissonsRatio);
-
             // Square root term
             double sqrtTerm =
                 Math.Sqrt(
@@ -497,7 +487,7 @@ namespace RockOrePropertiesDatabase
             // Final equation
             double inSituTS =
                 staticTensileStrength *
-                expRatio *
+                breakRate *
                 sqrtTerm *
                 logTerm;
 
@@ -534,12 +524,10 @@ namespace RockOrePropertiesDatabase
                     // Calculate In-Situ Tensile Strength
                     double inSituTensile = ComputeInSituTensileStrength(
                         staticTensile,
-                        fractureIndex,
-                        dynamicPoissonsRatio,
+                        breakRate,
                         jrcValue,
                         rmrValue,
                         rqdValue,
-                        breakRate,
                         elasticityIndex);
 
                     txtInSituTensile.Text = inSituTensile.ToString("F2");
