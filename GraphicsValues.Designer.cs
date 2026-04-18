@@ -47,6 +47,11 @@ namespace RockOrePropertiesDatabase
             this.btnRQD4 = new System.Windows.Forms.Button();
             this.btnRQD5 = new System.Windows.Forms.Button();
             this.btnRQD6 = new System.Windows.Forms.Button();
+            this.Label1 = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
+            this.label5 = new System.Windows.Forms.Label();
             this.grpRMRDesignation.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridRMR)).BeginInit();
             this.grpRQDDesignation.SuspendLayout();
@@ -78,6 +83,11 @@ namespace RockOrePropertiesDatabase
             // 
             // grpRMRDesignation
             // 
+            this.grpRMRDesignation.Controls.Add(this.label5);
+            this.grpRMRDesignation.Controls.Add(this.label4);
+            this.grpRMRDesignation.Controls.Add(this.label3);
+            this.grpRMRDesignation.Controls.Add(this.label2);
+            this.grpRMRDesignation.Controls.Add(this.Label1);
             this.grpRMRDesignation.Controls.Add(this.gridRMR);
             this.grpRMRDesignation.Controls.Add(this.btnRMR1);
             this.grpRMRDesignation.Controls.Add(this.btnRMR2);
@@ -88,7 +98,7 @@ namespace RockOrePropertiesDatabase
             this.grpRMRDesignation.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpRMRDesignation.Location = new System.Drawing.Point(12, 36);
             this.grpRMRDesignation.Name = "grpRMRDesignation";
-            this.grpRMRDesignation.Size = new System.Drawing.Size(759, 220);
+            this.grpRMRDesignation.Size = new System.Drawing.Size(759, 233);
             this.grpRMRDesignation.TabIndex = 2;
             this.grpRMRDesignation.TabStop = false;
             this.grpRMRDesignation.Text = "RMR Designation";
@@ -110,15 +120,19 @@ namespace RockOrePropertiesDatabase
             // 
             // btnRMR1
             // 
+            this.btnRMR1.BackColor = System.Drawing.Color.Transparent;
             this.btnRMR1.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("btnRMR1.BackgroundImage")));
-            this.btnRMR1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
+            this.btnRMR1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnRMR1.FlatAppearance.BorderColor = System.Drawing.SystemColors.Control;
             this.btnRMR1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRMR1.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
             this.btnRMR1.Location = new System.Drawing.Point(330, 25);
             this.btnRMR1.Name = "btnRMR1";
             this.btnRMR1.Size = new System.Drawing.Size(100, 83);
             this.btnRMR1.TabIndex = 3;
-            this.btnRMR1.UseVisualStyleBackColor = true;
+            this.btnRMR1.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
+            this.btnRMR1.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.btnRMR1.UseVisualStyleBackColor = false;
             this.btnRMR1.Click += new System.EventHandler(this.btnRMR1_Click);
             // 
             // btnRMR2
@@ -166,7 +180,7 @@ namespace RockOrePropertiesDatabase
             this.btnRMR5.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("btnRMR5.BackgroundImage")));
             this.btnRMR5.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.btnRMR5.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRMR5.Location = new System.Drawing.Point(330, 114);
+            this.btnRMR5.Location = new System.Drawing.Point(329, 131);
             this.btnRMR5.Name = "btnRMR5";
             this.btnRMR5.Size = new System.Drawing.Size(100, 83);
             this.btnRMR5.TabIndex = 7;
@@ -177,7 +191,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.btnRMR6.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRMR6.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnRMR6.Location = new System.Drawing.Point(436, 114);
+            this.btnRMR6.Location = new System.Drawing.Point(436, 131);
             this.btnRMR6.Name = "btnRMR6";
             this.btnRMR6.Size = new System.Drawing.Size(100, 83);
             this.btnRMR6.TabIndex = 8;
@@ -204,20 +218,24 @@ namespace RockOrePropertiesDatabase
             // 
             // btnRQD1
             // 
+            this.btnRQD1.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("btnRQD1.BackgroundImage")));
+            this.btnRQD1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
             this.btnRQD1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRQD1.ForeColor = System.Drawing.Color.MidnightBlue;
+            this.btnRQD1.ImageAlign = System.Drawing.ContentAlignment.TopCenter;
             this.btnRQD1.Location = new System.Drawing.Point(326, 25);
             this.btnRQD1.Name = "btnRQD1";
-            this.btnRQD1.Size = new System.Drawing.Size(100, 83);
+            this.btnRQD1.Size = new System.Drawing.Size(418, 83);
             this.btnRQD1.TabIndex = 4;
             this.btnRQD1.Text = "Very Poor";
+            this.btnRQD1.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
             this.btnRQD1.UseVisualStyleBackColor = true;
             // 
             // btnRQD2
             // 
             this.btnRQD2.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRQD2.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnRQD2.Location = new System.Drawing.Point(432, 25);
+            this.btnRQD2.Location = new System.Drawing.Point(538, 114);
             this.btnRQD2.Name = "btnRQD2";
             this.btnRQD2.Size = new System.Drawing.Size(100, 83);
             this.btnRQD2.TabIndex = 5;
@@ -228,7 +246,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.btnRQD3.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRQD3.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnRQD3.Location = new System.Drawing.Point(538, 25);
+            this.btnRQD3.Location = new System.Drawing.Point(644, 114);
             this.btnRQD3.Name = "btnRQD3";
             this.btnRQD3.Size = new System.Drawing.Size(100, 83);
             this.btnRQD3.TabIndex = 6;
@@ -253,7 +271,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.btnRQD4.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRQD4.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnRQD4.Location = new System.Drawing.Point(644, 25);
+            this.btnRQD4.Location = new System.Drawing.Point(345, 137);
             this.btnRQD4.Name = "btnRQD4";
             this.btnRQD4.Size = new System.Drawing.Size(100, 83);
             this.btnRQD4.TabIndex = 7;
@@ -283,6 +301,56 @@ namespace RockOrePropertiesDatabase
             this.btnRQD6.UseVisualStyleBackColor = true;
             this.btnRQD6.Click += new System.EventHandler(this.btnRQD6_Click);
             // 
+            // Label1
+            // 
+            this.Label1.AutoSize = true;
+            this.Label1.Location = new System.Drawing.Point(681, 110);
+            this.Label1.Name = "Label1";
+            this.Label1.Size = new System.Drawing.Size(44, 13);
+            this.Label1.TabIndex = 10;
+            this.Label1.Text = "Blocky";
+            this.Label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(346, 109);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(67, 13);
+            this.label2.TabIndex = 11;
+            this.label2.Text = "Laminated";
+            this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(440, 109);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(89, 13);
+            this.label3.TabIndex = 12;
+            this.label3.Text = "Disintergrated";
+            this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(559, 109);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(73, 13);
+            this.label4.TabIndex = 13;
+            this.label4.Text = "Very Blocky";
+            this.label4.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(352, 215);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(53, 13);
+            this.label5.TabIndex = 14;
+            this.label5.Text = "Massive";
+            this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
             // GraphicsValues
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -299,6 +367,7 @@ namespace RockOrePropertiesDatabase
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Graphics Values";
             this.grpRMRDesignation.ResumeLayout(false);
+            this.grpRMRDesignation.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridRMR)).EndInit();
             this.grpRQDDesignation.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridRQD)).EndInit();
@@ -327,5 +396,10 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Button btnRQD4;
         private System.Windows.Forms.Button btnRQD5;
         private System.Windows.Forms.Button btnRQD6;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label Label1;
     }
 }

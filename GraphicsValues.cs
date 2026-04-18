@@ -120,6 +120,11 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[0].Cells[2].Value = "✓";
             gridRMR.Rows[0].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[0].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+
+            // RMR = 1-20, use midpoint 10
+            int rmr = 10;
+            string rqdText = GetRqdDesignationFromRmr(rmr);
+            MessageBox.Show($"RMR Range: 1-20\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR2_Click(object sender, EventArgs e)
@@ -135,6 +140,11 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[1].Cells[2].Value = "✓";
             gridRMR.Rows[1].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[1].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+
+            // RMR = 21-40, use midpoint 30
+            int rmr = 30;
+            string rqdText = GetRqdDesignationFromRmr(rmr);
+            MessageBox.Show($"RMR Range: 21-40\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR3_Click(object sender, EventArgs e)
@@ -150,6 +160,11 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[2].Cells[2].Value = "✓";
             gridRMR.Rows[2].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[2].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+
+            // RMR = 41-60, use midpoint 50
+            int rmr = 50;
+            string rqdText = GetRqdDesignationFromRmr(rmr);
+            MessageBox.Show($"RMR Range: 41-60\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR4_Click(object sender, EventArgs e)
@@ -165,6 +180,11 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[3].Cells[2].Value = "✓";
             gridRMR.Rows[3].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[3].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+
+            // RMR = 61-80, use midpoint 70
+            int rmr = 70;
+            string rqdText = GetRqdDesignationFromRmr(rmr);
+            MessageBox.Show($"RMR Range: 61-80\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR5_Click(object sender, EventArgs e)
@@ -180,6 +200,11 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[4].Cells[2].Value = "✓";
             gridRMR.Rows[4].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[4].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+
+            // RMR = 81-100, use midpoint 90
+            int rmr = 90;
+            string rqdText = GetRqdDesignationFromRmr(rmr);
+            MessageBox.Show($"RMR Range: 81-100\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR6_Click(object sender, EventArgs e)
@@ -200,6 +225,21 @@ namespace RockOrePropertiesDatabase
                 gridRQD.Rows[i].Cells[2].Value = "";
                 gridRQD.Rows[i].Cells[2].Style.ForeColor = Color.Black;
             }
+        }
+
+        private string GetRqdDesignationFromRmr(int rmr)
+        {
+            // Mapping based on typical RMR–RQD relationships
+            if (rmr <= 20)
+                return "0–25% (Very poor rock)";
+            if (rmr <= 40)
+                return "25%–50% (Poor rock)";
+            if (rmr <= 60)
+                return "51%–75% (Fair rock)";
+            if (rmr <= 80)
+                return "76%–90% (Good rock)";
+
+            return "91%–100% (Very good rock)";
         }
 
         private void btnClose_Click(object sender, EventArgs e)
