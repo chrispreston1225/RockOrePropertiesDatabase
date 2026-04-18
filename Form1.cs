@@ -2330,6 +2330,22 @@ namespace RockOrePropertiesDatabase
             // Try to calculate In-Situ Tensile Strength when Fracture Index changes
             TryCalculateInSituTensileStrength();
         }
+
+        private void btnGraphicsValues_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Open the Graphics Values form as a dialog
+                using (GraphicsValues graphicsForm = new GraphicsValues())
+                {
+                    graphicsForm.ShowDialog(this);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening Graphics Values form: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 
     // Helper class for ComboBox items

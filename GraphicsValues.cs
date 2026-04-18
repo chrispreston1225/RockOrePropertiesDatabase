@@ -1,0 +1,215 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace RockOrePropertiesDatabase
+{
+    public partial class GraphicsValues : Form
+    {
+        public GraphicsValues()
+        {
+            InitializeComponent();
+            InitializeRMRGrid();
+            InitializeRQDGrid();
+        }
+
+        private void InitializeRMRGrid()
+        {
+            // Configure grid settings
+            gridRMR.AllowUserToAddRows = false;
+            gridRMR.AllowUserToDeleteRows = false;
+            gridRMR.ReadOnly = true;
+            gridRMR.AutoGenerateColumns = false;
+            gridRMR.RowHeadersVisible = false;
+            gridRMR.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridRMR.BackgroundColor = System.Drawing.Color.White;
+            gridRMR.Font = new System.Drawing.Font("Tahoma", 8.25F);
+
+            // Clear any existing columns
+            gridRMR.Columns.Clear();
+
+            // Add RMR column
+            DataGridViewTextBoxColumn colRMR = new DataGridViewTextBoxColumn();
+            colRMR.Name = "RMR";
+            colRMR.HeaderText = "RMR";
+            colRMR.Width = 100;
+            colRMR.ReadOnly = true;
+            gridRMR.Columns.Add(colRMR);
+
+            // Add Rock Quality column
+            DataGridViewTextBoxColumn colRockQuality = new DataGridViewTextBoxColumn();
+            colRockQuality.Name = "RockQuality";
+            colRockQuality.HeaderText = "Rock Quality";
+            colRockQuality.Width = 180;
+            colRockQuality.ReadOnly = true;
+            gridRMR.Columns.Add(colRockQuality);
+
+            // Add third blank column
+            DataGridViewTextBoxColumn colColumn3 = new DataGridViewTextBoxColumn();
+            colColumn3.Name = "Column3";
+            colColumn3.HeaderText = "";
+            colColumn3.Width = 35;
+            colColumn3.ReadOnly = true;
+            gridRMR.Columns.Add(colColumn3);
+
+            // Add RMR data rows
+            gridRMR.Rows.Add("1-20", "VERY POOR", "");
+            gridRMR.Rows.Add("21-40", "POOR", "");
+            gridRMR.Rows.Add("41-60", "FAIR", "");
+            gridRMR.Rows.Add("61-80", "GOOD", "");
+            gridRMR.Rows.Add("81-100", "VERY GOOD", "");
+        }
+
+        private void InitializeRQDGrid()
+        {
+            // Configure grid settings
+            gridRQD.AllowUserToAddRows = false;
+            gridRQD.AllowUserToDeleteRows = false;
+            gridRQD.ReadOnly = true;
+            gridRQD.AutoGenerateColumns = false;
+            gridRQD.RowHeadersVisible = false;
+            gridRQD.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridRQD.BackgroundColor = System.Drawing.Color.White;
+            gridRQD.Font = new System.Drawing.Font("Tahoma", 8.25F);
+
+            // Clear any existing columns
+            gridRQD.Columns.Clear();
+
+            // Add Rock Quality column
+            DataGridViewTextBoxColumn colRockQuality = new DataGridViewTextBoxColumn();
+            colRockQuality.Name = "RockQuality";
+            colRockQuality.HeaderText = "Rock Quality";
+            colRockQuality.Width = 200;
+            colRockQuality.ReadOnly = true;
+            gridRQD.Columns.Add(colRockQuality);
+
+            // Add RQD column
+            DataGridViewTextBoxColumn colRQD = new DataGridViewTextBoxColumn();
+            colRQD.Name = "RQD";
+            colRQD.HeaderText = "RQD";
+            colRQD.Width = 100;
+            colRQD.ReadOnly = true;
+            gridRQD.Columns.Add(colRQD);
+
+            // Add checkmark column
+            DataGridViewTextBoxColumn colCheckmark = new DataGridViewTextBoxColumn();
+            colCheckmark.Name = "Checkmark";
+            colCheckmark.HeaderText = "";
+            colCheckmark.Width = 35;
+            colCheckmark.ReadOnly = true;
+            gridRQD.Columns.Add(colCheckmark);
+
+            // Add RQD data rows
+            gridRQD.Rows.Add("Very Poor (completely weathered)", "<25%", "");
+            gridRQD.Rows.Add("Poor (weathered)", "25% - 50%", "");
+            gridRQD.Rows.Add("Fair (moderately weathered)", "51% - 75%", "");
+            gridRQD.Rows.Add("Good (hard bulk)", "76% - 90%", "");
+            gridRQD.Rows.Add("Very Good (fresh exposed)", "91% - 100%", "");
+        }
+
+        private void btnRMR1_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in column 3
+            for (int i = 0; i < gridRMR.Rows.Count; i++)
+            {
+                gridRMR.Rows[i].Cells[2].Value = "";
+                gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+
+            // Add dark green checkmark to first row (index 0)
+            gridRMR.Rows[0].Cells[2].Value = "✓";
+            gridRMR.Rows[0].Cells[2].Style.ForeColor = Color.DarkGreen;
+            gridRMR.Rows[0].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+        }
+
+        private void btnRMR2_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in column 3
+            for (int i = 0; i < gridRMR.Rows.Count; i++)
+            {
+                gridRMR.Rows[i].Cells[2].Value = "";
+                gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+
+            // Add dark green checkmark to second row (index 1)
+            gridRMR.Rows[1].Cells[2].Value = "✓";
+            gridRMR.Rows[1].Cells[2].Style.ForeColor = Color.DarkGreen;
+            gridRMR.Rows[1].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+        }
+
+        private void btnRMR3_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in column 3
+            for (int i = 0; i < gridRMR.Rows.Count; i++)
+            {
+                gridRMR.Rows[i].Cells[2].Value = "";
+                gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+
+            // Add dark green checkmark to third row (index 2)
+            gridRMR.Rows[2].Cells[2].Value = "✓";
+            gridRMR.Rows[2].Cells[2].Style.ForeColor = Color.DarkGreen;
+            gridRMR.Rows[2].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+        }
+
+        private void btnRMR4_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in column 3
+            for (int i = 0; i < gridRMR.Rows.Count; i++)
+            {
+                gridRMR.Rows[i].Cells[2].Value = "";
+                gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+
+            // Add dark green checkmark to fourth row (index 3)
+            gridRMR.Rows[3].Cells[2].Value = "✓";
+            gridRMR.Rows[3].Cells[2].Style.ForeColor = Color.DarkGreen;
+            gridRMR.Rows[3].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+        }
+
+        private void btnRMR5_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in column 3
+            for (int i = 0; i < gridRMR.Rows.Count; i++)
+            {
+                gridRMR.Rows[i].Cells[2].Value = "";
+                gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+
+            // Add dark green checkmark to fifth row (index 4)
+            gridRMR.Rows[4].Cells[2].Value = "✓";
+            gridRMR.Rows[4].Cells[2].Style.ForeColor = Color.DarkGreen;
+            gridRMR.Rows[4].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+        }
+
+        private void btnRMR6_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in column 3
+            for (int i = 0; i < gridRMR.Rows.Count; i++)
+            {
+                gridRMR.Rows[i].Cells[2].Value = "";
+                gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+        }
+
+        private void btnRQD6_Click(object sender, EventArgs e)
+        {
+            // Clear all checkmarks in RQD grid column 3 (checkmark column)
+            for (int i = 0; i < gridRQD.Rows.Count; i++)
+            {
+                gridRQD.Rows[i].Cells[2].Value = "";
+                gridRQD.Rows[i].Cells[2].Style.ForeColor = Color.Black;
+            }
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void lblTitle_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}
