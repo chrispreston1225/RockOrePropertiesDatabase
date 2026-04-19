@@ -50,9 +50,10 @@ namespace RockOrePropertiesDatabase
             // Add third column for RMR values
             DataGridViewTextBoxColumn colColumn3 = new DataGridViewTextBoxColumn();
             colColumn3.Name = "Column3";
-            colColumn3.HeaderText = "";
+            colColumn3.HeaderText = "Value";
             colColumn3.Width = 40;
             colColumn3.ReadOnly = true;
+            colColumn3.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             gridRMR.Columns.Add(colColumn3);
 
             // Add RMR data rows
