@@ -51,7 +51,7 @@ namespace RockOrePropertiesDatabase
             DataGridViewTextBoxColumn colColumn3 = new DataGridViewTextBoxColumn();
             colColumn3.Name = "Column3";
             colColumn3.HeaderText = "";
-            colColumn3.Width = 50;
+            colColumn3.Width = 40;
             colColumn3.ReadOnly = true;
             gridRMR.Columns.Add(colColumn3);
 
