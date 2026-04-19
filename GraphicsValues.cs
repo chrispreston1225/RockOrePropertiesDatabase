@@ -47,11 +47,11 @@ namespace RockOrePropertiesDatabase
             colRockQuality.ReadOnly = true;
             gridRMR.Columns.Add(colRockQuality);
 
-            // Add third blank column
+            // Add third column for RMR values
             DataGridViewTextBoxColumn colColumn3 = new DataGridViewTextBoxColumn();
             colColumn3.Name = "Column3";
             colColumn3.HeaderText = "";
-            colColumn3.Width = 35;
+            colColumn3.Width = 50;
             colColumn3.ReadOnly = true;
             gridRMR.Columns.Add(colColumn3);
 
@@ -112,100 +112,105 @@ namespace RockOrePropertiesDatabase
 
         private void btnRMR1_Click(object sender, EventArgs e)
         {
-            // Clear all checkmarks in column 3
+            // Clear all values in column 3
             for (int i = 0; i < gridRMR.Rows.Count; i++)
             {
                 gridRMR.Rows[i].Cells[2].Value = "";
                 gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
             }
 
-            // Add dark green checkmark to first row (index 0)
-            gridRMR.Rows[0].Cells[2].Value = "✓";
+            // RMR = 1-20, generate random number in this range
+            int rmr = random.Next(1, 21);
+
+            // Display the random RMR value in column 3 of first row (index 0)
+            gridRMR.Rows[0].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[0].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[0].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 1-20, generate random number in this range
-            int rmr = random.Next(1, 21);
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 1-20\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR2_Click(object sender, EventArgs e)
         {
-            // Clear all checkmarks in column 3
+            // Clear all values in column 3
             for (int i = 0; i < gridRMR.Rows.Count; i++)
             {
                 gridRMR.Rows[i].Cells[2].Value = "";
                 gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
             }
 
-            // Add dark green checkmark to second row (index 1)
-            gridRMR.Rows[1].Cells[2].Value = "✓";
+            // RMR = 21-40, generate random number in this range
+            int rmr = random.Next(21, 41);
+
+            // Display the random RMR value in column 3 of second row (index 1)
+            gridRMR.Rows[1].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[1].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[1].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 21-40, generate random number in this range
-            int rmr = random.Next(21, 41);
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 21-40\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR3_Click(object sender, EventArgs e)
         {
-            // Clear all checkmarks in column 3
+            // Clear all values in column 3
             for (int i = 0; i < gridRMR.Rows.Count; i++)
             {
                 gridRMR.Rows[i].Cells[2].Value = "";
                 gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
             }
 
-            // Add dark green checkmark to third row (index 2)
-            gridRMR.Rows[2].Cells[2].Value = "✓";
+            // RMR = 41-60, generate random number in this range
+            int rmr = random.Next(41, 61);
+
+            // Display the random RMR value in column 3 of third row (index 2)
+            gridRMR.Rows[2].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[2].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[2].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 41-60, generate random number in this range
-            int rmr = random.Next(41, 61);
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 41-60\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR4_Click(object sender, EventArgs e)
         {
-            // Clear all checkmarks in column 3
+            // Clear all values in column 3
             for (int i = 0; i < gridRMR.Rows.Count; i++)
             {
                 gridRMR.Rows[i].Cells[2].Value = "";
                 gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
             }
 
-            // Add dark green checkmark to fourth row (index 3)
-            gridRMR.Rows[3].Cells[2].Value = "✓";
+            // RMR = 61-80, generate random number in this range
+            int rmr = random.Next(61, 81);
+
+            // Display the random RMR value in column 3 of fourth row (index 3)
+            gridRMR.Rows[3].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[3].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[3].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 61-80, generate random number in this range
-            int rmr = random.Next(61, 81);
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 61-80\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR5_Click(object sender, EventArgs e)
         {
-            // Clear all checkmarks in column 3
+            // Clear all values in column 3
             for (int i = 0; i < gridRMR.Rows.Count; i++)
             {
                 gridRMR.Rows[i].Cells[2].Value = "";
                 gridRMR.Rows[i].Cells[2].Style.ForeColor = Color.Black;
             }
 
-            // Add dark green checkmark to fifth row (index 4)
-            gridRMR.Rows[4].Cells[2].Value = "✓";
+            // RMR = 81-100, generate random number in this range
+            int rmr = random.Next(81, 101);
+
+            // Display the random RMR value in column 3 of fifth row (index 4)
+            gridRMR.Rows[4].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[4].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[4].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 81-100, generate random number in this range
-            int rmr = random.Next(81, 101);
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 81-100\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
