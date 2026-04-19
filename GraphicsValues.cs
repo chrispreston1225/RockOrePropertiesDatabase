@@ -6,9 +6,12 @@ namespace RockOrePropertiesDatabase
 {
     public partial class GraphicsValues : Form
     {
+        private Random random;
+
         public GraphicsValues()
         {
             InitializeComponent();
+            random = new Random();
             InitializeRMRGrid();
             InitializeRQDGrid();
         }
@@ -121,10 +124,10 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[0].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[0].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 1-20, use midpoint 10
-            int rmr = 10;
+            // RMR = 1-20, generate random number in this range
+            int rmr = random.Next(1, 21);
             string rqdText = GetRqdDesignationFromRmr(rmr);
-            MessageBox.Show($"RMR Range: 1-20\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"RMR Range: 1-20\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR2_Click(object sender, EventArgs e)
@@ -141,10 +144,10 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[1].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[1].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 21-40, use midpoint 30
-            int rmr = 30;
+            // RMR = 21-40, generate random number in this range
+            int rmr = random.Next(21, 41);
             string rqdText = GetRqdDesignationFromRmr(rmr);
-            MessageBox.Show($"RMR Range: 21-40\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"RMR Range: 21-40\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR3_Click(object sender, EventArgs e)
@@ -161,10 +164,10 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[2].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[2].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 41-60, use midpoint 50
-            int rmr = 50;
+            // RMR = 41-60, generate random number in this range
+            int rmr = random.Next(41, 61);
             string rqdText = GetRqdDesignationFromRmr(rmr);
-            MessageBox.Show($"RMR Range: 41-60\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"RMR Range: 41-60\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR4_Click(object sender, EventArgs e)
@@ -181,10 +184,10 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[3].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[3].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 61-80, use midpoint 70
-            int rmr = 70;
+            // RMR = 61-80, generate random number in this range
+            int rmr = random.Next(61, 81);
             string rqdText = GetRqdDesignationFromRmr(rmr);
-            MessageBox.Show($"RMR Range: 61-80\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"RMR Range: 61-80\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR5_Click(object sender, EventArgs e)
@@ -201,10 +204,10 @@ namespace RockOrePropertiesDatabase
             gridRMR.Rows[4].Cells[2].Style.ForeColor = Color.DarkGreen;
             gridRMR.Rows[4].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
 
-            // RMR = 81-100, use midpoint 90
-            int rmr = 90;
+            // RMR = 81-100, generate random number in this range
+            int rmr = random.Next(81, 101);
             string rqdText = GetRqdDesignationFromRmr(rmr);
-            MessageBox.Show($"RMR Range: 81-100\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show($"RMR Range: 81-100\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnRMR6_Click(object sender, EventArgs e)
@@ -248,6 +251,11 @@ namespace RockOrePropertiesDatabase
         }
 
         private void lblTitle_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label3_Click(object sender, EventArgs e)
         {
 
         }
