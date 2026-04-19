@@ -125,7 +125,7 @@ namespace RockOrePropertiesDatabase
             // Display the random RMR value in column 3 of first row (index 0)
             gridRMR.Rows[0].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[0].Cells[2].Style.ForeColor = Color.DarkGreen;
-            gridRMR.Rows[0].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+            gridRMR.Rows[0].Cells[2].Style.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 1-20\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -146,7 +146,7 @@ namespace RockOrePropertiesDatabase
             // Display the random RMR value in column 3 of second row (index 1)
             gridRMR.Rows[1].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[1].Cells[2].Style.ForeColor = Color.DarkGreen;
-            gridRMR.Rows[1].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+            gridRMR.Rows[1].Cells[2].Style.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 21-40\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -167,7 +167,7 @@ namespace RockOrePropertiesDatabase
             // Display the random RMR value in column 3 of third row (index 2)
             gridRMR.Rows[2].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[2].Cells[2].Style.ForeColor = Color.DarkGreen;
-            gridRMR.Rows[2].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+            gridRMR.Rows[2].Cells[2].Style.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 41-60\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -188,7 +188,7 @@ namespace RockOrePropertiesDatabase
             // Display the random RMR value in column 3 of fourth row (index 3)
             gridRMR.Rows[3].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[3].Cells[2].Style.ForeColor = Color.DarkGreen;
-            gridRMR.Rows[3].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+            gridRMR.Rows[3].Cells[2].Style.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 61-80\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -209,7 +209,7 @@ namespace RockOrePropertiesDatabase
             // Display the random RMR value in column 3 of fifth row (index 4)
             gridRMR.Rows[4].Cells[2].Value = rmr.ToString();
             gridRMR.Rows[4].Cells[2].Style.ForeColor = Color.DarkGreen;
-            gridRMR.Rows[4].Cells[2].Style.Font = new Font("Tahoma", 12F, FontStyle.Bold);
+            gridRMR.Rows[4].Cells[2].Style.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
             string rqdText = GetRqdDesignationFromRmr(rmr);
             MessageBox.Show($"RMR Range: 81-100\nRandom RMR Value: {rmr}\nRQD: {rqdText}", "RMR to RQD Mapping", MessageBoxButtons.OK, MessageBoxIcon.Information);
