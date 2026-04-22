@@ -157,6 +157,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="AEGIS.ico" />
+    <Content Include="RockOrePropertiesDatabase_Setup.iss" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

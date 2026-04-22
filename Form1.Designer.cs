@@ -55,8 +55,6 @@ namespace RockOrePropertiesDatabase
             this.grpResults = new System.Windows.Forms.GroupBox();
             this.gridResults = new System.Windows.Forms.DataGridView();
             this.btnCopyToClipboard = new System.Windows.Forms.Button();
-            this.btnSaveAs = new System.Windows.Forms.Button();
-            this.btnPrint = new System.Windows.Forms.Button();
             this.lblTitle = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.grpVelocityInput = new System.Windows.Forms.GroupBox();
@@ -283,8 +281,6 @@ namespace RockOrePropertiesDatabase
             // 
             this.grpResults.Controls.Add(this.gridResults);
             this.grpResults.Controls.Add(this.btnCopyToClipboard);
-            this.grpResults.Controls.Add(this.btnSaveAs);
-            this.grpResults.Controls.Add(this.btnPrint);
             this.grpResults.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpResults.Location = new System.Drawing.Point(422, 594);
             this.grpResults.Name = "grpResults";
@@ -327,30 +323,6 @@ namespace RockOrePropertiesDatabase
             this.btnCopyToClipboard.Text = "&Copy to Clipboard ...";
             this.btnCopyToClipboard.UseVisualStyleBackColor = true;
             this.btnCopyToClipboard.Click += new System.EventHandler(this.btnCopyToClipboard_Click);
-            // 
-            // btnSaveAs
-            // 
-            this.btnSaveAs.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveAs.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnSaveAs.Location = new System.Drawing.Point(114, 110);
-            this.btnSaveAs.Name = "btnSaveAs";
-            this.btnSaveAs.Size = new System.Drawing.Size(100, 35);
-            this.btnSaveAs.TabIndex = 503;
-            this.btnSaveAs.Text = "&Save As ...";
-            this.btnSaveAs.UseVisualStyleBackColor = true;
-            this.btnSaveAs.Click += new System.EventHandler(this.btnSaveAs_Click);
-            // 
-            // btnPrint
-            // 
-            this.btnPrint.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPrint.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnPrint.Location = new System.Drawing.Point(6, 110);
-            this.btnPrint.Name = "btnPrint";
-            this.btnPrint.Size = new System.Drawing.Size(100, 35);
-            this.btnPrint.TabIndex = 502;
-            this.btnPrint.Text = "&Print ...";
-            this.btnPrint.UseVisualStyleBackColor = true;
-            this.btnPrint.Click += new System.EventHandler(this.btnPrint_Click);
             // 
             // lblTitle
             // 
@@ -1272,8 +1244,6 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Label lblPWaveVelocity;
         private System.Windows.Forms.Label lblDistanceToFace;
         private System.Windows.Forms.Button btnCopyToClipboard;
-        private System.Windows.Forms.Button btnSaveAs;
-        private System.Windows.Forms.Button btnPrint;
         private System.Windows.Forms.GroupBox grpRockInfo;
         private System.Windows.Forms.TextBox txtRockName;
         private System.Windows.Forms.TextBox txtAlias;

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Drawing.Printing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,8 +15,6 @@ namespace RockOrePropertiesDatabase
 {
     public partial class Form1 : System.Windows.Forms.Form
     {
-        private PrintDocument printDocument;
-        private string printContent;
         private DatabaseHelper dbHelper;
         private RockData currentRecord;
         private bool isUpdatingComboBox = false;
@@ -37,9 +34,6 @@ namespace RockOrePropertiesDatabase
             normalFont = new Font("Tahoma", 8F, FontStyle.Regular);
             boldFont9 = new Font("Tahoma", 8F, FontStyle.Bold);
             boldFont10 = new Font("Tahoma", 8F, FontStyle.Bold);
-
-            printDocument = new PrintDocument();
-            printDocument.PrintPage += new PrintPageEventHandler(PrintDocument_PrintPage);
 
             InitializeGridView();
             dbHelper = new DatabaseHelper();
@@ -1149,169 +1143,7 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        private void btnSaveAs_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (resultsData.Count == 0)
-                {
-                    MessageBox.Show("No results to save. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
 
-                SaveFileDialog saveFileDialog = new SaveFileDialog();
-                saveFileDialog.Filter = "Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
-                saveFileDialog.DefaultExt = "txt";
-                saveFileDialog.FileName = $"SeismicCalculation_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
-                saveFileDialog.Title = "Save Results As";
-
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
-                {
-                    StringBuilder sb = new StringBuilder();
-                    foreach (ResultRow row in resultsData)
-                    {
-                        if (!string.IsNullOrEmpty(row.Parameters))
-                        {
-                            sb.Append(row.Parameters);
-                            if (!string.IsNullOrEmpty(row.Values))
-                            {
-                                sb.Append(" ");
-                                sb.Append(row.Values);
-                            }
-                            if (!string.IsNullOrEmpty(row.Units))
-                            {
-                                sb.Append(" ");
-                                sb.Append(row.Units);
-                            }
-                            sb.AppendLine();
-                        }
-                    }
-
-                    File.WriteAllText(saveFileDialog.FileName, sb.ToString());
-
-                    MessageBox.Show($"Results saved successfully to:\n{saveFileDialog.FileName}", "Save Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // Ask if user wants to open the saved file
-                    DialogResult openFile = MessageBox.Show(
-                        "Do you want to open the saved file?",
-                        "Open File",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Question);
-
-                    if (openFile == DialogResult.Yes)
-                    {
-                        try
-                        {
-                            System.Diagnostics.Process.Start(saveFileDialog.FileName);
-                        }
-                        catch (Exception openEx)
-                        {
-                            MessageBox.Show($"Error opening file: {openEx.Message}", "Open Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error saving file: {ex.Message}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void btnPrint_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (resultsData.Count == 0)
-                {
-                    MessageBox.Show("No results to print. Please perform a calculation first.", "No Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-
-                // Prepare the content for printing
-                StringBuilder printBuilder = new StringBuilder();
-                printBuilder.AppendLine("================================================================================");
-                printBuilder.AppendLine("                    SEISMIC WAVE CALCULATOR");
-                printBuilder.AppendLine("                  WITH TIME DISPLACEMENT");
-                printBuilder.AppendLine("================================================================================");
-                printBuilder.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-                printBuilder.AppendLine("================================================================================");
-                printBuilder.AppendLine();
-
-                foreach (ResultRow row in resultsData)
-                {
-                    if (!string.IsNullOrEmpty(row.Parameters))
-                    {
-                        printBuilder.Append(row.Parameters);
-                        if (!string.IsNullOrEmpty(row.Values))
-                        {
-                            printBuilder.Append(" ");
-                            printBuilder.Append(row.Values);
-                        }
-                        if (!string.IsNullOrEmpty(row.Units))
-                        {
-                            printBuilder.Append(" ");
-                            printBuilder.Append(row.Units);
-                        }
-                        printBuilder.AppendLine();
-                    }
-                }
-
-                printBuilder.AppendLine();
-                printBuilder.AppendLine("================================================================================");
-                printBuilder.AppendLine("End of Report");
-                printBuilder.AppendLine("================================================================================");
-
-                printContent = printBuilder.ToString();
-
-                // Show print dialog
-                PrintDialog printDialog = new PrintDialog();
-                printDialog.Document = printDocument;
-
-                if (printDialog.ShowDialog() == DialogResult.OK)
-                {
-                    printDocument.Print();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error printing: {ex.Message}", "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void PrintDocument_PrintPage(object sender, PrintPageEventArgs e)
-        {
-            // Set margins
-            float leftMargin = e.MarginBounds.Left;
-            float topMargin = e.MarginBounds.Top;
-            float yPos = topMargin;
-
-            // Use using statements to ensure fonts are disposed
-            using (Font headerFont = new Font("Arial", 10, FontStyle.Bold))
-            using (Font bodyFont = new Font("Courier New", 9))
-            using (Brush brush = Brushes.Black)
-            {
-                float lineHeight = bodyFont.GetHeight(e.Graphics);
-
-                // Print the content
-                string[] lines = printContent.Split('\n');
-
-                foreach (string line in lines)
-                {
-                    // Check if we need a new page
-                    if (yPos + lineHeight > e.MarginBounds.Bottom)
-                    {
-                        e.HasMorePages = true;
-                        return;
-                    }
-
-                    // Print the line
-                    e.Graphics.DrawString(line, bodyFont, brush, leftMargin, yPos);
-                    yPos += lineHeight;
-                }
-
-                e.HasMorePages = false;
-            }
-        }
 
         private void Form1_Load(object sender, EventArgs e)
         {
