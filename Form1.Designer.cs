@@ -309,16 +309,16 @@ namespace RockOrePropertiesDatabase
             this.gridResults.ShowCellToolTips = false;
             this.gridResults.ShowEditingIcon = false;
             this.gridResults.ShowRowErrors = false;
-            this.gridResults.Size = new System.Drawing.Size(388, 82);
+            this.gridResults.Size = new System.Drawing.Size(388, 103);
             this.gridResults.TabIndex = 501;
             // 
             // btnCopyToClipboard
             // 
             this.btnCopyToClipboard.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCopyToClipboard.ForeColor = System.Drawing.Color.MidnightBlue;
-            this.btnCopyToClipboard.Location = new System.Drawing.Point(220, 110);
+            this.btnCopyToClipboard.Location = new System.Drawing.Point(6, 129);
             this.btnCopyToClipboard.Name = "btnCopyToClipboard";
-            this.btnCopyToClipboard.Size = new System.Drawing.Size(174, 35);
+            this.btnCopyToClipboard.Size = new System.Drawing.Size(128, 23);
             this.btnCopyToClipboard.TabIndex = 504;
             this.btnCopyToClipboard.Text = "&Copy to Clipboard ...";
             this.btnCopyToClipboard.UseVisualStyleBackColor = true;
@@ -740,7 +740,7 @@ namespace RockOrePropertiesDatabase
             // txtStaticTensile
             // 
             this.txtStaticTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtStaticTensile.Location = new System.Drawing.Point(230, 19);
+            this.txtStaticTensile.Location = new System.Drawing.Point(220, 1);
             this.txtStaticTensile.Name = "txtStaticTensile";
             this.txtStaticTensile.Size = new System.Drawing.Size(150, 20);
             this.txtStaticTensile.TabIndex = 43;
