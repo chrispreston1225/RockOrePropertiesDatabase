@@ -9,6 +9,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Reflection;
 
 namespace RockOrePropertiesDatabase
 {
@@ -185,18 +187,18 @@ namespace RockOrePropertiesDatabase
         }
 
         /// <summary>
-        /// Calculates the Specific Density from Geology Density.
-        /// Formula: Specific Density = Geology Density / 1000
+        /// Calculates the Specific Volume from Bulk Density.
+        /// Formula: Specific Volume = 1000 / BulkDensity
         /// </summary>
-        /// <param name="bulkDensity">Geology Density (kg/m³)</param>
-        /// <returns>Calculated Specific Density (dimensionless)</returns>
-        private double CalculateSpecificDensity(double bulkDensity)
+        /// <param name="bulkDensity">Bulk Density (kg/m³)</param>
+        /// <returns>Calculated Specific Volume (mL/g)</returns>
+        private double CalculateSpecificVolume(double bulkDensity)
         {
             if (bulkDensity <= 0)
             {
-                throw new ArgumentException("Geology Density must be greater than zero.", nameof(bulkDensity));
+                throw new ArgumentException("Bulk Density must be greater than zero.", nameof(bulkDensity));
             }
-            return bulkDensity / 1000.0;
+            return 1000.0 / bulkDensity;
         }
 
         /// <summary>
@@ -214,13 +216,13 @@ namespace RockOrePropertiesDatabase
             double bulkModulus)
         {
             // First exponential term:
-            // 1 - exp( - ( 1 / (3 * (1 - 2 * PoissonsRatio)) ) )
+            // 1 - e^( - ( 1 / (3 * (1 - 2 * PoissonsRatio)) ) )
             double denominator = 3.0 * (1.0 - 2.0 * poissonsRatio);
-            double expTerm1 = 1.0 - Math.Exp(-(1.0 / denominator));
+            double expTerm1 = 1.0 - Math.Pow(Math.E, -(1.0 / denominator));
 
             // Second exponential term (with NEGATIVE exponent):
-            // exp( -(YoungsModulus / BulkModulus) )
-            double expTerm2 = Math.Exp(-(youngsModulus / bulkModulus));
+            // e^( -(YoungsModulus / BulkModulus) )
+            double expTerm2 = Math.Pow(Math.E, -(youngsModulus / bulkModulus));
 
             // Final equation
             double fractureIndex = expTerm1 * expTerm2;
@@ -230,184 +232,150 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Decay Factor PP using:
-        /// DF_PP = e^(-2.0 * νd)
+        /// DF_PP = e^(1 - ν) / e^(1 + ν)
         /// </summary>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <returns>Decay Factor PP</returns>
-        private double ComputeDecayFactorPP(double dynamicPoissonsRatio)
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <returns>Decay Factor PP (dimensionless)</returns>
+        private double ComputeDecayFactorPP(double poissonsRatio)
         {
-            return Math.Exp(-2.0 * dynamicPoissonsRatio);
+            double numerator = Math.Pow(Math.E, 1.0 - poissonsRatio);
+            double denominator = Math.Pow(Math.E, 1.0 + poissonsRatio);
+            return numerator / denominator;
         }
 
         /// <summary>
         /// Computes the Decay Factor PT using:
-        /// DF_PT = e^(-2.0 * FractureIndex)
+        /// DF_PT = e^(1 - FractureIndex) / e^(1 + FractureIndex)
         /// </summary>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <returns>Decay Factor PT</returns>
+        /// <returns>Decay Factor PT (dimensionless)</returns>
         private double ComputeDecayFactorPT(double fractureIndex)
         {
-            return Math.Exp(-2.0 * fractureIndex);
+            double numerator = Math.Pow(Math.E, 1.0 - fractureIndex);
+            double denominator = Math.Pow(Math.E, 1.0 + fractureIndex);
+            return numerator / denominator;
         }
 
-        /// <summary>
-        /// Computes the Decay Factor PR using:
-        /// DF_PR = e^(-2.0 * νd)
-        /// Same formula as DF_PP for compressive strength calculations
-        /// </summary>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <returns>Decay Factor PR</returns>
-        private double ComputeDecayFactorPR(double dynamicPoissonsRatio)
-        {
-            return Math.Exp(-2.0 * dynamicPoissonsRatio);
-        }
+        // REMOVED: ComputeDecayFactorPR - All strength calculation methods deleted
+
+        // REMOVED: ComputeDecayFactorPI - All strength calculation methods deleted
 
         /// <summary>
-        /// Computes the Decay Factor PI using:
-        /// DF_PI = e^(-2.0 * FractureIndex)
-        /// Same formula as DF_PT for compressive strength calculations
-        /// </summary>
-        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <returns>Decay Factor PI</returns>
-        private double ComputeDecayFactorPI(double fractureIndex)
-        {
-            return Math.Exp(-2.0 * fractureIndex);
-        }
-
-        /// <summary>
-        /// Computes the dynamic tensile strength (MPa) using:
-        /// DTS = (STS * e^(1 - νd)) / sqrt(DF_PP + DF_PT)
+        /// Computes the Dynamic Tensile Strength (MPa) using:
+        /// DTS = (StaticTensileStrength × e^(1 - ν)) / √(DF_PP + DF_PT)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <param name="decayFactorPP">Decay Factor PP</param>
-        /// <param name="decayFactorPT">Decay Factor PT</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <returns>Dynamic Tensile Strength (MPa)</returns>
         private double ComputeDynamicTensileStrength(
             double staticTensileStrength,
-            double dynamicPoissonsRatio,
-            double decayFactorPP,
-            double decayFactorPT)
+            double poissonsRatio,
+            double fractureIndex)
         {
-            double numerator = staticTensileStrength * Math.Exp(1.0 - dynamicPoissonsRatio);
+            // Calculate decay factors
+            double decayFactorPP = ComputeDecayFactorPP(poissonsRatio);
+            double decayFactorPT = ComputeDecayFactorPT(fractureIndex);
+
+            // Calculate numerator: StaticTensile × e^(1 - ν)
+            double numerator = staticTensileStrength * Math.Pow(Math.E, 1.0 - poissonsRatio);
+
+            // Calculate denominator: √(DF_PP + DF_PT)
             double denominator = Math.Sqrt(decayFactorPP + decayFactorPT);
 
-            return numerator / denominator; // MPa
+            return numerator / denominator;
         }
 
-        /// <summary>
-        /// Computes dynamic tensile strength for a range of static tensile strengths.
-        /// </summary>
-        /// <param name="staticTensileStrengthRange">Array of Static Tensile Strength values (MPa)</param>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <param name="decayFactorPP">Decay Factor PP</param>
-        /// <param name="decayFactorPT">Decay Factor PT</param>
-        /// <returns>Array of Dynamic Tensile Strength values (MPa)</returns>
-        private double[] ComputeDynamicTensileStrengthRange(
-            double[] staticTensileStrengthRange,
-            double dynamicPoissonsRatio,
-            double decayFactorPP,
-            double decayFactorPT)
-        {
-            double denominator = Math.Sqrt(decayFactorPP + decayFactorPT);
-            double[] result = new double[staticTensileStrengthRange.Length];
-
-            for (int i = 0; i < staticTensileStrengthRange.Length; i++)
-            {
-                double numerator = staticTensileStrengthRange[i] * Math.Exp(1.0 - dynamicPoissonsRatio);
-                result[i] = numerator / denominator;
-            }
-
-            return result; // MPa
-        }
+        // REMOVED: ComputeDynamicTensileStrengthRange - All strength calculation methods deleted
 
         /// <summary>
-        /// Computes the dynamic compressive strength (MPa) using:
-        /// DCS = (SCS * e^(1 - νd)) / sqrt(DF_PR + DF_PI)
+        /// Computes the Dynamic Compressive Strength (MPa) using:
+        /// DCS = (StaticCompressiveStrength × e^(1 - ν)) / √(DF_PP + DF_PT)
         /// </summary>
         /// <param name="staticCompressiveStrength">Static Compressive Strength (MPa)</param>
-        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
-        /// <param name="decayFactorPR">Decay Factor PR</param>
-        /// <param name="decayFactorPI">Decay Factor PI</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <returns>Dynamic Compressive Strength (MPa)</returns>
         private double ComputeDynamicCompressiveStrength(
             double staticCompressiveStrength,
-            double dynamicPoissonsRatio,
-            double decayFactorPR,
-            double decayFactorPI)
+            double poissonsRatio,
+            double fractureIndex)
         {
-            double numerator = staticCompressiveStrength * Math.Exp(1.0 - dynamicPoissonsRatio);
-            double denominator = Math.Sqrt(decayFactorPR + decayFactorPI);
+            // Calculate decay factors
+            double decayFactorPP = ComputeDecayFactorPP(poissonsRatio);
+            double decayFactorPT = ComputeDecayFactorPT(fractureIndex);
 
-            return numerator / denominator; // MPa
+            // Calculate numerator: StaticCompressive × e^(1 - ν)
+            double numerator = staticCompressiveStrength * Math.Pow(Math.E, 1.0 - poissonsRatio);
+
+            // Calculate denominator: √(DF_PP + DF_PT)
+            double denominator = Math.Sqrt(decayFactorPP + decayFactorPT);
+
+            return numerator / denominator;
         }
 
         /// <summary>
-        /// Computes the in-situ crack velocity (m/s) using:
-        /// CrackVelocity = Vs × (1 / (StiffnessFactor × FractureIndex)) × (STS / SCS) × e^(1 - ν) × BreakRate
+        /// Computes the Decay Factor PR using Poisson's Ratio
+        /// DF_PR = e^(1 - ν) / e^(1 + ν)
+        /// </summary>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <returns>Decay Factor PR (dimensionless)</returns>
+        public double GetDecayFactorPR(double poissonsRatio)
+        {
+            double numerator = Math.Pow(Math.E, 1.0 - poissonsRatio);
+            double denominator = Math.Pow(Math.E, 1.0 + poissonsRatio);
+            return numerator / denominator;
+        }
+
+        /// <summary>
+        /// Computes the In-Situ Crack Velocity (m/s) using:
+        /// CrackVelocity = SWaveVelocity × (1/FractureIndex) × (InSituDynamicsTS/InSituDynamicsCS) × DecayFactor_TB × BreakRate
+        /// where DecayFactor_TB = e^(1-ν) / e^(1+ν)
         /// </summary>
         /// <param name="sWaveVelocity">S-Wave Velocity (m/s)</param>
-        /// <param name="stiffnessFactor">Stiffness Factor S-Wave (dimensionless)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
-        /// <param name="staticCompressiveStrength">Static Compressive Strength (MPa)</param>
+        /// <param name="inSituDynamicTS">In-Situ Dynamic Tensile Strength (MPa)</param>
+        /// <param name="inSituDynamicCS">In-Situ Dynamic Compressive Strength (MPa)</param>
         /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
         /// <param name="breakRate">Break Rate (dimensionless)</param>
         /// <returns>In-Situ Crack Velocity (m/s)</returns>
-        public static double ComputeCrackVelocity(
+        private double ComputeInSituCrackVelocity(
             double sWaveVelocity,
-            double stiffnessFactor,
             double fractureIndex,
-            double staticTensileStrength,
-            double staticCompressiveStrength,
+            double inSituDynamicTS,
+            double inSituDynamicCS,
             double poissonsRatio,
             double breakRate)
         {
-            if (stiffnessFactor == 0)
-                throw new DivideByZeroException("StiffnessFactor cannot be zero.");
+            // Term 1: 1 / FractureIndex
+            double invFI = 1.0 / fractureIndex;
 
-            if (fractureIndex == 0)
-                throw new DivideByZeroException("FractureIndex cannot be zero.");
+            // Term 2: InSituDynamicTS / InSituDynamicCS
+            double strengthRatio = inSituDynamicTS / inSituDynamicCS;
 
-            if (staticCompressiveStrength == 0)
-                throw new DivideByZeroException("StaticCompressiveStrength cannot be zero.");
+            // Term 3: DecayFactor_TB (same as DF_PP) = e^(1-ν) / e^(1+ν)
+            double decayFactorTB = ComputeDecayFactorPP(poissonsRatio);
 
-            // 1 / (StiffnessFactor * FractureIndex)
-            double inverseStiffFrac = 1.0 / (stiffnessFactor * fractureIndex);
-
-            // StaticTensileStrength / StaticCompressiveStrength
-            double strengthRatio = staticTensileStrength / staticCompressiveStrength;
-
-            // exp(1 - PoissonsRatio)
-            double expTerm = Math.Exp(1.0 - poissonsRatio);
-
-            // Final equation
-            double crackVelocity =
-                sWaveVelocity *
-                inverseStiffFrac *
-                strengthRatio *
-                expTerm *
-                breakRate;
-
-            return crackVelocity;
+            // Final calculation
+            return sWaveVelocity * invFI * strengthRatio * decayFactorTB * breakRate;
         }
 
         /// <summary>
         /// Computes the break rate using:
-        /// BreakRate = e^(1 - PressureIndex) / e^(1 - PressureRatio)
+        /// BreakRate = e^(1 - FractureIndex) / e^(1 - PoissonsRatio)
         /// </summary>
-        /// <param name="pressureIndex">Pressure Index (dimensionless)</param>
-        /// <param name="pressureRatio">Pressure Ratio (dimensionless)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
         /// <returns>Break Rate (dimensionless)</returns>
         public static double ComputeBreakRate(
-            double pressureIndex,
-            double pressureRatio)
+            double fractureIndex,
+            double poissonsRatio)
         {
-            // e^(1 - PressureIndex)
-            double numerator = Math.Exp(1.0 - pressureIndex);
+            // e^(1 - FractureIndex)
+            double numerator = Math.Pow(Math.E, 1.0 - fractureIndex);
 
-            // e^(1 - PressureRatio)
-            double denominator = Math.Exp(1.0 - pressureRatio);
+            // e^(1 - PoissonsRatio)
+            double denominator = Math.Pow(Math.E, 1.0 - poissonsRatio);
 
             if (denominator == 0)
                 throw new DivideByZeroException("Denominator in BreakRate calculation cannot be zero.");
@@ -446,98 +414,190 @@ namespace RockOrePropertiesDatabase
             return dynamicYoungsModulus / dynamicBulkModulus;
         }
 
+        // REMOVED: GetInSituTensileStrength - All strength calculation methods deleted
+
         /// <summary>
-        /// Computes the in-situ tensile strength (MPa) using rock mass properties.
-        /// Formula: ITS = STS × BreakRate × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR × EI)
+        /// Computes the In-Situ Dynamic Tensile Strength (MPa) using:
+        /// InSituDynamicTS = StaticTensile × (e^(1-FI) / e^(1+ν)) × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
         /// </summary>
         /// <param name="staticTensileStrength">Static Tensile Strength (MPa)</param>
-        /// <param name="breakRate">Break Rate (dimensionless)</param>
-        /// <param name="jrcValue">JRC Value (0-100)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="jrcValue">JRC Value (0-20)</param>
         /// <param name="rmrValue">RMR Value (0-100)</param>
         /// <param name="rqdValue">RQD Value (0-100)</param>
+        /// <param name="breakRate">Break Rate (dimensionless)</param>
         /// <param name="elasticityIndex">Elasticity Index (dimensionless)</param>
-        /// <returns>In-Situ Tensile Strength (MPa)</returns>
-        public static double ComputeInSituTensileStrength(
+        /// <returns>In-Situ Dynamic Tensile Strength (MPa)</returns>
+        private double ComputeInSituDynamicTensileStrength(
             double staticTensileStrength,
-            double breakRate,
+            double fractureIndex,
+            double poissonsRatio,
             double jrcValue,
             double rmrValue,
             double rqdValue,
+            double breakRate,
             double elasticityIndex)
         {
-            // Square root term
-            double sqrtTerm =
-                Math.Sqrt(
-                    Math.Pow(jrcValue / 20.0, 2) +
-                    Math.Pow(rmrValue / 100.0, 2) +
-                    Math.Pow(rqdValue / 100.0, 2)
-                );
+            // First term: e^(1 - FractureIndex) / e^(1 + PoissonRatio)
+            double expRatio = Math.Pow(Math.E, 1.0 - fractureIndex) / Math.Pow(Math.E, 1.0 + poissonsRatio);
 
-            // Logarithmic term: ln(BreakRate * ElasticityIndex)
-            double logProduct = breakRate * elasticityIndex;
+            // Second term: √((JRC/20)² + (RMR/100)² + (RQD/100)²)
+            double inner =
+                Math.Pow(jrcValue / 20.0, 2) +
+                Math.Pow(rmrValue / 100.0, 2) +
+                Math.Pow(rqdValue / 100.0, 2);
+            double sqrtTerm = Math.Sqrt(inner);
 
-            // Validate logarithm input
-            if (logProduct <= 0)
-            {
-                throw new ArgumentException($"Logarithm input must be positive. BR × EI = {logProduct:F6} (BR={breakRate:F6}, EI={elasticityIndex:F6})");
-            }
+            // Third term: ln(BreakRate + ElasticityIndex)
+            double logTerm = Math.Log(breakRate + elasticityIndex);
 
-            double logTerm = Math.Log(logProduct);
-
-            // Final equation
-            double inSituTS =
-                staticTensileStrength *
-                breakRate *
-                sqrtTerm *
-                logTerm;
-
-            return inSituTS;
+            // Final calculation
+            return staticTensileStrength * expRatio * sqrtTerm * logTerm;
         }
 
         /// <summary>
-        /// Attempts to calculate and update In-Situ Tensile Strength when all required parameters are available.
+        /// Computes the In-Situ Dynamic Compressive Strength (MPa) using:
+        /// InSituDynamicCS = StaticCompressive × (e^(1-FI) / e^(1+ν)) × √((JRC/20)² + (RMR/100)² + (RQD/100)²) × ln(BR + EI)
         /// </summary>
-        private void TryCalculateInSituTensileStrength()
+        /// <param name="staticCompressiveStrength">Static Compressive Strength (MPa)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="jrcValue">JRC Value (0-20)</param>
+        /// <param name="rmrValue">RMR Value (0-100)</param>
+        /// <param name="rqdValue">RQD Value (0-100)</param>
+        /// <param name="breakRate">Break Rate (dimensionless)</param>
+        /// <param name="elasticityIndex">Elasticity Index (dimensionless)</param>
+        /// <returns>In-Situ Dynamic Compressive Strength (MPa)</returns>
+        private double ComputeInSituDynamicCompressiveStrength(
+            double staticCompressiveStrength,
+            double fractureIndex,
+            double poissonsRatio,
+            double jrcValue,
+            double rmrValue,
+            double rqdValue,
+            double breakRate,
+            double elasticityIndex)
+        {
+            // First term: e^(1 - FractureIndex) / e^(1 + PoissonRatio)
+            double expRatio = Math.Pow(Math.E, 1.0 - fractureIndex) / Math.Pow(Math.E, 1.0 + poissonsRatio);
+
+            // Second term: √((JRC/20)² + (RMR/100)² + (RQD/100)²)
+            double inner =
+                Math.Pow(jrcValue / 20.0, 2) +
+                Math.Pow(rmrValue / 100.0, 2) +
+                Math.Pow(rqdValue / 100.0, 2);
+            double sqrtTerm = Math.Sqrt(inner);
+
+            // Third term: ln(BreakRate + ElasticityIndex)
+            double logTerm = Math.Log(breakRate + elasticityIndex);
+
+            // Final calculation
+            return staticCompressiveStrength * expRatio * sqrtTerm * logTerm;
+        }
+
+        /// <summary>
+        /// Attempts to calculate Dynamic Tensile Strength when all required parameters are available.
+        /// Requires: Static Tensile, Poisson's Ratio, Fracture Index
+        /// </summary>
+        private void TryCalculateDynamicTensileStrength()
+        {
+            // Check if all required parameters are available
+            bool hasStaticTensile = double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0;
+            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
+
+            if (hasStaticTensile && hasPoissonsRatio && hasFractureIndex)
+            {
+                try
+                {
+                    double dynamicTensile = ComputeDynamicTensileStrength(
+                        staticTensile,
+                        poissonsRatio,
+                        fractureIndex);
+
+                    txtDynamicTensile.Text = dynamicTensile.ToString("F2");
+                }
+                catch (Exception)
+                {
+                    txtDynamicTensile.Clear();
+                }
+            }
+            else
+            {
+                txtDynamicTensile.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Attempts to calculate Dynamic Compressive Strength when all required parameters are available.
+        /// Requires: Static Compressive, Poisson's Ratio, Fracture Index
+        /// </summary>
+        private void TryCalculateDynamicCompressiveStrength()
+        {
+            // Check if all required parameters are available
+            bool hasStaticCompressive = double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0;
+            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
+
+            if (hasStaticCompressive && hasPoissonsRatio && hasFractureIndex)
+            {
+                try
+                {
+                    double dynamicCompressive = ComputeDynamicCompressiveStrength(
+                        staticCompressive,
+                        poissonsRatio,
+                        fractureIndex);
+
+                    txtDynamicCompressive.Text = dynamicCompressive.ToString("F2");
+                }
+                catch (Exception)
+                {
+                    txtDynamicCompressive.Clear();
+                }
+            }
+            else
+            {
+                txtDynamicCompressive.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Attempts to calculate In-Situ Dynamic Tensile Strength when all required parameters are available.
+        /// Requires: Static Tensile, Fracture Index, Poisson's Ratio, JRC, RMR, RQD, Young's Modulus, Bulk Modulus
+        /// </summary>
+        private void TryCalculateInSituDynamicTensileStrength()
         {
             // Check if all required parameters are available
             bool hasStaticTensile = double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0;
             bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
-            bool hasDynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0;
-            bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue > 0;
-            bool hasRMR = double.TryParse(txtRMR.Text, out double rmrValue) && rmrValue > 0;
-            bool hasRQD = double.TryParse(txtRQD.Text, out double rqdValue) && rqdValue > 0;
-            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dynamicYoungsModulus) && dynamicYoungsModulus > 0;
-            bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double dynamicBulkModulus) && dynamicBulkModulus > 0;
+            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue >= 0;
+            bool hasRMR = double.TryParse(txtRMR.Text, out double rmrValue) && rmrValue >= 0;
+            bool hasRQD = double.TryParse(txtRQD.Text, out double rqdValue) && rqdValue >= 0;
+            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
+            bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double bulkModulus) && bulkModulus > 0;
 
-            // If all parameters are available, calculate In-Situ Tensile Strength
-            if (hasStaticTensile && hasFractureIndex && hasDynamicPoissonsRatio && 
+            if (hasStaticTensile && hasFractureIndex && hasPoissonsRatio &&
                 hasJRC && hasRMR && hasRQD && hasYoungsModulus && hasBulkModulus)
             {
                 try
                 {
-                    // Calculate Break Rate (pressureIndex = fractureIndex, pressureRatio = poissonsRatio)
-                    double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
+                    // Calculate Break Rate and Elasticity Index
+                    double breakRate = ComputeBreakRate(fractureIndex, poissonsRatio);
+                    double elasticityIndex = ComputeElasticityIndex(youngsModulus, bulkModulus);
 
-                    // Calculate Elasticity Index (E / K)
-                    double elasticityIndex = ComputeElasticityIndex(dynamicYoungsModulus, dynamicBulkModulus);
-
-                    // Calculate In-Situ Tensile Strength
-                    double inSituTensile = ComputeInSituTensileStrength(
+                    double inSituTensile = ComputeInSituDynamicTensileStrength(
                         staticTensile,
-                        breakRate,
+                        fractureIndex,
+                        poissonsRatio,
                         jrcValue,
                         rmrValue,
                         rqdValue,
+                        breakRate,
                         elasticityIndex);
 
                     txtInSituTensile.Text = inSituTensile.ToString("F2");
-                }
-                catch (ArgumentException ex)
-                {
-                    // Show detailed error message for validation issues
-                    MessageBox.Show($"Calculation error in In-Situ Tensile Strength:\n\n{ex.Message}", 
-                        "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtInSituTensile.Clear();
                 }
                 catch (Exception)
                 {
@@ -546,106 +606,105 @@ namespace RockOrePropertiesDatabase
             }
             else
             {
-                // Not all parameters available - clear the result
                 txtInSituTensile.Clear();
             }
         }
 
         /// <summary>
-        /// Attempts to calculate and update In-Situ Crack Velocity when all required parameters are available.
-        /// This method is called whenever any of the dependent values change.
+        /// Attempts to calculate In-Situ Dynamic Compressive Strength when all required parameters are available.
+        /// Requires: Static Compressive, Fracture Index, Poisson's Ratio, JRC, RMR, RQD, Young's Modulus, Bulk Modulus
+        /// </summary>
+        private void TryCalculateInSituDynamicCompressiveStrength()
+        {
+            // Check if all required parameters are available
+            bool hasStaticCompressive = double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0;
+            bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
+            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue >= 0;
+            bool hasRMR = double.TryParse(txtRMR.Text, out double rmrValue) && rmrValue >= 0;
+            bool hasRQD = double.TryParse(txtRQD.Text, out double rqdValue) && rqdValue >= 0;
+            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
+            bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double bulkModulus) && bulkModulus > 0;
+
+            if (hasStaticCompressive && hasFractureIndex && hasPoissonsRatio &&
+                hasJRC && hasRMR && hasRQD && hasYoungsModulus && hasBulkModulus)
+            {
+                try
+                {
+                    // Calculate Break Rate and Elasticity Index
+                    double breakRate = ComputeBreakRate(fractureIndex, poissonsRatio);
+                    double elasticityIndex = ComputeElasticityIndex(youngsModulus, bulkModulus);
+
+                    double inSituCompressive = ComputeInSituDynamicCompressiveStrength(
+                        staticCompressive,
+                        fractureIndex,
+                        poissonsRatio,
+                        jrcValue,
+                        rmrValue,
+                        rqdValue,
+                        breakRate,
+                        elasticityIndex);
+
+                    txtInSituCompressive.Text = inSituCompressive.ToString("F2");
+                }
+                catch (Exception)
+                {
+                    txtInSituCompressive.Clear();
+                }
+            }
+            else
+            {
+                txtInSituCompressive.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Attempts to calculate In-Situ Crack Velocity when all required parameters are available.
+        /// Requires: S-Wave Velocity, Fracture Index, In-Situ Dynamic TS, In-Situ Dynamic CS, Poisson's Ratio
         /// </summary>
         private void TryCalculateInSituCrackVelocity()
         {
             // Check if all required parameters are available
             bool hasSWaveVelocity = double.TryParse(txtDynamicSWaveVelocity.Text, out double sWaveVelocity) && sWaveVelocity > 0;
-            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double dynamicYoungsModulus) && dynamicYoungsModulus > 0;
-            bool hasShearModulus = double.TryParse(txtDynamicShearModulus.Text, out double dynamicShearModulus) && dynamicShearModulus > 0;
             bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
-            bool hasStaticTensile = double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0;
-            bool hasStaticCompressive = double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0;
-            bool hasDynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0;
+            bool hasInSituTensile = double.TryParse(txtInSituTensile.Text, out double inSituTensile) && inSituTensile > 0;
+            bool hasInSituCompressive = double.TryParse(txtInSituCompressive.Text, out double inSituCompressive) && inSituCompressive > 0;
+            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
 
-            // Debug: Build list of missing parameters
-            List<string> missingParams = new List<string>();
-            if (!hasSWaveVelocity) missingParams.Add("S-Wave Velocity");
-            if (!hasYoungsModulus) missingParams.Add("Young's Modulus");
-            if (!hasShearModulus) missingParams.Add("Shear Modulus");
-            if (!hasFractureIndex) missingParams.Add("Fracture Index");
-            if (!hasStaticTensile) missingParams.Add("Static Tensile Strength");
-            if (!hasStaticCompressive) missingParams.Add("Static Compressive Strength");
-            if (!hasDynamicPoissonsRatio) missingParams.Add("Poisson's Ratio");
-
-            // If all parameters are available, calculate In-Situ Crack Velocity
-            if (hasSWaveVelocity && hasYoungsModulus && hasShearModulus && hasFractureIndex && 
-                hasStaticTensile && hasStaticCompressive && hasDynamicPoissonsRatio)
+            if (hasSWaveVelocity && hasFractureIndex && hasInSituTensile && hasInSituCompressive && hasPoissonsRatio)
             {
                 try
                 {
-                    // Calculate Stiffness Factor S-Wave
-                    double stiffnessFactorSWave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
+                    // Calculate Break Rate
+                    double breakRate = ComputeBreakRate(fractureIndex, poissonsRatio);
 
-                    // Calculate Break Rate (pressureIndex = fractureIndex, pressureRatio = poissonsRatio)
-                    double breakRate = ComputeBreakRate(fractureIndex, dynamicPoissonsRatio);
-
-                    // Diagnostic: Build detailed calculation steps
-                    System.Text.StringBuilder diagnostic = new System.Text.StringBuilder();
-                    diagnostic.AppendLine("In-Situ Crack Velocity Calculation:");
-                    diagnostic.AppendLine($"Vs (S-Wave Velocity) = {sWaveVelocity:F2} m/s");
-                    diagnostic.AppendLine($"E (Young's Modulus) = {dynamicYoungsModulus:F2} GPa");
-                    diagnostic.AppendLine($"G (Shear Modulus) = {dynamicShearModulus:F2} GPa");
-                    diagnostic.AppendLine($"Stiffness Factor (E/G) = {stiffnessFactorSWave:F4}");
-                    diagnostic.AppendLine($"Fracture Index = {fractureIndex:F4}");
-                    diagnostic.AppendLine($"STS (Static Tensile) = {staticTensile:F2} MPa");
-                    diagnostic.AppendLine($"SCS (Static Compressive) = {staticCompressive:F2} MPa");
-                    diagnostic.AppendLine($"Strength Ratio (STS/SCS) = {(staticTensile / staticCompressive):F4}");
-                    diagnostic.AppendLine($"Poisson's Ratio = {dynamicPoissonsRatio:F4}");
-                    diagnostic.AppendLine($"exp(1 - ν) = {Math.Exp(1.0 - dynamicPoissonsRatio):F4}");
-                    diagnostic.AppendLine($"Break Rate = {breakRate:F6}");
-                    diagnostic.AppendLine($"1/(SF×FI) = {(1.0 / (stiffnessFactorSWave * fractureIndex)):F6}");
-
-                    double crackVelocity = ComputeCrackVelocity(
+                    double crackVelocity = ComputeInSituCrackVelocity(
                         sWaveVelocity,
-                        stiffnessFactorSWave,
                         fractureIndex,
-                        staticTensile,
-                        staticCompressive,
-                        dynamicPoissonsRatio,
+                        inSituTensile,
+                        inSituCompressive,
+                        poissonsRatio,
                         breakRate);
 
-                    diagnostic.AppendLine($"\nResult = {crackVelocity:F2} m/s");
-                    diagnostic.AppendLine($"\nFormula: CV = Vs × (1/(SF×FI)) × (STS/SCS) × e^(1-ν) × BR");
-
                     txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
-
-                    // Temporary diagnostic output - comment out after debugging
-                    System.Diagnostics.Debug.WriteLine(diagnostic.ToString());
-                    // MessageBox.Show(diagnostic.ToString(), "Crack Velocity Calculation Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch (DivideByZeroException ex)
+                catch (Exception)
                 {
-                    // Specific validation error - show detailed message
-                    MessageBox.Show($"Cannot calculate In-Situ Crack Velocity:\n{ex.Message}", 
-                        "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtInSituCrackVelocity.Clear();
-                }
-                catch (Exception ex)
-                {
-                    // Other calculation errors
-                    MessageBox.Show($"Error calculating In-Situ Crack Velocity:\n{ex.Message}", 
-                        "Calculation Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     txtInSituCrackVelocity.Clear();
                 }
             }
             else
             {
-                // Not all parameters available - clear the result
                 txtInSituCrackVelocity.Clear();
-
-                // Note: Missing parameters dialog disabled for better UX
-                // Only show errors when actual calculation fails, not during data entry
             }
         }
+
+        // REMOVED: TryCalculateInSituCrackVelocity - All strength calculation methods deleted
+
+        // NOTE: TryCalculateDynamicStrengths() method has been REMOVED
+        // Dynamic Tensile is ONLY calculated in txtStaticTensile_TextChanged
+        // Dynamic Compressive is ONLY calculated in txtStaticCompressive_TextChanged
+        // This prevents unwanted cross-calculations between strength types
 
         private void btnCalculate_Click(object sender, EventArgs e)
         {
@@ -742,14 +801,14 @@ namespace RockOrePropertiesDatabase
                 double vp = Math.Sqrt(youngsModulusPa * (1 - poissonsRatio) / (density * (1 + poissonsRatio) * (1 - 2 * poissonsRatio)));
 
                 // Validate calculated wave velocities
-                if (vp < 2500 || vp > 7000)
+                if (vp < 2000 || vp > 7000)
                 {
-                    MessageBox.Show($"Calculated P-wave velocity ({vp:F2} m/s) is outside the expected range (2500-7000 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Calculated P-wave velocity ({vp:F2} m/s) is outside the expected range (2000-7000 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
-                if (vs < 2000 || vs > 5500)
+                if (vs < 1500 || vs > 5500)
                 {
-                    MessageBox.Show($"Calculated S-wave velocity ({vs:F2} m/s) is outside the expected range (2000-5500 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Calculated S-wave velocity ({vs:F2} m/s) is outside the expected range (1500-5500 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
                 // Propagate calculated velocities to the velocity input section
@@ -775,11 +834,7 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
-                // Try to calculate In-Situ Crack Velocity
-                TryCalculateInSituCrackVelocity();
-
-                // Try to calculate In-Situ Tensile Strength
-                TryCalculateInSituTensileStrength();
+                // Note: In-Situ strength calculations removed - will be reimplemented
 
                 // Calculate Lamé's first parameter (λ) (in GPa)
                 double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
@@ -908,16 +963,16 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Validate ranges
-                if (vp < 2500 || vp > 7000)
+                if (vp < 2000 || vp > 7000)
                 {
-                    MessageBox.Show("P-Wave Velocity must be between 2500 and 7000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("P-Wave Velocity must be between 2000 and 7000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtPWaveVelocity.Focus();
                     return;
                 }
 
-                if (vs < 2500 || vs > 5000)
+                if (vs < 1500 || vs > 5000)
                 {
-                    MessageBox.Show("S-Wave Velocity must be between 2500 and 5000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("S-Wave Velocity must be between 1500 and 5000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtSWaveVelocity.Focus();
                     return;
                 }
@@ -977,11 +1032,7 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
-                // Try to calculate In-Situ Crack Velocity
-                TryCalculateInSituCrackVelocity();
-
-                // Try to calculate In-Situ Tensile Strength
-                TryCalculateInSituTensileStrength();
+                // Note: In-Situ strength calculations removed - will be reimplemented
 
                 // Validate calculated properties
                 if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
@@ -2073,13 +2124,13 @@ namespace RockOrePropertiesDatabase
             txtYoungsModulus.Clear();
             txtPoissonsRatio.Clear();
             txtDensity.Clear();
-            txtDistance.Clear();
+            txtDistance.Text = "1";
 
             // Calculate Modulus from Wave Velocities section
             txtPWaveVelocity.Clear();
             txtSWaveVelocity.Clear();
             txtVelocityDensity.Clear();
-            txtDistanceToFace.Clear();
+            txtDistanceToFace.Text = "1";
 
             // Clear results grid
             resultsData.Clear();
@@ -2094,13 +2145,13 @@ namespace RockOrePropertiesDatabase
             if (isUpdatingDensity)
                 return;
 
-            // Auto-calculate Specific Density when Bulk Density is entered
+            // Auto-calculate Specific Volume when Bulk Density is entered
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
                 try
                 {
-                    double specificDensity = CalculateSpecificDensity(bulkDensity);
-                    txtSpecificDensity.Text = specificDensity.ToString("F3");
+                    double specificVolume = CalculateSpecificVolume(bulkDensity);
+                    txtSpecificDensity.Text = specificVolume.ToString("F6");
                 }
                 catch (ArgumentException)
                 {
@@ -2115,82 +2166,23 @@ namespace RockOrePropertiesDatabase
 
         private void txtStaticTensile_TextChanged(object sender, EventArgs e)
         {
-            // Auto-calculate Dynamic Tensile Strength when Static Tensile Strength is entered
-            if (double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0)
-            {
-                // Get Dynamic Poisson's Ratio and Fracture Index if available
-                if (double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0 &&
-                    double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0)
-                {
-                    try
-                    {
-                        // Calculate DF_PP using the formula: DF_PP = e^(-2.0 * νd)
-                        double decayFactorPP = ComputeDecayFactorPP(dynamicPoissonsRatio);
+            // Calculate Dynamic Tensile Strength when Static Tensile is entered
+            TryCalculateDynamicTensileStrength();
 
-                        // Calculate DF_PT using the formula: DF_PT = e^(-2.0 * FractureIndex)
-                        double decayFactorPT = ComputeDecayFactorPT(fractureIndex);
-
-                        double dynamicTensile = ComputeDynamicTensileStrength(
-                            staticTensile,
-                            dynamicPoissonsRatio,
-                            decayFactorPP,
-                            decayFactorPT);
-
-                        txtDynamicTensile.Text = dynamicTensile.ToString("F2");
-                    }
-                    catch (Exception)
-                    {
-                        txtDynamicTensile.Clear();
-                    }
-                }
-            }
-            else
-            {
-                txtDynamicTensile.Clear();
-            }
+            // Also try to calculate In-Situ Dynamic Tensile
+            TryCalculateInSituDynamicTensileStrength();
 
             // Try to calculate In-Situ Crack Velocity
             TryCalculateInSituCrackVelocity();
-
-            // Try to calculate In-Situ Tensile Strength
-            TryCalculateInSituTensileStrength();
         }
 
         private void txtStaticCompressive_TextChanged(object sender, EventArgs e)
         {
-            // Auto-calculate Dynamic Compressive Strength when Static Compressive Strength is entered
-            if (double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0)
-            {
-                // Get Dynamic Poisson's Ratio and Fracture Index if available
-                if (double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0 &&
-                    double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0)
-                {
-                    try
-                    {
-                        // Calculate DF_PR using the formula: DF_PR = e^(-2.0 * νd)
-                        double decayFactorPR = ComputeDecayFactorPR(dynamicPoissonsRatio);
+            // Calculate Dynamic Compressive Strength when Static Compressive is entered
+            TryCalculateDynamicCompressiveStrength();
 
-                        // Calculate DF_PI using the formula: DF_PI = e^(-2.0 * FractureIndex)
-                        double decayFactorPI = ComputeDecayFactorPI(fractureIndex);
-
-                        double dynamicCompressive = ComputeDynamicCompressiveStrength(
-                            staticCompressive,
-                            dynamicPoissonsRatio,
-                            decayFactorPR,
-                            decayFactorPI);
-
-                        txtDynamicCompressive.Text = dynamicCompressive.ToString("F2");
-                    }
-                    catch (Exception)
-                    {
-                        txtDynamicCompressive.Clear();
-                    }
-                }
-            }
-            else
-            {
-                txtDynamicCompressive.Clear();
-            }
+            // Also try to calculate In-Situ Dynamic Compressive
+            TryCalculateInSituDynamicCompressiveStrength();
 
             // Try to calculate In-Situ Crack Velocity
             TryCalculateInSituCrackVelocity();
@@ -2221,7 +2213,7 @@ namespace RockOrePropertiesDatabase
                 txtDynamicSWaveVelocity.Clear();
             }
 
-            // Try to calculate In-Situ Crack Velocity
+            // Recalculate In-Situ Crack Velocity when S-Wave Velocity changes
             TryCalculateInSituCrackVelocity();
         }
 
@@ -2276,67 +2268,89 @@ namespace RockOrePropertiesDatabase
 
         private void txtRMR_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Tensile Strength when RMR changes
-            TryCalculateInSituTensileStrength();
+            // Recalculate In-Situ strengths when RMR changes
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
+            TryCalculateInSituCrackVelocity();
         }
 
         private void txtRQD_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Tensile Strength when RQD changes
-            TryCalculateInSituTensileStrength();
+            // Recalculate In-Situ strengths when RQD changes
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
+            TryCalculateInSituCrackVelocity();
         }
 
         private void txtJRC_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Tensile Strength when JRC changes
-            TryCalculateInSituTensileStrength();
+            // Recalculate In-Situ strengths when JRC changes
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
+            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicYoungsModulus_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Crack Velocity when Young's Modulus changes
+            // Recalculate In-Situ strengths when Young's Modulus changes
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
             TryCalculateInSituCrackVelocity();
-
-            // Try to calculate In-Situ Tensile Strength when Young's Modulus changes
-            TryCalculateInSituTensileStrength();
         }
 
         private void txtDynamicBulkModulus_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Tensile Strength when Bulk Modulus changes
-            TryCalculateInSituTensileStrength();
+            // Recalculate In-Situ strengths when Bulk Modulus changes
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
+            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicShearModulus_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Crack Velocity when Shear Modulus changes
-            TryCalculateInSituCrackVelocity();
+            // Note: Shear Modulus doesn't directly affect strength calculations
         }
 
         private void txtDynamicPoissonsRatio_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Crack Velocity when Poisson's Ratio changes
+            // Recalculate In-Situ strengths when Poisson's Ratio changes
+            // Note: Dynamic strengths are NOT recalculated here - they only calculate when Static values change
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
             TryCalculateInSituCrackVelocity();
-
-            // Try to calculate In-Situ Tensile Strength when Poisson's Ratio changes
-            TryCalculateInSituTensileStrength();
         }
 
         private void txtFractureIndex_TextChanged(object sender, EventArgs e)
         {
-            // Try to calculate In-Situ Crack Velocity when Fracture Index changes
+            // Recalculate In-Situ strengths when Fracture Index changes
+            // Note: Dynamic strengths are NOT recalculated here - they only calculate when Static values change
+            TryCalculateInSituDynamicTensileStrength();
+            TryCalculateInSituDynamicCompressiveStrength();
             TryCalculateInSituCrackVelocity();
-
-            // Try to calculate In-Situ Tensile Strength when Fracture Index changes
-            TryCalculateInSituTensileStrength();
         }
 
         private void btnGraphicsValues_Click(object sender, EventArgs e)
         {
             try
             {
-                // Open the Graphics Values form as a dialog
-                using (GraphicsValues graphicsForm = new GraphicsValues())
+                // Validate that Rock Name is not blank
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show(
+                        "Rock Name field is blank!\n\n" +
+                        "Please enter a rock or ore name before opening Graphics Values.\n\n" +
+                        "The rock name is required to display correlation results.",
+                        "Rock Name Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    // Set focus to the Rock Name field
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Open the Graphics Values form as a dialog, passing reference to this form
+                using (GraphicsValues graphicsForm = new GraphicsValues(this))
                 {
                     graphicsForm.ShowDialog(this);
                 }
@@ -2345,6 +2359,506 @@ namespace RockOrePropertiesDatabase
             {
                 MessageBox.Show($"Error opening Graphics Values form: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void btnEstimateValues_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Validate that Rock Name is not blank
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show(
+                        "Rock Name field is blank!\n\n" +
+                        "Please enter a rock or ore name (e.g., 'weathered granite', 'fresh basalt', 'fractured limestone') " +
+                        "to estimate RMR, RQD, and JRC values.",
+                        "Rock Name Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    // Set focus to the Rock Name field
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Create estimator and get estimates
+                RockTypeEstimator estimator = new RockTypeEstimator();
+                RMREstimate estimate = estimator.EstimateFromRockName(txtRockName.Text);
+
+                // Check if rock type is AI-matched
+                if (estimate.RockType.Contains("(AI Match"))
+                {
+                    // Show information dialog for AI-matched type
+                    string matchPercentage = estimate.RockType.Substring(estimate.RockType.IndexOf(":") + 1).Replace(")", "").Trim();
+                    string actualRockType = estimate.RockType.Substring(0, estimate.RockType.IndexOf("(")).Trim();
+
+                    DialogResult aiResult = MessageBox.Show(
+                        $"🤖 AI Rock Type Detection\n\n" +
+                        $"Input: '{txtRockName.Text}'\n" +
+                        $"AI Matched To: {actualRockType}\n" +
+                        $"Confidence: {matchPercentage}\n\n" +
+                        $"The AI system has found a similar rock type in the database.\n\n" +
+                        $"Estimated Properties:\n" +
+                        $"• RMR Range: {estimate.RMRMin}-{estimate.RMRMax}\n" +
+                        $"• Rock Quality: {estimate.RockQualityDescription}\n\n" +
+                        "Would you like to view detailed estimates for this match?",
+                        "AI Rock Type Match Found",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Information);
+
+                    if (aiResult == DialogResult.No)
+                    {
+                        txtRockName.Focus();
+                        txtRockName.SelectAll();
+                        return;
+                    }
+                }
+                // Check if rock type is unknown
+                else if (estimate.RockType == "Unknown")
+                {
+                    // Show warning dialog for unknown rock type
+                    DialogResult unknownResult = MessageBox.Show(
+                        $"❌ Unknown Rock Type: '{txtRockName.Text}'\n\n" +
+                        "The rock type could not be identified, and the AI system\n" +
+                        "could not find a similar match in the database.\n\n" +
+                        "Conservative estimates will be provided:\n" +
+                        $"• RMR Range: {estimate.RMRMin}-{estimate.RMRMax}\n" +
+                        $"• Rock Quality: {estimate.RockQualityDescription}\n\n" +
+                        "Supported rock types include:\n" +
+                        "• Igneous: Granite, Basalt, Diorite, Gabbro, Rhyolite, Andesite\n" +
+                        "• Metamorphic: Gneiss, Schist, Slate, Marble, Quartzite\n" +
+                        "• Sedimentary: Limestone, Sandstone, Shale, Mudstone, Conglomerate\n" +
+                        "• Ores: Iron Ore, Hematite, Magnetite, Coal, Bauxite\n\n" +
+                        "💡 TIP: Try using a more common rock name or check spelling.\n\n" +
+                        "Would you like to continue with conservative estimates?",
+                        "Unknown Rock Type - No AI Match",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning);
+
+                    if (unknownResult == DialogResult.No)
+                    {
+                        // User chose not to continue, set focus back to rock name
+                        txtRockName.Focus();
+                        txtRockName.SelectAll();
+                        return;
+                    }
+                }
+
+                // Show results in DataGridView form
+                using (RockEstimateResults resultsForm = new RockEstimateResults())
+                {
+                    resultsForm.ShowEstimate(estimate, txtRockName.Text);
+                    DialogResult result = resultsForm.ShowDialog(this);
+
+                    // If user clicked Apply, update the textboxes
+                    if (result == DialogResult.OK && resultsForm.ApplyValues)
+                    {
+                        txtRMR.Text = estimate.MostLikelyRMR.ToString();
+                        txtRQD.Text = estimate.MostLikelyRQD.ToString("F1");
+                        txtJRC.Text = estimate.MostLikelyJRC.ToString("F1");
+                    }
+                }
+            }
+            catch (ArgumentException argEx)
+            {
+                MessageBox.Show(argEx.Message, "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error estimating values: {ex.Message}", "Estimation Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Sets the RMR value in the txtRMR textbox
+        /// </summary>
+        public void SetRMRValue(int rmrValue)
+        {
+            txtRMR.Text = rmrValue.ToString();
+        }
+
+        /// <summary>
+        /// Sets the RQD value in the txtRQD textbox
+        /// </summary>
+        public void SetRQDValue(double rqdValue)
+        {
+            txtRQD.Text = rqdValue.ToString("F1");
+        }
+
+        /// <summary>
+        /// Sets the JRC value in the txtJRC textbox
+        /// </summary>
+        public void SetJRCValue(double jrcValue)
+        {
+            txtJRC.Text = jrcValue.ToString("F1");
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if (currentRecord == null)
+            {
+                MessageBox.Show("No record loaded. Please load or create a record first.", "No Data", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Check if Excel is installed
+            Type excelType = Type.GetTypeFromProgID("Excel.Application");
+            if (excelType == null)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Microsoft Excel is not installed on this computer.\n\n" +
+                    "Excel is required to use this export feature. Would you like to:\n" +
+                    "- Install Microsoft Excel, or\n" +
+                    "- Use an alternative export method?\n\n" +
+                    "Click OK to learn more about Excel installation.",
+                    "Excel Not Found",
+                    MessageBoxButtons.OKCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.OK)
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start("https://www.microsoft.com/en-us/microsoft-365/excel");
+                    }
+                    catch { }
+                }
+                return;
+            }
+
+            try
+            {
+                // Create SaveFileDialog to let user choose export location
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|Excel 97-2003 Workbook (*.xls)|*.xls";
+                saveFileDialog.FilterIndex = 1;
+                saveFileDialog.FileName = $"{currentRecord.RockName ?? "RockData"}_Export_{DateTime.Now:yyyyMMdd_HHmmss}";
+                saveFileDialog.Title = "Export to Excel";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    string exportedFilePath = saveFileDialog.FileName;
+
+                    // Check if Excel is already running
+                    bool wasExcelRunning = IsExcelRunning();
+
+                    // Export and get whether workbook was left open
+                    bool workbookLeftOpen = ExportToExcel(exportedFilePath, wasExcelRunning);
+
+                    // Only ask to open the file if the workbook was not left open in Excel
+                    if (!workbookLeftOpen)
+                    {
+                        DialogResult openResult = MessageBox.Show(
+                            $"Data exported successfully to:\n{exportedFilePath}\n\n" +
+                            "Would you like to open the Excel file now?",
+                            "Export Successful",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Information);
+
+                        if (openResult == DialogResult.Yes)
+                        {
+                            try
+                            {
+                                System.Diagnostics.Process.Start(exportedFilePath);
+                            }
+                            catch (Exception openEx)
+                            {
+                                MessageBox.Show($"Could not open the file:\n{openEx.Message}", "Open Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // Workbook is already open in Excel, just show success message
+                        MessageBox.Show($"Data exported successfully to:\n{exportedFilePath}\n\nThe workbook is now open in Excel.", 
+                            "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error exporting to Excel:\n{ex.Message}", "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // Ensure progress bar is hidden and reset
+                progressBarSave.Visible = false;
+                progressBarSave.Value = 0;
+            }
+        }
+
+        /// <summary>
+        /// Checks if Excel is currently running
+        /// </summary>
+        private bool IsExcelRunning()
+        {
+            try
+            {
+                object excelApp = Marshal.GetActiveObject("Excel.Application");
+                if (excelApp != null)
+                {
+                    Marshal.ReleaseComObject(excelApp);
+                    return true;
+                }
+            }
+            catch
+            {
+                // Excel is not running
+            }
+            return false;
+        }
+
+        private bool ExportToExcel(string filePath, bool keepExcelOpen = false)
+        {
+            object excelApp = null;
+            object workbook = null;
+            object worksheet = null;
+            bool workbookLeftOpen = false;
+
+            try
+            {
+                // Initialize and show progress bar
+                progressBarSave.Visible = true;
+                progressBarSave.Minimum = 0;
+                progressBarSave.Maximum = 100;
+                progressBarSave.Value = 0;
+                Application.DoEvents();
+
+                // Update progress: Starting Excel
+                UpdateProgress(5, "Starting Excel...");
+
+                // Create Excel application using late binding
+                Type excelType = Type.GetTypeFromProgID("Excel.Application");
+                if (excelType == null)
+                {
+                    throw new Exception("Microsoft Excel is not installed on this computer.");
+                }
+
+                // Always create a new Excel instance for the export to avoid COM interop issues
+                excelApp = Activator.CreateInstance(excelType);
+
+                // Set Excel properties - always start hidden
+                excelType.InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                excelType.InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+
+                UpdateProgress(15, "Creating workbook...");
+
+                // Get Workbooks collection and add new workbook
+                object workbooks = excelType.InvokeMember("Workbooks", BindingFlags.GetProperty, null, excelApp, null);
+                workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
+
+                UpdateProgress(25, "Setting up worksheet...");
+
+                // Get first worksheet
+                object worksheets = workbook.GetType().InvokeMember("Worksheets", BindingFlags.GetProperty, null, workbook, null);
+                worksheet = worksheets.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, worksheets, new object[] { 1 });
+
+                // Set worksheet name
+                worksheet.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, worksheet, new object[] { "Rock Properties" });
+
+                UpdateProgress(30, "Preparing data...");
+
+                // Define all parameters and their values
+                var parameters = new List<Tuple<string, string>>
+                {
+                    new Tuple<string, string>("Id", currentRecord.Id.ToString()),
+                    new Tuple<string, string>("Rock Name", currentRecord.RockName ?? ""),
+                    new Tuple<string, string>("Alias", currentRecord.Alias ?? ""),
+                    new Tuple<string, string>("Rock Type", currentRecord.RockType ?? ""),
+                    new Tuple<string, string>("Info Source", currentRecord.InfoSource ?? ""),
+                    new Tuple<string, string>("Geology Density", FormatValue(currentRecord.GeologyDensity)),
+                    new Tuple<string, string>("RMR", FormatValue(currentRecord.RMR)),
+                    new Tuple<string, string>("RQD", FormatValue(currentRecord.RQD)),
+                    new Tuple<string, string>("Specific Density", FormatValue(currentRecord.SpecificDensity)),
+                    new Tuple<string, string>("JRC", FormatValue(currentRecord.JRC)),
+                    new Tuple<string, string>("Dynamic Young's Modulus", FormatValue(currentRecord.DynamicYoungsModulus)),
+                    new Tuple<string, string>("Dynamic Bulk Modulus", FormatValue(currentRecord.DynamicBulkModulus)),
+                    new Tuple<string, string>("Dynamic Shear Modulus", FormatValue(currentRecord.DynamicShearModulus)),
+                    new Tuple<string, string>("Dynamic Poisson's Ratio", FormatValue(currentRecord.DynamicPoissonsRatio)),
+                    new Tuple<string, string>("Dynamic P-Wave Velocity", FormatValue(currentRecord.DynamicPWaveVelocity)),
+                    new Tuple<string, string>("Dynamic S-Wave Velocity", FormatValue(currentRecord.DynamicSWaveVelocity)),
+                    new Tuple<string, string>("Fracture Index", FormatValue(currentRecord.FractureIndex)),
+                    new Tuple<string, string>("In-Situ Crack Velocity", FormatValue(currentRecord.InSituCrackVelocity)),
+                    new Tuple<string, string>("Static Tensile", FormatValue(currentRecord.StaticTensile)),
+                    new Tuple<string, string>("Static Compressive", FormatValue(currentRecord.StaticCompressive)),
+                    new Tuple<string, string>("Dynamic Tensile", FormatValue(currentRecord.DynamicTensile)),
+                    new Tuple<string, string>("Dynamic Compressive", FormatValue(currentRecord.DynamicCompressive)),
+                    new Tuple<string, string>("In-Situ Tensile", FormatValue(currentRecord.InSituTensile)),
+                    new Tuple<string, string>("In-Situ Compressive", FormatValue(currentRecord.InSituCompressive)),
+                    new Tuple<string, string>("Date Created", currentRecord.DateCreated.ToString("yyyy-MM-dd HH:mm:ss")),
+                    new Tuple<string, string>("Date Modified", currentRecord.DateModified.ToString("yyyy-MM-dd HH:mm:ss"))
+                };
+
+                UpdateProgress(40, "Writing headers...");
+
+                // Get Cells object
+                object cells = worksheet.GetType().InvokeMember("Cells", BindingFlags.GetProperty, null, worksheet, null);
+
+                // Write headers
+                SetCellValue(cells, 1, 1, "#");
+                SetCellValue(cells, 1, 2, "Parameter");
+                SetCellValue(cells, 1, 3, "Value");
+
+                UpdateProgress(45, "Formatting headers...");
+
+                // Format header row
+                object headerRange = GetRange(worksheet, 1, 1, 1, 3);
+                object headerFont = headerRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, headerRange, null);
+                headerFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, headerFont, new object[] { true });
+
+                object headerInterior = headerRange.GetType().InvokeMember("Interior", BindingFlags.GetProperty, null, headerRange, null);
+                headerInterior.GetType().InvokeMember("Color", BindingFlags.SetProperty, null, headerInterior, 
+                    new object[] { System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray) });
+
+                UpdateProgress(50, "Writing data...");
+
+                // Write data with progress updates
+                int row = 2;
+                int totalParams = parameters.Count;
+                for (int i = 0; i < parameters.Count; i++)
+                {
+                    SetCellValue(cells, row, 1, (i + 1).ToString()); // Numbering in column A
+                    SetCellValue(cells, row, 2, parameters[i].Item1); // Parameter name in column B
+                    SetCellValue(cells, row, 3, parameters[i].Item2); // Value in column C
+                    row++;
+
+                    // Update progress for data writing (50% to 75%)
+                    if (i % 3 == 0) // Update every 3 rows to reduce overhead
+                    {
+                        int progress = 50 + (int)((i / (double)totalParams) * 25);
+                        UpdateProgress(progress, $"Writing data ({i + 1}/{totalParams})...");
+                    }
+                }
+
+                UpdateProgress(80, "Auto-fitting columns...");
+
+                // Auto-fit columns
+                object columns = worksheet.GetType().InvokeMember("Columns", BindingFlags.GetProperty, null, worksheet, null);
+                for (int col = 1; col <= 3; col++)
+                {
+                    object column = columns.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, columns, new object[] { col });
+                    column.GetType().InvokeMember("AutoFit", BindingFlags.InvokeMethod, null, column, null);
+                    Marshal.ReleaseComObject(column);
+                }
+
+                UpdateProgress(85, "Formatting parameters...");
+
+                // Format parameter column (bold)
+                object paramRange = GetRange(worksheet, 2, 2, row - 1, 2);
+                object paramFont = paramRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, paramRange, null);
+                paramFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, paramFont, new object[] { true });
+                Marshal.ReleaseComObject(paramFont);
+                Marshal.ReleaseComObject(paramRange);
+
+                UpdateProgress(90, "Saving workbook...");
+
+                // Save workbook
+                workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath });
+
+                UpdateProgress(95, "Finalizing...");
+
+                // If Excel was already running, ask user if they want to keep the workbook open
+                if (keepExcelOpen)
+                {
+                    DialogResult keepOpenResult = MessageBox.Show(
+                        "Excel is currently running.\n\n" +
+                        "Would you like to keep the exported workbook open in Excel?\n\n" +
+                        "Click Yes to view the workbook immediately,\n" +
+                        "or No to close the workbook (file will still be saved).",
+                        "Keep Workbook Open?",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (keepOpenResult == DialogResult.Yes)
+                    {
+                        // Make Excel visible and activate the workbook
+                        excelType.InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { true });
+                        workbook.GetType().InvokeMember("Activate", BindingFlags.InvokeMethod, null, workbook, null);
+
+                        // Workbook is left open for the user
+                        workbookLeftOpen = true;
+                        UpdateProgress(100, "Export complete!");
+                    }
+                    else
+                    {
+                        // Close the workbook and quit this Excel instance
+                        workbook.GetType().InvokeMember("Close", BindingFlags.InvokeMethod, null, workbook, new object[] { false });
+                        excelType.InvokeMember("Quit", BindingFlags.InvokeMethod, null, excelApp, null);
+                        UpdateProgress(100, "Export complete!");
+                    }
+                }
+                else
+                {
+                    // Excel was not running, close everything
+                    workbook.GetType().InvokeMember("Close", BindingFlags.InvokeMethod, null, workbook, null);
+                    excelType.InvokeMember("Quit", BindingFlags.InvokeMethod, null, excelApp, null);
+                    UpdateProgress(100, "Export complete!");
+                }
+
+                Marshal.ReleaseComObject(headerFont);
+                Marshal.ReleaseComObject(headerInterior);
+                Marshal.ReleaseComObject(headerRange);
+                Marshal.ReleaseComObject(cells);
+                Marshal.ReleaseComObject(columns);
+
+                return workbookLeftOpen;
+            }
+            finally
+            {
+                // Release COM objects
+                if (worksheet != null) Marshal.ReleaseComObject(worksheet);
+                if (workbook != null) Marshal.ReleaseComObject(workbook);
+                if (excelApp != null) Marshal.ReleaseComObject(excelApp);
+
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
+
+        private void UpdateProgress(int value, string status = "")
+        {
+            if (value >= progressBarSave.Minimum && value <= progressBarSave.Maximum)
+            {
+                progressBarSave.Value = value;
+            }
+            Application.DoEvents(); // Allow UI to update
+        }
+
+        private void SetCellValue(object cells, int row, int col, string value)
+        {
+            object cell = cells.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, cells, new object[] { row, col });
+            cell.GetType().InvokeMember("Value", BindingFlags.SetProperty, null, cell, new object[] { value });
+            Marshal.ReleaseComObject(cell);
+        }
+
+        private object GetRange(object worksheet, int row1, int col1, int row2, int col2)
+        {
+            object cells = worksheet.GetType().InvokeMember("Cells", BindingFlags.GetProperty, null, worksheet, null);
+            object startCell = cells.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, cells, new object[] { row1, col1 });
+            object endCell = cells.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, cells, new object[] { row2, col2 });
+
+            object range = worksheet.GetType().InvokeMember("Range", BindingFlags.GetProperty, null, worksheet, new object[] { startCell, endCell });
+
+            Marshal.ReleaseComObject(startCell);
+            Marshal.ReleaseComObject(endCell);
+            Marshal.ReleaseComObject(cells);
+
+            return range;
+        }
+
+        private string FormatValue(double? value)
+        {
+            return value.HasValue ? value.Value.ToString("F4") : "";
+        }
+
+        private void txtInSituCompressive_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblStaticTensile_Click(object sender, EventArgs e)
+        {
+                
         }
     }
 

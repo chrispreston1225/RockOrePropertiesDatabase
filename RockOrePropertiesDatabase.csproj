@@ -95,7 +95,20 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RMRCorrelationResults.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RMRCorrelationResults.Designer.cs">
+      <DependentUpon>RMRCorrelationResults.cs</DependentUpon>
+    </Compile>
     <Compile Include="RockData.cs" />
+    <Compile Include="RockEstimateResults.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RockEstimateResults.Designer.cs">
+      <DependentUpon>RockEstimateResults.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RockTypeEstimator.cs" />
     <Compile Include="XtraUserControl1.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -123,6 +136,10 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="RMRCorrelationResults.resx">
+      <DependentUpon>RMRCorrelationResults.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="ExportToExcel.ps1" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -133,6 +150,7 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="TEXTBOX_FIX_SUMMARY.md" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
