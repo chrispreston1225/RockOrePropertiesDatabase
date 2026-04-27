@@ -1,0 +1,33 @@
+DR_EXPLAIN = DR_EXPLAIN || {};
+DR_EXPLAIN.searchIndex = DR_EXPLAIN.searchIndex || {};
+DR_EXPLAIN.searchIndex["\u0047"] = [
+	{ "s": "G", "p": [6, 5, 3, 4, 7] },
+	{ "s": "GABBRO", "p": [4] },
+	{ "s": "GAP", "p": [6] },
+	{ "s": "GENERATED", "p": [4] },
+	{ "s": "GEOLOGICAL", "p": [4, 6, 3] },
+	{ "s": "GEOLOGY", "p": [4, 5, 7, 6, 3] },
+	{ "s": "GEOMECHANICAL", "p": [4] },
+	{ "s": "GEOPHYSICAL", "p": [6] },
+	{ "s": "GEOPHYSICS", "p": [6] },
+	{ "s": "GEOTECHNICAL", "p": [7, 6, 4] },
+	{ "s": "GETS", "p": [3] },
+	{ "s": "GIGAPASCALS", "p": [7, 5] },
+	{ "s": "GM", "p": [4] },
+	{ "s": "GNEISS", "p": [4] },
+	{ "s": "GOOD", "p": [4, 6] },
+	{ "s": "GPA", "p": [5, 6, 7] },
+	{ "s": "GRAM", "p": [4] },
+	{ "s": "GRANITE", "p": [4, 5, 3, 6] },
+	{ "s": "GRAPHICAL", "p": [4] },
+	{ "s": "GRAPHICS", "p": [4] },
+	{ "s": "GRAPHICSVALUES", "p": [4] },
+	{ "s": "GRAY", "p": [4] },
+	{ "s": "GREATER", "p": [6] },
+	{ "s": "GRID", "p": [6, 5, 3] },
+	{ "s": "GROUND", "p": [7, 6] },
+	{ "s": "GROUPBOX", "p": [5, 6, 7, 4, 3, 2] },
+	{ "s": "GROUPBOXES", "p": [7] },
+	{ "s": "GUIDANCE", "p": [5] },
+	{ "s": "GUIDE", "p": [1] }
+];

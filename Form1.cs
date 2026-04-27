@@ -197,31 +197,26 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Fracture Index based on dynamic properties.
-        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(-(E / K))
+        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(E / K)
         /// where ν is Poisson's Ratio, E is Young's Modulus, and K is Bulk Modulus
         /// </summary>
-        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
         /// <param name="youngsModulus">Young's Modulus in GPa</param>
         /// <param name="bulkModulus">Bulk Modulus in GPa</param>
+        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
         /// <returns>Calculated Fracture Index (dimensionless)</returns>
         public static double ComputeFractureIndex(
-            double poissonsRatio,
             double youngsModulus,
-            double bulkModulus)
+            double bulkModulus,
+            double poissonsRatio)
         {
-            // First exponential term:
-            // 1 - e^( - ( 1 / (3 * (1 - 2 * PoissonsRatio)) ) )
-            double denominator = 3.0 * (1.0 - 2.0 * poissonsRatio);
-            double expTerm1 = 1.0 - Math.Pow(Math.E, -(1.0 / denominator));
+            // First term: 1 - e^( -1 / (3 * (1 - 2 * PoissonsRatio)) )
+            double term1 = 1.0 - Math.Exp(-(1.0 / (3.0 * (1.0 - 2.0 * poissonsRatio))));
 
-            // Second exponential term (with NEGATIVE exponent):
-            // e^( -(YoungsModulus / BulkModulus) )
-            double expTerm2 = Math.Pow(Math.E, -(youngsModulus / bulkModulus));
+            // Second term: e^(YoungsModulus / BulkModulus)
+            // NOTE: This is POSITIVE exponent (not negative)
+            double term2 = Math.Exp(youngsModulus / bulkModulus);
 
-            // Final equation
-            double fractureIndex = expTerm1 * expTerm2;
-
-            return fractureIndex;
+            return term1 * term2;
         }
 
         /// <summary>
@@ -244,6 +239,20 @@ namespace RockOrePropertiesDatabase
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <returns>Decay Factor PT (dimensionless)</returns>
         private double ComputeDecayFactorPT(double fractureIndex)
+        {
+            double numerator = Math.Pow(Math.E, 1.0 - fractureIndex);
+            double denominator = Math.Pow(Math.E, 1.0 + fractureIndex);
+            return numerator / denominator;
+        }
+
+        /// <summary>
+        /// Computes the Decay Factor FI (for Fracture Index) using:
+        /// DF_FI = e^(1 - FractureIndex) / e^(1 + FractureIndex)
+        /// Note: This is used in the crack velocity calculation (1/DF_FI)
+        /// </summary>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
+        /// <returns>Decay Factor FI (dimensionless)</returns>
+        private double ComputeDecayFactorFI(double fractureIndex)
         {
             double numerator = Math.Pow(Math.E, 1.0 - fractureIndex);
             double denominator = Math.Pow(Math.E, 1.0 + fractureIndex);
@@ -323,11 +332,11 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the In-Situ Crack Velocity (m/s) using:
-        /// CrackVelocity = SWaveVelocity × (1/FractureIndex) × (InSituDynamicsTS/InSituDynamicsCS) × DecayFactor_TB × BreakRate
-        /// where DecayFactor_TB = e^(1-ν) / e^(1+ν)
+        /// CrackVelocity = SWaveVelocity × (1/DecayFactor_FI) × (InSituTS/InSituCS) × e^(1-ν) × BreakRate
+        /// where DecayFactor_FI is the decay factor for Fracture Index
         /// </summary>
         /// <param name="sWaveVelocity">S-Wave Velocity (m/s)</param>
-        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
+        /// <param name="DF_PT">Decay Factor for Fracture Index (dimensionless)</param>
         /// <param name="inSituDynamicTS">In-Situ Dynamic Tensile Strength (MPa)</param>
         /// <param name="inSituDynamicCS">In-Situ Dynamic Compressive Strength (MPa)</param>
         /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
@@ -335,23 +344,17 @@ namespace RockOrePropertiesDatabase
         /// <returns>In-Situ Crack Velocity (m/s)</returns>
         private double ComputeInSituCrackVelocity(
             double sWaveVelocity,
-            double fractureIndex,
+            double DF_PT,
             double inSituDynamicTS,
             double inSituDynamicCS,
             double poissonsRatio,
             double breakRate)
         {
-            // Term 1: 1 / FractureIndex
-            double invFI = 1.0 / fractureIndex;
-
-            // Term 2: InSituDynamicTS / InSituDynamicCS
-            double strengthRatio = inSituDynamicTS / inSituDynamicCS;
-
-            // Term 3: DecayFactor_TB (same as DF_PP) = e^(1-ν) / e^(1+ν)
-            double decayFactorTB = ComputeDecayFactorPP(poissonsRatio);
-
-            // Final calculation
-            return sWaveVelocity * invFI * strengthRatio * decayFactorTB * breakRate;
+            return sWaveVelocity
+                   * (1.0 / DF_PT)
+                   * (inSituDynamicTS / inSituDynamicCS)
+                   * Math.Exp(1.0 - poissonsRatio)
+                   * breakRate;
         }
 
         /// <summary>
@@ -669,18 +672,37 @@ namespace RockOrePropertiesDatabase
             {
                 try
                 {
+                    // Calculate Decay Factor FI
+                    double DF_PT = ComputeDecayFactorFI(fractureIndex);
+
                     // Calculate Break Rate
                     double breakRate = ComputeBreakRate(fractureIndex, poissonsRatio);
 
                     double crackVelocity = ComputeInSituCrackVelocity(
                         sWaveVelocity,
-                        fractureIndex,
+                        DF_PT,
                         inSituTensile,
                         inSituCompressive,
                         poissonsRatio,
                         breakRate);
 
-                    txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
+                    // Validate that crack velocity is less than S-wave velocity
+                    if (crackVelocity >= sWaveVelocity)
+                    {
+                        MessageBox.Show(
+                            "The calculated In-Situ Crack Velocity cannot be greater than or equal to the S-Wave Velocity.\n\n" +
+                            $"Calculated Crack Velocity: {crackVelocity:F2} m/s\n" +
+                            $"S-Wave Velocity: {sWaveVelocity:F2} m/s\n\n" +
+                            "Please check your input values.",
+                            "Invalid Crack Velocity",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        txtInSituCrackVelocity.Clear();
+                    }
+                    else
+                    {
+                        txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
+                    }
                 }
                 catch (Exception)
                 {
@@ -825,7 +847,7 @@ namespace RockOrePropertiesDatabase
                 txtDynamicSWaveVelocity.Text = vs.ToString("F2");
 
                 // Calculate Fracture Index
-                double fractureIndex = ComputeFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
+                double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
                 // Note: In-Situ strength calculations removed - will be reimplemented
@@ -1023,7 +1045,7 @@ namespace RockOrePropertiesDatabase
                 txtDynamicSWaveVelocity.Text = vs.ToString("F2");
 
                 // Calculate Fracture Index
-                double fractureIndex = ComputeFractureIndex(poissonsRatio, youngsModulusGPa, bulkModulusGPa);
+                double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
                 // Note: In-Situ strength calculations removed - will be reimplemented
@@ -1247,7 +1269,7 @@ namespace RockOrePropertiesDatabase
 
                 foreach (var record in records)
                 {
-                    string displayText = $"{record.RockName ?? "Unnamed"} - {record.DateModified:yyyy-MM-dd HH:mm}";
+                    string displayText = $"{record.RockName ?? "Unnamed"} - {record.RockType ?? "Unknown Type"}";
                     items.Add(new ComboBoxItem { Text = displayText, Value = record.Id });
                 }
 
@@ -1318,6 +1340,10 @@ namespace RockOrePropertiesDatabase
                     cboSavedRecords.SelectedIndex = -1;
                     isUpdatingComboBox = false;
                 }
+
+                // Set default values for distance fields
+                txtDistance.Text = "1.0";
+                txtDistanceToFace.Text = "1.0";
 
                 // Set focus to Rock Name for data entry
                 txtRockName.Focus();
@@ -1973,11 +1999,8 @@ namespace RockOrePropertiesDatabase
 
         private void txtGeologyDensity_TextChanged(object sender, EventArgs e)
         {
-            // Prevent circular propagation
-            if (isUpdatingDensity)
-                return;
-
             // Auto-calculate Specific Volume when Bulk Density is entered
+            // Note: This calculation should happen regardless of isUpdatingDensity flag
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
                 try
@@ -2360,29 +2383,90 @@ namespace RockOrePropertiesDatabase
 
             try
             {
-                // Create SaveFileDialog to let user choose export location
+                // Check if Excel is already running with an active workbook
+                bool wasExcelRunning = IsExcelRunning();
+                string activeWorkbookPath = null;
+
+                if (wasExcelRunning)
+                {
+                    // Try to get the active workbook path
+                    activeWorkbookPath = GetActiveWorkbookPath();
+                }
+
+                // If Excel is running and has an active workbook, offer to add to it
+                if (wasExcelRunning && !string.IsNullOrEmpty(activeWorkbookPath))
+                {
+                    string workbookName = System.IO.Path.GetFileName(activeWorkbookPath);
+                    DialogResult useActiveResult = MessageBox.Show(
+                        $"Excel is currently running with an active workbook:\n\n{workbookName}\n\n" +
+                        "Would you like to add a new worksheet to this workbook?\n\n" +
+                        "Click Yes to add to the active workbook,\n" +
+                        "or No to choose a different file.",
+                        "Add to Active Workbook?",
+                        MessageBoxButtons.YesNoCancel,
+                        MessageBoxIcon.Question);
+
+                    if (useActiveResult == DialogResult.Cancel)
+                        return;
+
+                    if (useActiveResult == DialogResult.Yes)
+                    {
+                        // Export to the active workbook
+                        bool workbookLeftOpen = ExportToExcel(activeWorkbookPath, true);
+                        MessageBox.Show(
+                            $"New worksheet added successfully to:\n{workbookName}\n\nThe workbook is now active in Excel.",
+                            "Export Successful",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                        return;
+                    }
+                    // If No, continue to file dialog below
+                }
+
+                // Show file dialog to choose or create a workbook
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|Excel 97-2003 Workbook (*.xls)|*.xls";
                 saveFileDialog.FilterIndex = 1;
                 saveFileDialog.FileName = $"{currentRecord.RockName ?? "RockData"}_Export_{DateTime.Now:yyyyMMdd_HHmmss}";
-                saveFileDialog.Title = "Export to Excel";
+                saveFileDialog.Title = "Export to Excel - Select or Create Workbook";
+                saveFileDialog.CheckFileExists = false; // Allow creating new files or selecting existing ones
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     string exportedFilePath = saveFileDialog.FileName;
+                    bool fileExists = File.Exists(exportedFilePath);
 
-                    // Check if Excel is already running
-                    bool wasExcelRunning = IsExcelRunning();
+                    // Inform user about what will happen
+                    if (fileExists)
+                    {
+                        DialogResult addSheetResult = MessageBox.Show(
+                            $"The file already exists:\n{exportedFilePath}\n\n" +
+                            "A new worksheet will be added to this workbook.\n\n" +
+                            "Do you want to continue?",
+                            "Add to Existing Workbook",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question);
+
+                        if (addSheetResult != DialogResult.Yes)
+                            return;
+                    }
+
+                    // Check if Excel is running NOW (not just at the start of this method)
+                    // This ensures we reuse the Excel instance from a previous export
+                    bool isExcelCurrentlyRunning = IsExcelRunning();
 
                     // Export and get whether workbook was left open
-                    bool workbookLeftOpen = ExportToExcel(exportedFilePath, wasExcelRunning);
+                    bool workbookLeftOpen = ExportToExcel(exportedFilePath, isExcelCurrentlyRunning);
 
                     // Only ask to open the file if the workbook was not left open in Excel
                     if (!workbookLeftOpen)
                     {
+                        string message = fileExists 
+                            ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?"
+                            : $"Data exported successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?";
+
                         DialogResult openResult = MessageBox.Show(
-                            $"Data exported successfully to:\n{exportedFilePath}\n\n" +
-                            "Would you like to open the Excel file now?",
+                            message,
                             "Export Successful",
                             MessageBoxButtons.YesNo,
                             MessageBoxIcon.Information);
@@ -2402,8 +2486,11 @@ namespace RockOrePropertiesDatabase
                     else
                     {
                         // Workbook is already open in Excel, just show success message
-                        MessageBox.Show($"Data exported successfully to:\n{exportedFilePath}\n\nThe workbook is now open in Excel.", 
-                            "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        string message = fileExists
+                            ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nThe workbook is now open in Excel."
+                            : $"Data exported successfully to:\n{exportedFilePath}\n\nThe workbook is now open in Excel.";
+
+                        MessageBox.Show(message, "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
             }
@@ -2440,12 +2527,54 @@ namespace RockOrePropertiesDatabase
             return false;
         }
 
+        /// <summary>
+        /// Gets the path of the currently active workbook in Excel
+        /// </summary>
+        private string GetActiveWorkbookPath()
+        {
+            object excelApp = null;
+            object activeWorkbook = null;
+
+            try
+            {
+                excelApp = Marshal.GetActiveObject("Excel.Application");
+                if (excelApp == null)
+                    return null;
+
+                Type excelType = excelApp.GetType();
+
+                // Get the active workbook
+                activeWorkbook = excelType.InvokeMember("ActiveWorkbook", BindingFlags.GetProperty, null, excelApp, null);
+
+                if (activeWorkbook == null)
+                    return null;
+
+                // Get the full path of the active workbook
+                string path = (string)activeWorkbook.GetType().InvokeMember("FullName", BindingFlags.GetProperty, null, activeWorkbook, null);
+
+                return path;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                if (activeWorkbook != null)
+                    Marshal.ReleaseComObject(activeWorkbook);
+                if (excelApp != null)
+                    Marshal.ReleaseComObject(excelApp);
+            }
+        }
+
         private bool ExportToExcel(string filePath, bool keepExcelOpen = false)
         {
             object excelApp = null;
             object workbook = null;
             object worksheet = null;
             bool workbookLeftOpen = false;
+            bool useExistingInstance = false;
+            string currentStep = "Initializing";
 
             try
             {
@@ -2457,6 +2586,7 @@ namespace RockOrePropertiesDatabase
                 Application.DoEvents();
 
                 // Update progress: Starting Excel
+                currentStep = "Starting Excel";
                 UpdateProgress(5, "Starting Excel...");
 
                 // Create Excel application using late binding
@@ -2466,28 +2596,153 @@ namespace RockOrePropertiesDatabase
                     throw new Exception("Microsoft Excel is not installed on this computer.");
                 }
 
-                // Always create a new Excel instance for the export to avoid COM interop issues
-                excelApp = Activator.CreateInstance(excelType);
+                currentStep = "Connecting to Excel";
+                // Check if Excel is already running
+                if (keepExcelOpen)
+                {
+                    // Excel is running - connect to existing instance
+                    try
+                    {
+                        currentStep = "Getting active Excel instance";
+                        excelApp = Marshal.GetActiveObject("Excel.Application");
+                        useExistingInstance = true;
+                        UpdateProgress(10, "Connecting to existing Excel...");
+                    }
+                    catch (Exception ex)
+                    {
+                        // If we can't get the existing instance, create a new one
+                        currentStep = "Creating new Excel instance (fallback)";
+                        excelApp = Activator.CreateInstance(excelType);
+                        currentStep = "Setting Excel visibility";
+                        excelApp.GetType().InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                        currentStep = "Setting Excel display alerts";
+                        excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                    }
+                }
+                else
+                {
+                    // Excel was not running, create a new instance
+                    currentStep = "Creating new Excel instance";
+                    excelApp = Activator.CreateInstance(excelType);
+                    currentStep = "Setting Excel visibility (new instance)";
+                    excelApp.GetType().InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                    currentStep = "Setting Excel display alerts (new instance)";
+                    excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                }
 
-                // Set Excel properties - always start hidden
-                excelType.InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { false });
-                excelType.InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                currentStep = "Getting workbooks collection";
+                UpdateProgress(15, "Creating/Opening workbook...");
 
-                UpdateProgress(15, "Creating workbook...");
+                // Get Workbooks collection
+                object workbooks = excelApp.GetType().InvokeMember("Workbooks", BindingFlags.GetProperty, null, excelApp, null);
 
-                // Get Workbooks collection and add new workbook
-                object workbooks = excelType.InvokeMember("Workbooks", BindingFlags.GetProperty, null, excelApp, null);
-                workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
+                // If we're using an existing Excel instance and there's an active workbook, use it
+                if (useExistingInstance)
+                {
+                    currentStep = "Getting active workbook from Excel";
+                    try
+                    {
+                        // Try to get the active workbook that's already open
+                        workbook = excelApp.GetType().InvokeMember("ActiveWorkbook", BindingFlags.GetProperty, null, excelApp, null);
 
+                        if (workbook != null)
+                        {
+                            // Check if the active workbook's path matches what we expect
+                            string activeWbPath = (string)workbook.GetType().InvokeMember("FullName", BindingFlags.GetProperty, null, workbook, null);
+
+                            // If paths match, use this workbook; otherwise we need to open the specified file
+                            if (!activeWbPath.Equals(filePath, StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Active workbook is different from requested file, open the requested one
+                                currentStep = "Opening requested workbook";
+                                UpdateProgress(20, "Opening workbook...");
+                                workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
+                            }
+                            else
+                            {
+                                // Active workbook matches - use it as-is
+                                UpdateProgress(20, "Using active workbook...");
+                            }
+                        }
+                        else
+                        {
+                            // No active workbook, check if file exists
+                            bool fileExists = File.Exists(filePath);
+                            if (fileExists)
+                            {
+                                currentStep = "Opening existing file";
+                                UpdateProgress(20, "Opening existing workbook...");
+                                workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
+                            }
+                            else
+                            {
+                                currentStep = "Creating new workbook";
+                                workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        // Fallback: check if file exists
+                        bool fileExists = File.Exists(filePath);
+                        if (fileExists)
+                        {
+                            currentStep = "Opening existing workbook (fallback)";
+                            UpdateProgress(20, "Opening existing workbook...");
+                            workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
+                        }
+                        else
+                        {
+                            currentStep = "Creating new workbook (fallback)";
+                            workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
+                        }
+                    }
+                }
+                else
+                {
+                    // Excel was not running, standard file handling
+                    bool fileExists = File.Exists(filePath);
+                    if (fileExists)
+                    {
+                        // Open existing workbook
+                        currentStep = "Opening existing workbook";
+                        UpdateProgress(20, "Opening existing workbook...");
+                        workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
+                    }
+                    else
+                    {
+                        // Create new workbook
+                        currentStep = "Creating new workbook";
+                        workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
+                    }
+                }
+
+                currentStep = "Getting worksheets collection";
                 UpdateProgress(25, "Setting up worksheet...");
 
-                // Get first worksheet
+                // Get worksheets collection from the workbook
                 object worksheets = workbook.GetType().InvokeMember("Worksheets", BindingFlags.GetProperty, null, workbook, null);
-                worksheet = worksheets.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, worksheets, new object[] { 1 });
+
+                // IMPORTANT: Add a NEW worksheet (tab) to the SAME workbook
+                // This creates a new tab in the existing workbook - does NOT overwrite existing tabs
+                // Each export adds a new tab with a unique name (Granite, Basalt, Granite_1, etc.)
+                currentStep = "Adding new worksheet";
+                worksheet = worksheets.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, worksheets, null);
+
+                // Generate unique worksheet name based on rock name
+                currentStep = "Generating worksheet name";
+                string baseSheetName = !string.IsNullOrEmpty(currentRecord.RockName) ? currentRecord.RockName : "Rock";
+                // Sanitize sheet name (Excel has 31 char limit and doesn't allow certain characters)
+                baseSheetName = SanitizeSheetName(baseSheetName);
+
+                currentStep = "Getting unique worksheet name";
+                string sheetName = GetUniqueSheetName(worksheets, baseSheetName);
 
                 // Set worksheet name
-                worksheet.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, worksheet, new object[] { "Rock Properties" });
+                currentStep = "Setting worksheet name";
+                worksheet.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, worksheet, new object[] { sheetName });
 
+                currentStep = "Preparing data";
                 UpdateProgress(30, "Preparing data...");
 
                 // Define all parameters and their values
@@ -2521,6 +2776,7 @@ namespace RockOrePropertiesDatabase
                     new Tuple<string, string>("Date Modified", currentRecord.DateModified.ToString("yyyy-MM-dd HH:mm:ss"))
                 };
 
+                currentStep = "Writing headers";
                 UpdateProgress(40, "Writing headers...");
 
                 // Get Cells object
@@ -2531,13 +2787,23 @@ namespace RockOrePropertiesDatabase
                 SetCellValue(cells, 1, 2, "Parameter");
                 SetCellValue(cells, 1, 3, "Value");
 
+                currentStep = "Formatting headers";
                 UpdateProgress(45, "Formatting headers...");
 
-                // Format header row
+                // Format header row - Set font to Calibri 10pt Bold (only headers are bold)
                 object headerRange = GetRange(worksheet, 1, 1, 1, 3);
                 object headerFont = headerRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, headerRange, null);
+
+                currentStep = "Setting header font name";
+                headerFont.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, headerFont, new object[] { "Calibri" });
+
+                currentStep = "Setting header font size";
+                headerFont.GetType().InvokeMember("Size", BindingFlags.SetProperty, null, headerFont, new object[] { 10.0 });
+
+                currentStep = "Setting header font bold";
                 headerFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, headerFont, new object[] { true });
 
+                currentStep = "Setting header background color";
                 object headerInterior = headerRange.GetType().InvokeMember("Interior", BindingFlags.GetProperty, null, headerRange, null);
                 headerInterior.GetType().InvokeMember("Color", BindingFlags.SetProperty, null, headerInterior, 
                     new object[] { System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray) });
@@ -2562,6 +2828,7 @@ namespace RockOrePropertiesDatabase
                     }
                 }
 
+                currentStep = "Auto-fitting columns";
                 UpdateProgress(80, "Auto-fitting columns...");
 
                 // Auto-fit columns
@@ -2573,57 +2840,54 @@ namespace RockOrePropertiesDatabase
                     Marshal.ReleaseComObject(column);
                 }
 
+                currentStep = "Formatting data cells";
                 UpdateProgress(85, "Formatting parameters...");
 
-                // Format parameter column (bold)
-                object paramRange = GetRange(worksheet, 2, 2, row - 1, 2);
-                object paramFont = paramRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, paramRange, null);
-                paramFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, paramFont, new object[] { true });
-                Marshal.ReleaseComObject(paramFont);
-                Marshal.ReleaseComObject(paramRange);
+                // Format all data cells (columns 1, 2, and 3) with Calibri 10pt regular (NO bold)
+                object allDataRange = GetRange(worksheet, 2, 1, row - 1, 3);
+                object allDataFont = allDataRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, allDataRange, null);
 
+                currentStep = "Setting data font name";
+                allDataFont.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, allDataFont, new object[] { "Calibri" });
+
+                currentStep = "Setting data font size";
+                allDataFont.GetType().InvokeMember("Size", BindingFlags.SetProperty, null, allDataFont, new object[] { 10.0 });
+
+                currentStep = "Setting data font to regular (not bold)";
+                allDataFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, allDataFont, new object[] { false });
+
+                Marshal.ReleaseComObject(allDataFont);
+                Marshal.ReleaseComObject(allDataRange);
+
+                currentStep = "Saving workbook";
                 UpdateProgress(90, "Saving workbook...");
 
                 // Save workbook
                 workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath });
 
+                currentStep = "Finalizing";
                 UpdateProgress(95, "Finalizing...");
 
-                // If Excel was already running, ask user if they want to keep the workbook open
-                if (keepExcelOpen)
+                // Handle workbook visibility and cleanup based on whether we're using an existing instance
+                if (useExistingInstance)
                 {
-                    DialogResult keepOpenResult = MessageBox.Show(
-                        "Excel is currently running.\n\n" +
-                        "Would you like to keep the exported workbook open in Excel?\n\n" +
-                        "Click Yes to view the workbook immediately,\n" +
-                        "or No to close the workbook (file will still be saved).",
-                        "Keep Workbook Open?",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Question);
+                    // Using existing Excel instance - always make visible and activate the new workbook
+                    currentStep = "Setting Excel visible";
+                    excelApp.GetType().InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { true });
 
-                    if (keepOpenResult == DialogResult.Yes)
-                    {
-                        // Make Excel visible and activate the workbook
-                        excelType.InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { true });
-                        workbook.GetType().InvokeMember("Activate", BindingFlags.InvokeMethod, null, workbook, null);
-
-                        // Workbook is left open for the user
-                        workbookLeftOpen = true;
-                        UpdateProgress(100, "Export complete!");
-                    }
-                    else
-                    {
-                        // Close the workbook and quit this Excel instance
-                        workbook.GetType().InvokeMember("Close", BindingFlags.InvokeMethod, null, workbook, new object[] { false });
-                        excelType.InvokeMember("Quit", BindingFlags.InvokeMethod, null, excelApp, null);
-                        UpdateProgress(100, "Export complete!");
-                    }
+                    currentStep = "Activating workbook";
+                    workbook.GetType().InvokeMember("Activate", BindingFlags.InvokeMethod, null, workbook, null);
+                    workbookLeftOpen = true;
+                    UpdateProgress(100, "Export complete!");
                 }
                 else
                 {
-                    // Excel was not running, close everything
+                    // Excel was not running or user chose file dialog - close everything
+                    currentStep = "Closing workbook";
                     workbook.GetType().InvokeMember("Close", BindingFlags.InvokeMethod, null, workbook, null);
-                    excelType.InvokeMember("Quit", BindingFlags.InvokeMethod, null, excelApp, null);
+
+                    currentStep = "Quitting Excel";
+                    excelApp.GetType().InvokeMember("Quit", BindingFlags.InvokeMethod, null, excelApp, null);
                     UpdateProgress(100, "Export complete!");
                 }
 
@@ -2635,12 +2899,17 @@ namespace RockOrePropertiesDatabase
 
                 return workbookLeftOpen;
             }
+            catch (Exception ex)
+            {
+                // Provide more detailed error information
+                throw new Exception($"Error during '{currentStep}': {ex.Message}", ex);
+            }
             finally
             {
-                // Release COM objects
+                // Release COM objects - but don't release excelApp if we're using an existing instance
                 if (worksheet != null) Marshal.ReleaseComObject(worksheet);
-                if (workbook != null) Marshal.ReleaseComObject(workbook);
-                if (excelApp != null) Marshal.ReleaseComObject(excelApp);
+                if (workbook != null && !workbookLeftOpen) Marshal.ReleaseComObject(workbook);
+                if (excelApp != null && !useExistingInstance) Marshal.ReleaseComObject(excelApp);
 
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
@@ -2681,6 +2950,118 @@ namespace RockOrePropertiesDatabase
         private string FormatValue(double? value)
         {
             return value.HasValue ? value.Value.ToString("F4") : "";
+        }
+
+        /// <summary>
+        /// Sanitizes a sheet name to comply with Excel naming rules
+        /// </summary>
+        private string SanitizeSheetName(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return "Sheet";
+
+            // Excel doesn't allow these characters in sheet names: \ / ? * [ ]
+            char[] invalidChars = new char[] { '\\', '/', '?', '*', '[', ']', ':' };
+            foreach (char c in invalidChars)
+            {
+                name = name.Replace(c, '_');
+            }
+
+            // Excel has a 31 character limit for sheet names
+            if (name.Length > 31)
+                name = name.Substring(0, 31);
+
+            return name;
+        }
+
+        /// <summary>
+        /// Gets a unique sheet name by appending a number if the name already exists
+        /// </summary>
+        private string GetUniqueSheetName(object worksheets, string baseName)
+        {
+            try
+            {
+                int sheetCount = (int)worksheets.GetType().InvokeMember("Count", BindingFlags.GetProperty, null, worksheets, null);
+                string uniqueName = baseName;
+                int counter = 1;
+
+                // Check if sheet name already exists
+                bool nameExists = true;
+                while (nameExists)
+                {
+                    nameExists = false;
+                    for (int i = 1; i <= sheetCount; i++)
+                    {
+                        object sheet = null;
+                        try
+                        {
+                            sheet = worksheets.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, worksheets, new object[] { i });
+                            string existingName = (string)sheet.GetType().InvokeMember("Name", BindingFlags.GetProperty, null, sheet, null);
+
+                            if (existingName.Equals(uniqueName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                nameExists = true;
+                                // Append counter to make it unique, ensuring we stay within 31 char limit
+                                string suffix = $"_{counter}";
+                                int maxBaseLength = 31 - suffix.Length;
+                                uniqueName = baseName.Substring(0, Math.Min(baseName.Length, maxBaseLength)) + suffix;
+                                counter++;
+                                break;
+                            }
+                        }
+                        finally
+                        {
+                            if (sheet != null)
+                                Marshal.ReleaseComObject(sheet);
+                        }
+                    }
+                }
+
+                return uniqueName;
+            }
+            catch
+            {
+                // If there's any error, just return the base name with a timestamp
+                return baseName + "_" + DateTime.Now.ToString("HHmmss");
+            }
+        }
+
+        /// <summary>
+        /// Opens the help documentation when the Help button is clicked
+        /// </summary>
+        private void btnHelp_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Path to the help index file (compiled/exported help)
+                string helpPath = Path.Combine(Application.StartupPath, "Help", "index.htm");
+
+                // Check if help file exists
+                if (File.Exists(helpPath))
+                {
+                    // Open the help file in the default browser
+                    System.Diagnostics.Process.Start(helpPath);
+                }
+                else
+                {
+                    // Help file not found, show error message with helpful guidance
+                    MessageBox.Show(
+                        $"Help file not found at:\n{helpPath}\n\n" +
+                        "Please ensure the Help folder is in the application directory.\n\n" +
+                        "If you're using DrExplain, export the compiled help to the Help\\ folder.",
+                        "Help Not Available",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error opening help file:\n{ex.Message}",
+                    "Help Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void txtInSituCompressive_TextChanged(object sender, EventArgs e)

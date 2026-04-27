@@ -1,0 +1,33 @@
+DR_EXPLAIN = DR_EXPLAIN || {};
+DR_EXPLAIN.searchIndex = DR_EXPLAIN.searchIndex || {};
+DR_EXPLAIN.searchIndex["\u004c"] = [
+	{ "s": "LAB", "p": [6, 8, 7, 3] },
+	{ "s": "LABORATORY", "p": [8, 6, 5, 7] },
+	{ "s": "LAMÉ", "p": [6, 5] },
+	{ "s": "LAMÉ'S", "p": [6, 5] },
+	{ "s": "LARGE", "p": [6, 8] },
+	{ "s": "LATERAL", "p": [7, 5] },
+	{ "s": "LAW", "p": [6] },
+	{ "s": "LAYER", "p": [3] },
+	{ "s": "LEFT", "p": [3] },
+	{ "s": "LENGTH", "p": [6, 4] },
+	{ "s": "LESS", "p": [6] },
+	{ "s": "LET", "p": [7] },
+	{ "s": "LEVEL", "p": [8] },
+	{ "s": "LIKELY", "p": [4] },
+	{ "s": "LIMESTONE", "p": [5, 8, 6, 4] },
+	{ "s": "LIMITATIONS", "p": [6] },
+	{ "s": "LIMITS", "p": [6, 5] },
+	{ "s": "LINE", "p": [6] },
+	{ "s": "LISTING", "p": [3] },
+	{ "s": "LL", "p": [3] },
+	{ "s": "LOAD", "p": [7] },
+	{ "s": "LOADING", "p": [8, 3] },
+	{ "s": "LOCAL", "p": [8, 4, 7, 5] },
+	{ "s": "LOCATION", "p": [7] },
+	{ "s": "LOGGING", "p": [6, 4] },
+	{ "s": "LONGITUDINAL", "p": [6] },
+	{ "s": "LONGITUDINAL/COMPRESSIONAL", "p": [6] },
+	{ "s": "LOOPS", "p": [5] },
+	{ "s": "LOWER", "p": [8, 6] }
+];

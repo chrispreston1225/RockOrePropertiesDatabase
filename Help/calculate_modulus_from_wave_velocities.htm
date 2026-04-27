@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]><html dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" class="ie ie6 no-js"><![endif]-->
+<!--[if IE 7 ]><html dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" class="ie ie7 no-js"><![endif]-->
+<!--[if IE 8 ]><html dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" class="ie ie8 no-js"><![endif]-->
+<!--[if IE 9 ]><html dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" class="ie ie9 no-js"><![endif]-->
+<!--[if (gt IE 9)|!(IE)]><!--><html dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en"><!--<![endif]-->
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+
+
+    <script type="text/javascript">
+    //<![CDATA[
+        drex_file_name = "calculate_modulus_from_wave_velocities.htm";
+    //]]>
+    </script>
+
+    		<title>Calculate Modulus from Wave Velocities</title>
+
+    <link rel="stylesheet" type="text/css" href="css/all.css" media="all" />
+    <link rel="stylesheet" href="de_style.css" type="text/css" media="all" />
+    <link rel="stylesheet" href="custom.css" type="text/css" media="all" />
+
+    <script type="text/javascript" src="js/all.js" charset="utf-8"></script>
+    <script type="text/javascript" src="js/drexplain.data.index.js" charset="utf-8"></script>
+    <script type="text/javascript" src="js/all2.js" charset="utf-8"></script>
+    <script type="text/javascript" src="js/oembed.js" charset="utf-8"></script>
+    <script type="text/javascript">
+    //<![CDATA[
+        $(document).ready(function() {
+                $(".oembed").oembed(null,
+                        {
+                            embedMethod: "replace_with_new_size"
+                        });
+        });
+    //]]>
+    </script>
+                </head>
+<body class="b-body">
+<script type="text/javascript">
+//<![CDATA[
+    if (document.referrer == "" && navigator.userAgent == "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/536.11 (KHTML, like Gecko) Chrome/20.0.1132.57 Safari/536.11")
+    {
+        var im = document.createElement("img");
+        im.src = "0";
+        document.body.appendChild(im);
+
+        $.drex_avoid_load = true;
+    }
+//]]>
+</script>
+<div class="b-pageLayout" id="pageLayout">
+<script type="text/javascript">
+//<![CDATA[
+    $("#pageLayout").addClass("loading");
+    if ($.drex_avoid_load)
+        $("#pageLayout").addClass("hidden");
+    else if (1 == 1 && !is_touch_device())
+        $("#pageLayout").addClass("keep-visible");
+//]]>
+</script>
+        <div class="b-pageContent
+        m-pageContent__withoutLeft
+        m-pageContent__withoutRight
+" id="pageContent">
+            <table id="noscriptWarning" style="border-style: none; width: 100%; padding: 0; margin: 0; border-collapse: collapse;">
+                <tr style="border-style: none; width: 100%; padding: 0; margin: 0; border-collapse: collapse;">
+                    <td style="border-style: none; width: 100%; padding: 0; margin: 0; border-collapse: collapse;">
+                        <noscript><p>To properly display this page you need a browser with JavaScript support.</p></noscript>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="b-tree m-tree__contextMenu" id="keywordContextMenu"><table class="b-tree__layout"><tr><td class="b-tree__layoutSide"></td></tr></table></div>
+            <table class="b-pageContent__layout">
+                <tr class="b-pageContent__row m-pageContent__row__header" id="pageContentHeader">
+                    <td class="b-pageContent__side m-pageContent__side__header">
+                        <div class="m-pageContent__side__header__wrapper">
+                            <header><div class="p de_D8A905EC7A"><table class="de_tbl_575 detbl" style="width: 100%; margin-left: 0; margin-right: auto;">
+<col style="width: 100%;" class="de_col_1_575" />
+<tr style="height: 89px;">
+<td class="de_td_575" style = "padding: 2px; border-left-style: none; border-left-width: 0; border-left-color: #000000; border-right-style: none; border-right-width: 0; border-right-color: #000000; border-top-style: none; border-top-width: 0; border-top-color: #000000; border-bottom-style: none; border-bottom-width: 0; border-bottom-color: #000000;  width: 100%; vertical-align: bottom;" colspan = "1" rowspan = "1" >
+<div class="p de_294C91A8BC">&#160;</div>
+<div class="p de_294C91A8BC"><span style="font-size: 20pt;color:#f0f0f0;"><strong><img  alt="" style="border: solid 0 #000000; width: 48px; height: 61px;  " width="48" height="61" class="de_custom_img de_78924636B9" src="drex_header_custom.png"/></strong></span></div>
+<div class="p de_294C91A8BC">&#160;</div>
+<div class="p de_294C91A8BC"><span style="font-family: &quot;Calibri&quot;;font-size: 20pt;color:#f0f0f0;"><strong>The AEGIS Rock/Ore Properties Analyzer</strong></span></div>
+<div class="p de_294C91A8BC">&#160;</div>
+<div class="p de_294C91A8BC"><span class="normal"><span style="font-family: &quot;Calibri&quot;;font-size: 22pt;color:#ffffff;"><sup>User Guide and Documentation - 2026</sup></span></span></div>
+</td></tr></table></div>
+</header>                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="b-pageContent__side">
+                    <table id="internal_wrapper"><!-- internal_wrapper -->
+                        <tr>
+
+                    <td class="b-pageContent__side m-pageContent__side__left" id="pageContentLeft"><aside></aside></td>
+                    <td class="b-pageContent__side m-pageContent__side__middle" id="pageContentMiddle">
+                        <script type="text/javascript">
+                        //<![CDATA[
+                            if (1 == 1 && !is_touch_device())
+                                $("#pageContentMiddle").addClass("hidden");
+                        //]]>
+                        </script>
+                        <div class="b-workZone
+" id="workZone">
+                            <table class="b-workZone__layout">
+                                <tr>
+                                    <td class="b-workZone__side m-workZone__side__nav" id="workZone_nav">
+                                        <div class="b-workZone__content m-workZone__content__nav" id="workZone_nav_content">
+                                        <a href="#" class="b-workZone__side__nav__dismiss" id="dismissSideNavButton">&times;</a>
+                                        <div class="b-splitter" id="splitter">
+                                            <div class="b-splitter__innerPre">
+                                                <div class="b-splitter__inner">
+                                                    <div class="b-splitter__part m-splitter__part__mainImg"></div>
+                                                    <div class="b-splitter__part m-splitter__part__topImg"></div>
+                                                    <div class="b-splitter__part m-splitter__part__bottomImg"></div>
+                                                    <div class="b-splitter__part m-splitter__part__middleImg"></div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+<div class="b-tabs">
+
+
+
+                        <aside><nav><div class="b-tabs__selectorItems">
+
+                            <div class="b-tabs__selectorItem m-tabs__selectorItem__selected m-tabs__selectorItem__first" id="tabSelector_menu">
+                                <span class="b-tabs__selectorItemIcon b-interfaceIcon m-interfaceIcon__menu"></span>
+                                <span class="b-tabs__selectorContent">Menu</span>
+                            </div>
+    
+                            <div class="b-tabs__selectorItem m-tabs__selectorItem__unselected" id="tabSelector_index">
+                                <span class="b-tabs__selectorItemIcon b-interfaceIcon m-interfaceIcon__index"></span>
+                                <span class="b-tabs__selectorContent">Index</span>
+                             </div>
+    
+                            <div class="b-tabs__selectorItem m-tabs__selectorItem__unselected" id="tabSelector_search">
+                                <span class="b-tabs__selectorItemIcon b-interfaceIcon m-interfaceIcon__search"></span>
+                                <span class="b-tabs__selectorContent">Search</span>
+                            </div>
+
+                        </div><!-- /b-tabs__selectorItems -->
+
+                        <div class="b-tabs__wrapperItems" id="tabWrapperItems">
+                        
+                            <div class="b-tabs__wrapperItem m-tabs__wrapperItem__selected" id="tabWrapper_menu">
+                                <div class="b-tabs__wrapperItemInner">
+                                    <div class="b-tree">
+                                    </div>                              
+                                </div>
+                                
+                            </div><!-- /menu -->
+
+                            <div class="b-tabs__wrapperItem" id="tabWrapper_index">
+                                <div class="b-tabs__wrapperItemInner">
+                                    <div class="b-tree"></div></div>
+                            </div>
+
+
+                            <div class="b-tabs__wrapperItem" id="tabWrapper_search">
+
+        
+
+<div class="b-search m-search__tabs" id="tabs_searchFormWrapper">
+    <form action="#" class="b-search__form">
+        <table class="b-search__layout">
+            <tr>
+                <td class="b-search__side m-search__side__input">
+                    <div class="b-search__gap">
+                        <label id="tabs_searchInput_label" for="tabs_searchInput" class="b-search__labelPlaceholder">Search</label>
+                        <input id="tabs_searchInput" type="text" value="" class="b-search__inputText" />
+                    </div>
+                </td>
+                <td class="b-search__side m-search__side__submit">
+                    <span class="b-button b-search__button">
+                        <span class="b-button__wrapper">
+                            <span class="b-button__text"></span>
+                        </span>
+                        <input type="submit" class="b-button__submit" value="Search" id="tabs_searchSubmit" />
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div><!-- /search -->
+<img src="i/blocks/search/loading.gif" class="b-tree__searching" id="searchProgress" alt="" />
+<div class="b-tabs__wrapperItemInner">
+
+<!-- .b-tree -->
+<div class="b-tree">
+    <!-- .b-tree__items -->
+    &#xA0;<br />&#xA0;
+    &#xA0;<br />&#xA0;
+    &#xA0;<br />&#xA0;
+    &#xA0;<br />&#xA0;
+    <!-- /.b-tree__items -->
+</div>
+<!-- /.b-tree -->
+
+
+
+                                </div>
+                            </div><!-- /wrapperItem -->
+                        </div><!-- /wrapperItems --></nav></aside>
+                    </div><!-- /b-tabs -->
+
+
+
+
+
+                                        </div><!-- /b-workZone__content -->
+                                    </td><!-- /workZone__nav -->
+
+
+
+                                    <td class="b-workZone__side m-workZone__side__article" id="workZone_article">
+                                        <div class="b-workZone__content" id="workZone_article__content">
+                                            <a href="#" class="b-article__presentSideNavButton" id="presentSideNavButton"><span></span></a>
+                                            <div class="b-workZone__overlay" id="workZone_article__overlay"></div>
+
+<div class="b-article" id="article">
+    <div class="b-article__preWrapper">
+        <nav><table class="b-article__headerLayout" id="article__header">
+            <tr>
+                <td id="headerSide__nav" class="b-article__headerSide m-article__headerSide__nav">
+                    <div id="headerSide__nav__breadCrumbs" class="b-breadCrumbs">
+                        <ul class="b-breadCrumbs__items"><li class="b-breadCrumbs__item"><a href="how_to_use.htm" class="b-breadCrumbs__link">How to Use</a></li>
+
+<li class="b-breadCrumbs__item">Calculate Modulus from Wave Velocities</li>
+</ul>                    </div>
+                </td>
+                <td id="headerSide__buttons" class="b-article__headerSide m-article__headerSide__buttons">
+                    <div class="b-controlButtons">
+                        <ul class="b-controlButtons__items">
+                            <li class="b-controlButtons__item m-controlButtons__item__prev"><a href="calculate_wave_velocities_from_modulus.htm" class="b-controlButtons__link" title="Previous page"><span class="b-controlButtons__link_icon"></span><span class="b-controlButtons__link_text">&#xa0;Previous page</span></a></li>
+                            <li class="b-controlButtons__item m-controlButtons__item__next"><a href="dynamic_characteristics.htm" class="b-controlButtons__link" title="Next page"><span class="b-controlButtons__link_text">Next page&#xa0;</span><span class="b-controlButtons__link_icon"></span></a></li>
+                                                </ul>
+                    </div>
+                </td>
+            </tr>
+        </table></nav>
+        <div class="b-article__wrapper">
+            <div class="b-article__innerWrapper" id="description_on_page_placeholder">
+            <a id="top" class="anchor"></a>
+            </div><!-- /innerWrapper -->
+        </div>
+        <script type="text/javascript">
+        //<![CDATA[
+            if (1 == 0 || is_touch_device())
+            {
+                $(".b-article__wrapper").append(
+                    $("<table></table>")
+                    .addClass("b-article__footerLayout")
+                    .prop("id", "article__footer")
+                    .append(
+                        $("<tr></tr>").append(
+                            $("<td></td>")
+                            .addClass("b-article__headerSide m-article__headerSide__nav")
+                        )
+                        .append(
+                            $("<td></td>")
+                            .addClass("b-article__headerSide m-article__headerSide__buttons")
+                            .append(
+                                $("<div></div>").addClass("b-controlButtons")
+                                .html($("<ul></ul>").addClass("b-controlButtons__items").html("    <li class=\"b-controlButtons__item m-controlButtons__item__prev\"><a href=\"calculate_wave_velocities_from_modulus.htm\" class=\"b-controlButtons__link\" title=\"Previous page\"><span class=\"b-controlButtons__link_icon\"></span><span class=\"b-controlButtons__link_text\">&#xa0;Previous page</span></a></li>\n    <li class=\"b-controlButtons__item m-controlButtons__item__next\"><a href=\"dynamic_characteristics.htm\" class=\"b-controlButtons__link\" title=\"Next page\"><span class=\"b-controlButtons__link_text\">Next page&#xa0;</span><span class=\"b-controlButtons__link_icon\"></span></a></li>\n"))
+                            )
+                        )
+                    )
+                );
+            }
+        //]]>
+        </script>
+    </div>
+</div>
+
+
+
+                                        </div>
+                                    </td><!-- /workZone__article -->
+                                </tr>
+                            </table>
+                        </div><!-- /workZone -->
+
+                    </td><!-- /pageContentMiddle -->
+                    <td class="b-pageContent__side m-pageContent__side__right" id="pageContentRight"><aside></aside></td>
+                        </tr>
+                    </table> <!-- /internal_wrapper -->
+                    </td>
+                </tr>
+                <tr class="b-pageContent__row m-pageContent__row__footer" id="pageContentFooter">
+                    <td class="b-pageContent__side m-pageContent__side__footer">
+                        <script type="text/javascript">
+                        //<![CDATA[
+                            if (1 == 1 && !is_touch_device())
+                                $( "#pageContentFooter" ).addClass("hidden");
+                        //]]>
+                        </script>
+                        <footer><div class="p de_D8A905EC7A"><table class="de_tbl_575 detbl" style="width: 100%; margin-left: 0; margin-right: auto;">
+<col style="width: 100%;" class="de_col_1_575" />
+<tr style="height: 29px;">
+<td class="de_td_575" style = "padding: 2px; border-left-style: none; border-left-width: 0; border-left-color: #000000; border-right-style: none; border-right-width: 0; border-right-color: #000000; border-top-style: none; border-top-width: 0; border-top-color: #000000; border-bottom-style: none; border-bottom-width: 0; border-bottom-color: #000000;  width: 100%; vertical-align: top;" colspan = "1" rowspan = "1" >
+<div class="p de_F5E25F2BBC"><span style="font-size: 10pt;color:#f0f0f0;"><strong>  (c) Datamine Canada, 2026</strong></span></div>
+</td></tr></table></div>
+</footer>                    </td>
+                </tr>
+            </table>
+        </div><!-- /pageContent -->
+
+</div><!-- /pageLayout -->
+<div id="hiddenContent" class="hiddenContent">
+    <noscript>
+    <div>To properly display this page you need a browser with JavaScript support.</div>
+    </noscript>
+    <script>
+    //<![CDATA[
+        $("#hiddenContent").addClass("loading");
+    //]]>
+    </script>
+                <article><div class="description_on_page"><div class="p h1 de_DBF05F524B"><div class="ic"><h1>Calculate Modulus from Wave Velocities</h1></div></div>
+<div class="p de_DBF05F524B"><table class="de_tbl_232 detbl" style="width: 100px; margin-left: 0; margin-right: auto;">
+<col style="width: 100px;" class="de_col_1_232" />
+<tr style="height: 0;">
+<td class="de_td_232" style = "padding: 2px; border-left-style: none; border-left-width: 1px; border-left-color: #000000; border-right-style: none; border-right-width: 1px; border-right-color: #000000; border-top-style: none; border-top-width: 1px; border-top-color: #000000; border-bottom-style: none; border-bottom-width: 1px; border-bottom-color: #000000;  width: 100px; vertical-align: top;" colspan = "1" rowspan = "1" >
+<div class="p de_D8A905EC7A"><span class="de_403BE9223A"><img  alt="" style="border: solid 0 #000000; width: 227px; height: 302px;  " width="227" height="302" class="de_custom_img de_78924636B9" src="drex_calculate_modulus_from_wave_velocities_custom.png" data-full-src="drex_calculate_modulus_from_wave_velocities_custom.png" data-full-width="194" data-full-height="259" /></span></div>
+</td></tr></table></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Calculate Modulus From Wave Velocities Groupbox&#160; Parameter Summary</strong></span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">The &quot;Calculate Modulus From Wave Velocities&quot; groupbox performs the inverse calculation of the &quot;Calculate Wave Velocities from Modulus&quot; section. It derives elastic moduli (Young's, Bulk, Shear) and Poisson's Ratio from measured seismic wave velocities. This is particularly useful when you have field seismic measurements and need to determine the mechanical properties of rock masses.</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Input Parameters:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">1. PWave Velocity (m/s)</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-0;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Purpose: Primary (longitudinal/compressional) wave velocity</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Type: Numeric field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Units: m/s (meters per second)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Valid Range: 2000&#160; 7000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Format: 2 decimal places</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-1" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-1;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Usage:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2;">
+<div class="p de_2B23B73191"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Enter PWave velocity from seismic surveys or field measurements</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_2B23B73191"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Typical rock values:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_2B23B73191"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Granite: 4500&#160; 6000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_2B23B73191"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Sandstone: 2000&#160; 4500 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_2B23B73191"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Limestone: 3500&#160; 6000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_2B23B73191"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Basalt: 5000&#160; 6500 m/s</span></div>
+</li></ul><div class="p de_2B23B73191"><span class="de_403BE9223A">Fractured/weathered rock: Lower values</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-3" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-3;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">AutoPropagation:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Automatically copies to Dynamic PWave Velocity field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Updates in real time as you type (if value &gt; 0)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Physical Meaning:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">P waves are the fastest seismic waves</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Travel through both solid and fluid</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Arrive first in seismic records</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Higher velocity = stiffer, more competent rock</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">2. S Wave Velocity (m/s)</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-5;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Purpose: Secondary (transverse/shear) wave velocity</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-6;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Type: Numeric field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Units: m/s (meters per second)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Valid Range: 1500&#160; 5000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Format: 2 decimal places</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Usage:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Enter SWave velocity from seismic surveys or field measurements</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Typical rock values:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Granite: 2500&#160; 3500 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Sandstone: 1500&#160; 2500 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Limestone: 2000&#160; 3000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Basalt: 2800&#160; 3800 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Note: Always less than P Wave velocity</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">AutoPropagation:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-8" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-8;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Automatically copies to Dynamic S wave Velocity field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-8" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Updates in real time as you type (if value &gt; 0)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-8" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Triggers recalculation of InSitu Crack Velocity</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Physical Meaning:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">S waves are slower than P waves</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Travel only through solid material (not fluids)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">More sensitive to rock quality and fracturing</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Vp/Vs ratio is a key diagnostic parameter</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Critical Validation:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">⚠️ Vp must be greater than Vs (physical law)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">System validates this constraint and shows error if violated</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">3. Bulk Density (kg/m³)</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-10" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-10;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Purpose: Mass per unit volume of the rock material</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-11;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Type: Numeric field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Units: kg/m³ (kilograms per cubic meter)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Valid Range: 1500&#160; 3500 kg/m³</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Format: 2 decimal places</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-10" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Usage:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Enter measured bulk density (from core samples or logging)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Same density values as in &quot;Calculate Wave Velocities&quot; section</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Critical for accurate modulus calculations</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">AutoPropagation (Bidirectional Sync):</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Syncs with Geology Bulk Density field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Syncs with Calculate Modulus Bulk Density field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Uses circular reference protection</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Note: This is often the same density used in the other calculation section</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">4. Set Distance to Open Face (m)</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-13" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-13;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Purpose: Distance for travel time calculations (optional)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-14" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-14;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Type: Numeric field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-14" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Units: meters</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-14" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Valid Range: ≥ 0</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-14" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Default Value: 1.0</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-13" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Usage:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-15" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-15;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Same functionality as in &quot;Calculate Wave Velocities&quot; section</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-15" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Optional parameter for calculating wave travel times</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-15" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Useful for seismic monitoring, blast design, or survey planning</span></div>
+</li></ul><div class="p de_D3DAB67F79">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Action Buttons:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16;">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&quot;Calculate&quot; Button</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-17" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-17;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">This performs reverse engineering of elastic properties from seismic velocities.</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D9B8435532"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 1: Input Validation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-18;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Checks all fields contain valid numeric values</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Validates PWave Velocity: 2000&#160; 7000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Validates SWave Velocity: 1500&#160; 5000 m/s</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Validates Density: 1500&#160; 3500 kg/m³</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Critical Check: Validates Vp &gt; Vs (physical constraint)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D9B8435532"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 2: Poisson's Ratio Calculation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-19" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-19;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">ν = (Vp²&#160; 2Vs²) / (2(Vp²&#160; Vs²))</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-19" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Derived from the relationship between wave velocities</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-19" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Key parameter for all subsequent calculations</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 3: Shear Modulus Calculation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-20;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">G (Pa) = ρ × Vs²</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">G (GPa) = (ρ × Vs²) / 1×10⁹</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Direct calculation from SWave velocity and density</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Most reliable elastic modulus from seismic data</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 4: Young's Modulus Calculation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-21;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">E = 2G(1 + ν)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Calculated from shear modulus and Poisson's ratio</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Primary elastic stiffness parameter</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 5: Bulk Modulus Calculation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-22;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">K = E / (3(1&#160; 2ν))</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Resistance to volumetric compression</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Derived from Young's modulus and Poisson's ratio</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 6: Additional Moduli Calculations</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-23" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-23;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">1. Lamé's First Parameter (λ):</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-23" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">λ = E × ν / ((1 + ν) × (1&#160; 2ν))</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-23" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">2. PWave Modulus (M):</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-23" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">M = λ + 2G = K + 4/3G</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 7: FractureIndex Calculation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-24" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-24;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">FractureIndex = [1&#160; e^(1/(3(12ν)))] × e^(E/K)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 8: AutoPropagation to Other Sections</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Young's Modulus </span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Poisson's Ratio</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Bulk Modulus</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Shear Modulus </span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ PWave Velocity</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ SWave Velocity</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Density</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-25" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ FractureIndex</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 9: Validation Warnings</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-26" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-26;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Warns if calculated Young's Modulus is outside 10120 GPa</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-26" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Warns if calculated Poisson's Ratio is outside 0.050.40</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-26" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Does not block calculation, just alerts user to check inputs</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 10: Travel Time Calculations (if distance &gt; 0)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-27" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-27;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">PWave Single Trip: `Distance / Vp`</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-27" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">PWave Round Trip: `(2 × Distance) / Vp`</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-27" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">SWave Single Trip: `Distance / Vs`</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-27" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">SWave Round Trip: `(2 × Distance) / Vs`</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 11: Results Display</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-28" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-28;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Displays comprehensive results in the grid:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-28" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Input Parameters: Vp, Vs, Density, Vp/Vs ratio</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-28" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Calculated Elastic Properties: E, ν, K, G, FI</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-28" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Stiffness Properties: K, G, λ, M, E</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-28" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Travel Times (if distance provided)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Phase 12: Focus Management</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Automatically moves focus to Rock/Ore Name field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&quot;Clear&quot; Button </span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Clears PWave Velocity field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Clears SWave Velocity field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Clears Bulk Density field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Clears results grid</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Sets focus to PWave Velocity field</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-29" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Does NOT clear propagated values in other sections</span></div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>&#160;Key Calculation Formulas:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">1. Poisson's Ratio from Vp/Vs:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">ν = (Vp²&#160; 2Vs²) / (2(Vp²&#160; Vs²))</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">2. Shear Modulus from Vs:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">G = ρ × Vs²</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">3. Young's Modulus:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">E = 2G(1 + ν)</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">4. Bulk Modulus:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">K = E / (3(1&#160; 2ν))</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">5. Vp/Vs Ratio:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">Vp/Vs = √((2(1ν)) / (12ν))</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">(Typical range: 1.42.0 for rocks)</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">&#160;<strong>Physical Constraints &amp; Validation:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Hard Constraints (calculation blocked):</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">1. Vp &gt; Vs&#160; P waves are always faster than S waves</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">2. All values must be positive and within specified ranges</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Soft Constraints (warnings only):</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">1. Young's Modulus: 10120 GPa (typical for rocks)</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">2. Poisson's Ratio: 0.050.40 (physical limits for rocks)</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>&#160;Workflow Example:</strong></span></div>
+<div class="p de_DBF05F524B"><br /><span class="de_403BE9223A">Scenario: Seismic Survey Data for Sandstone Formation</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">1. Enter Field Measurements:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-30" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-30;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;PWave Velocity: 3200 m/s (from seismic refraction)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-30" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;SWave Velocity: 1950 m/s (from seismic survey)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-30" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;Bulk Density: 2300 kg/m³ (from core samples)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-30" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;Distance: 50 m (survey line length)</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">2. Click &quot;Calculate&quot;</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">3. System Validates:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-31" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-31;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Vp (3200) &gt; Vs (1950)&#160; Valid</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-31" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ All values in acceptable ranges</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-31" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Vp/Vs ratio = 1.641 (reasonable for sandstone)</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">4. System Calculates:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Poisson's Ratio: 0.211</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Shear Modulus: 8.74 GPa</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Young's Modulus: 21.15 GPa</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Bulk Modulus: 13.25 GPa</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Lamé's Parameter: 4.75 GPa</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">PWave Modulus: 22.23 GPa</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-32" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">FractureIndex: calculated value</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">5. Travel Times for 50m:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-33" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-33;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">PWave Single Trip: 0.015625 s (15.6 ms)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-33" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">PWave Round Trip: 0.031250 s (31.3 ms)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-33" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">SWave Single Trip: 0.025641 s (25.6 ms)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-33" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">SWave Round Trip: 0.051282 s (51.3 ms)</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">6. Auto Populated Fields:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-34" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-34;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Calculate Wave Velocities&quot; section: E, ν, ρ</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-34" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Dynamic Characteristics&quot; section: All moduli</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-34" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Ready for database storage</span></div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Real Time AutoPropagation:</strong></span></div>
+<div class="p de_D9B8435532">&#160;</div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-35" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-35;">
+<div class="p de_D9B8435532"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">| Input Field | Auto Propagates To | Timing |</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">| PWave Velocity | Dynamic PWave Velocity | On text change |</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">| SWave Velocity | Dynamic SWave Velocity | On text change |</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">| SWave Velocity | InSitu Crack Velocity | On text change (triggers recalc) |</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">| Bulk Density | *(None in real time)* | Only on Calculate |</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">After clicking Calculate, propagates to:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Calculate Modulus section (E, ν, ρ)</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-36" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Dynamic Characteristics section (all moduli)</span></div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Comparison: Two Calculation Methods</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">| Aspect | Wave Velocities from Modulus | Modulus from Wave Velocities |</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">| Starting Point | Laboratory tests (E, ν) | Field seismic data (Vp, Vs) |</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">| Direction | Forward calculation | Inverse calculation |</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">| Typical Use | Laboratory to field correlation | Field characterization |</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">| Primary Output | Wave velocities (Vp, Vs) | Elastic moduli (E, K, G) |</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">| Reliability | High (direct calculation) | Good (depends on data quality) |</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">| Data Source | Lab mechanical tests | Seismic surveys, logging |</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">Cross Validation Workflow:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">1. Use &quot;Calculate Wave Velocities&quot; with lab data</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">2. Compare calculated Vp, Vs with field measurements</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">3. Use &quot;Calculate Modulus&quot; with field data</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">4. Compare calculated E, ν with lab values</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">5. Differences indicate scale effects or rock mass quality</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Practical Applications:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37;">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Seismic Data Interpretation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-38" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-38;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Convert field seismic velocities to mechanical properties</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-38" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Estimate rock mass quality from geophysical surveys</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Geotechnical Site Characterization</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-39" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-39;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Rapid elastic property estimation without lab testing</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-39" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Large scale rock mass properties vs. small scale lab results</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Mining &amp; Tunneling</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-40" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-40;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Predict rock behavior from seismic surveys</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-40" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Ground support design based on field measurements</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Quality Control &amp; Validation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-41" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-41;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Crosscheck lab tests with field measurements</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-41" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Identify scale effects and discontinuities</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Correlation Development</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-42" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-42;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Build site specific correlations between seismic and mechanical properties</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-42" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Calibrate geophysical models</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-37" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">✅ Blast Design</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-43" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-43;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Calculate travel times for blast wave propagation</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-43" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Optimize delay timing based on rock properties</span></div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Advantages Over Lab Testing:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Non Destructive: No core samples required</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Large Scale: Measures rock mass properties (not just intact rock)</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Cost Effective: Cheaper than extensive laboratory testing</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Real Time: Field measurements can be processed immediately</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Spatial Coverage: Survey large areas quickly</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Limitations &amp; Considerations:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">⚠️ Data Quality Dependent: Accuracy depends on velocity measurement precision</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">⚠️ Assumptions: </span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-44" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-44;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;Homogeneous, isotropic material</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-44" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;Elastic behavior</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-44" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">&#160;No frequency dispersion</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">⚠️ Scale Effects: Field measurements include discontinuities that lab samples don't</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">⚠️ Environmental Factors: Saturation, temperature affect velocities</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Integration with Other Sections:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">This groupbox feeds data to:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">1. Calculate Wave Velocities Section:</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">Provides calculated E, ν, ρ for cross validation</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-45" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-45;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Dynamic Characteristics Groupbox:</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-45" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">All elastic moduli for strength calculations</span></div>
+</li><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-45" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">FractureIndex for crack velocity</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">3. Geology and Structure Groupbox:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-46" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-46;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">Bulk density synchronization</span></div>
+</li></ul><div class="p de_DBF05F524B"><span class="de_403BE9223A">4. Database Storage:</span></div>
+<ul class="de_list"><li class="list-element list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-47" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-9ec9e811-0adf-4a00-85be-876a86cdace1-47;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div><span class="de_403BE9223A">All calculated properties ready for saving</span></div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Key Features Summary:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Inverse Calculation from seismic velocities to elastic moduli</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Physical Constraint Validation (Vp &gt; Vs)</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Comprehensive Output (7 elastic parameters)</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ AutoPropagation to multiple sections</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Travel Time Analysis for field applications</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Cross Validation with laboratory methods</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Vp/Vs Ratio diagnostic parameter</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Real Time Synchronization of velocity fields</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Quality Warnings for calculated properties</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">✅ Focus Management for efficient workflow</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A"><strong>Recommended Usage Pattern:</strong></span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">For Field Characterization:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">1. Conduct seismic survey (Vp, Vs measurements)</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">2. Measure or estimate bulk density</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">3. Enter values in this groupbox</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">4. Click Calculate</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">5. Review Vp/Vs ratio and calculated moduli</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">6. Check warnings for reasonableness</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">7. Fill in Rock/Ore Name and geological data</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">8. Save to database</span></div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">For Cross Validation:</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">1. Run lab tests → use &quot;Calculate Wave Velocities&quot;</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">2. Run field survey → use &quot;Calculate Modulus&quot;</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">3. Compare calculated vs. measured values</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">4. Assess scale effects and rock mass quality</span></div>
+<div class="p de_D3DAB67F79"><span class="de_403BE9223A">5. Document both datasets in database</span></div>
+<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_403BE9223A">This groupbox is essential for translating field seismic data into engineering properties, bridging the gap between geophysics and rock mechanics.</span></div>
+</div></article>                <nav></nav>                    			
+                			</div>
+<!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    <!-- Background of PhotoSwipe. It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+
+    <div class="pswp__scroll-wrap">
+
+        <!-- Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close"></button>
+                <button class="pswp__button pswp__button--zoom"></button>
+
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                      <div class="pswp__preloader__cut">
+                        <div class="pswp__preloader__donut"></div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
