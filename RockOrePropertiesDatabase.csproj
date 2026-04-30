@@ -157,10 +157,12 @@
     <EmbeddedResource Include="RMRCorrelationResults.resx">
       <DependentUpon>RMRCorrelationResults.cs</DependentUpon>
     </EmbeddedResource>
+    <None Include="COMMIT_SUCCESS_SUMMARY.md" />
     <None Include="CopyHelpFiles.bat" />
     <None Include="EXCEL_AUTO_DETECT_FEATURE.md" />
     <None Include="EXCEL_EXPORT_IMPROVEMENTS.md" />
     <None Include="EXCEL_FONT_UPDATE.md" />
+    <None Include="EXCEL_UNITS_COLUMN_ADDED.md" />
     <None Include="ExportToExcel.ps1" />
     <None Include="FINAL_FIX_SUMMARY.md" />
     <None Include="FIX_EXCEL_TYPE_MISMATCH.md" />

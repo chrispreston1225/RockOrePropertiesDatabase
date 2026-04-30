@@ -6,6 +6,6 @@ DR_EXPLAIN.searchIndex["\u004a"] = [
 	{ "s": "JOINT", "p": [4] },
 	{ "s": "JOINTED", "p": [8] },
 	{ "s": "JOINTS", "p": [4, 8] },
-	{ "s": "JRC", "p": [4, 8, 7] },
+	{ "s": "JRC", "p": [4, 8, 7, 10, 9] },
 	{ "s": "JUST", "p": [6, 5] }
 ];

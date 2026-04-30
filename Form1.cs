@@ -197,7 +197,7 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Fracture Index based on dynamic properties.
-        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(E / K)
+        /// Formula: FractureIndex = [1 - e^(-(1 / (3(1 - 2ν))))] × e^(-(E / K))
         /// where ν is Poisson's Ratio, E is Young's Modulus, and K is Bulk Modulus
         /// </summary>
         /// <param name="youngsModulus">Young's Modulus in GPa</param>
@@ -212,9 +212,9 @@ namespace RockOrePropertiesDatabase
             // First term: 1 - e^( -1 / (3 * (1 - 2 * PoissonsRatio)) )
             double term1 = 1.0 - Math.Exp(-(1.0 / (3.0 * (1.0 - 2.0 * poissonsRatio))));
 
-            // Second term: e^(YoungsModulus / BulkModulus)
-            // NOTE: This is POSITIVE exponent (not negative)
-            double term2 = Math.Exp(youngsModulus / bulkModulus);
+            // Second term: e^(-YoungsModulus / BulkModulus)
+            // NOTE: This uses a NEGATIVE exponent
+            double term2 = Math.Exp(-(youngsModulus / bulkModulus));
 
             return term1 * term2;
         }
@@ -1374,6 +1374,10 @@ namespace RockOrePropertiesDatabase
                 // Clear all fields first
                 ClearAllFields();
 
+                // Set default values for distance fields
+                txtDistance.Text = "1.0";
+                txtDistanceToFace.Text = "1.0";
+
                 // Reload all records from the database
                 LoadSavedRecords();
 
@@ -1420,6 +1424,10 @@ namespace RockOrePropertiesDatabase
                     progressBarSave.Visible = false;
 
                 MessageBox.Show($"Record added successfully!\nRecord ID: {newId}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                // Set default values for distance fields
+                txtDistance.Text = "1.0";
+                txtDistanceToFace.Text = "1.0";
 
                 LoadSavedRecords();
 
@@ -1478,6 +1486,11 @@ namespace RockOrePropertiesDatabase
                     {
                         // User cancelled - restore original values and clear highlights
                         LoadRecord(currentRecord.Id);
+
+                        // Set default values for distance fields
+                        txtDistance.Text = "1.0";
+                        txtDistanceToFace.Text = "1.0";
+
                         return;
                     }
 
@@ -1510,6 +1523,10 @@ namespace RockOrePropertiesDatabase
 
                     // Clear all fields and initialize for new record
                     ClearAllFields();
+
+                    // Set default values for distance fields
+                    txtDistance.Text = "1.0";
+                    txtDistanceToFace.Text = "1.0";
                 }
                 else
                 {
@@ -1837,6 +1854,11 @@ namespace RockOrePropertiesDatabase
                     {
                         MessageBox.Show("Record deleted successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         ClearAllFields();
+
+                        // Set default values for distance fields
+                        txtDistance.Text = "1.0";
+                        txtDistanceToFace.Text = "1.0";
+
                         LoadSavedRecords();
                     }
                     else
@@ -1898,6 +1920,10 @@ namespace RockOrePropertiesDatabase
                     txtDynamicCompressive.Text = currentRecord.DynamicCompressive?.ToString("F2") ?? "";
                     txtInSituTensile.Text = currentRecord.InSituTensile?.ToString("F2") ?? "";
                     txtInSituCompressive.Text = currentRecord.InSituCompressive?.ToString("F2") ?? "";
+
+                    // Set default values for distance fields
+                    txtDistance.Text = "1.0";
+                    txtDistanceToFace.Text = "1.0";
                 }
             }
             catch (Exception ex)
@@ -2745,35 +2771,36 @@ namespace RockOrePropertiesDatabase
                 currentStep = "Preparing data";
                 UpdateProgress(30, "Preparing data...");
 
-                // Define all parameters and their values
-                var parameters = new List<Tuple<string, string>>
+                // Define all parameters with their values and units
+                // Tuple<Parameter Name, Value, Units>
+                var parameters = new List<Tuple<string, string, string>>
                 {
-                    new Tuple<string, string>("Id", currentRecord.Id.ToString()),
-                    new Tuple<string, string>("Rock Name", currentRecord.RockName ?? ""),
-                    new Tuple<string, string>("Alias", currentRecord.Alias ?? ""),
-                    new Tuple<string, string>("Rock Type", currentRecord.RockType ?? ""),
-                    new Tuple<string, string>("Info Source", currentRecord.InfoSource ?? ""),
-                    new Tuple<string, string>("Geology Density", FormatValue(currentRecord.GeologyDensity)),
-                    new Tuple<string, string>("RMR", FormatValue(currentRecord.RMR)),
-                    new Tuple<string, string>("RQD", FormatValue(currentRecord.RQD)),
-                    new Tuple<string, string>("Specific Density", FormatValue(currentRecord.SpecificDensity)),
-                    new Tuple<string, string>("JRC", FormatValue(currentRecord.JRC)),
-                    new Tuple<string, string>("Dynamic Young's Modulus", FormatValue(currentRecord.DynamicYoungsModulus)),
-                    new Tuple<string, string>("Dynamic Bulk Modulus", FormatValue(currentRecord.DynamicBulkModulus)),
-                    new Tuple<string, string>("Dynamic Shear Modulus", FormatValue(currentRecord.DynamicShearModulus)),
-                    new Tuple<string, string>("Dynamic Poisson's Ratio", FormatValue(currentRecord.DynamicPoissonsRatio)),
-                    new Tuple<string, string>("Dynamic P-Wave Velocity", FormatValue(currentRecord.DynamicPWaveVelocity)),
-                    new Tuple<string, string>("Dynamic S-Wave Velocity", FormatValue(currentRecord.DynamicSWaveVelocity)),
-                    new Tuple<string, string>("Fracture Index", FormatValue(currentRecord.FractureIndex)),
-                    new Tuple<string, string>("In-Situ Crack Velocity", FormatValue(currentRecord.InSituCrackVelocity)),
-                    new Tuple<string, string>("Static Tensile", FormatValue(currentRecord.StaticTensile)),
-                    new Tuple<string, string>("Static Compressive", FormatValue(currentRecord.StaticCompressive)),
-                    new Tuple<string, string>("Dynamic Tensile", FormatValue(currentRecord.DynamicTensile)),
-                    new Tuple<string, string>("Dynamic Compressive", FormatValue(currentRecord.DynamicCompressive)),
-                    new Tuple<string, string>("In-Situ Tensile", FormatValue(currentRecord.InSituTensile)),
-                    new Tuple<string, string>("In-Situ Compressive", FormatValue(currentRecord.InSituCompressive)),
-                    new Tuple<string, string>("Date Created", currentRecord.DateCreated.ToString("yyyy-MM-dd HH:mm:ss")),
-                    new Tuple<string, string>("Date Modified", currentRecord.DateModified.ToString("yyyy-MM-dd HH:mm:ss"))
+                    new Tuple<string, string, string>("Id", currentRecord.Id.ToString(), ""),
+                    new Tuple<string, string, string>("Rock Name", currentRecord.RockName ?? "", ""),
+                    new Tuple<string, string, string>("Alias", currentRecord.Alias ?? "", ""),
+                    new Tuple<string, string, string>("Rock Type", currentRecord.RockType ?? "", ""),
+                    new Tuple<string, string, string>("Info Source", currentRecord.InfoSource ?? "", ""),
+                    new Tuple<string, string, string>("Geology Density", FormatValue(currentRecord.GeologyDensity), "kg/m³"),
+                    new Tuple<string, string, string>("RMR", FormatValue(currentRecord.RMR), ""),
+                    new Tuple<string, string, string>("RQD", FormatValue(currentRecord.RQD), "%"),
+                    new Tuple<string, string, string>("Specific Density", FormatValue(currentRecord.SpecificDensity), "mL/gm"),
+                    new Tuple<string, string, string>("JRC", FormatValue(currentRecord.JRC), ""),
+                    new Tuple<string, string, string>("Dynamic Young's Modulus", FormatValue(currentRecord.DynamicYoungsModulus), "GPa"),
+                    new Tuple<string, string, string>("Dynamic Bulk Modulus", FormatValue(currentRecord.DynamicBulkModulus), "GPa"),
+                    new Tuple<string, string, string>("Dynamic Shear Modulus", FormatValue(currentRecord.DynamicShearModulus), "GPa"),
+                    new Tuple<string, string, string>("Dynamic Poisson's Ratio", FormatValue(currentRecord.DynamicPoissonsRatio), ""),
+                    new Tuple<string, string, string>("Dynamic P-Wave Velocity", FormatValue(currentRecord.DynamicPWaveVelocity), "m/s"),
+                    new Tuple<string, string, string>("Dynamic S-Wave Velocity", FormatValue(currentRecord.DynamicSWaveVelocity), "m/s"),
+                    new Tuple<string, string, string>("Fracture Index", FormatValue(currentRecord.FractureIndex), ""),
+                    new Tuple<string, string, string>("In-Situ Crack Velocity", FormatValue(currentRecord.InSituCrackVelocity), "m/s"),
+                    new Tuple<string, string, string>("Static Tensile", FormatValue(currentRecord.StaticTensile), "MPa"),
+                    new Tuple<string, string, string>("Static Compressive", FormatValue(currentRecord.StaticCompressive), "MPa"),
+                    new Tuple<string, string, string>("Dynamic Tensile", FormatValue(currentRecord.DynamicTensile), "MPa"),
+                    new Tuple<string, string, string>("Dynamic Compressive", FormatValue(currentRecord.DynamicCompressive), "MPa"),
+                    new Tuple<string, string, string>("In-Situ Tensile", FormatValue(currentRecord.InSituTensile), "MPa"),
+                    new Tuple<string, string, string>("In-Situ Compressive", FormatValue(currentRecord.InSituCompressive), "MPa"),
+                    new Tuple<string, string, string>("Date Created", currentRecord.DateCreated.ToString("yyyy-MM-dd HH:mm:ss"), ""),
+                    new Tuple<string, string, string>("Date Modified", currentRecord.DateModified.ToString("yyyy-MM-dd HH:mm:ss"), "")
                 };
 
                 currentStep = "Writing headers";
@@ -2782,16 +2809,17 @@ namespace RockOrePropertiesDatabase
                 // Get Cells object
                 object cells = worksheet.GetType().InvokeMember("Cells", BindingFlags.GetProperty, null, worksheet, null);
 
-                // Write headers
+                // Write headers (4 columns now: #, Parameter, Value, Units)
                 SetCellValue(cells, 1, 1, "#");
                 SetCellValue(cells, 1, 2, "Parameter");
                 SetCellValue(cells, 1, 3, "Value");
+                SetCellValue(cells, 1, 4, "Units");
 
                 currentStep = "Formatting headers";
                 UpdateProgress(45, "Formatting headers...");
 
                 // Format header row - Set font to Calibri 10pt Bold (only headers are bold)
-                object headerRange = GetRange(worksheet, 1, 1, 1, 3);
+                object headerRange = GetRange(worksheet, 1, 1, 1, 4);
                 object headerFont = headerRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, headerRange, null);
 
                 currentStep = "Setting header font name";
@@ -2818,6 +2846,7 @@ namespace RockOrePropertiesDatabase
                     SetCellValue(cells, row, 1, (i + 1).ToString()); // Numbering in column A
                     SetCellValue(cells, row, 2, parameters[i].Item1); // Parameter name in column B
                     SetCellValue(cells, row, 3, parameters[i].Item2); // Value in column C
+                    SetCellValue(cells, row, 4, parameters[i].Item3); // Units in column D
                     row++;
 
                     // Update progress for data writing (50% to 75%)
@@ -2831,9 +2860,9 @@ namespace RockOrePropertiesDatabase
                 currentStep = "Auto-fitting columns";
                 UpdateProgress(80, "Auto-fitting columns...");
 
-                // Auto-fit columns
+                // Auto-fit columns (now 4 columns)
                 object columns = worksheet.GetType().InvokeMember("Columns", BindingFlags.GetProperty, null, worksheet, null);
-                for (int col = 1; col <= 3; col++)
+                for (int col = 1; col <= 4; col++)
                 {
                     object column = columns.GetType().InvokeMember("Item", BindingFlags.GetProperty, null, columns, new object[] { col });
                     column.GetType().InvokeMember("AutoFit", BindingFlags.InvokeMethod, null, column, null);
@@ -2843,8 +2872,8 @@ namespace RockOrePropertiesDatabase
                 currentStep = "Formatting data cells";
                 UpdateProgress(85, "Formatting parameters...");
 
-                // Format all data cells (columns 1, 2, and 3) with Calibri 10pt regular (NO bold)
-                object allDataRange = GetRange(worksheet, 2, 1, row - 1, 3);
+                // Format all data cells (columns 1, 2, 3, and 4) with Calibri 10pt regular (NO bold)
+                object allDataRange = GetRange(worksheet, 2, 1, row - 1, 4);
                 object allDataFont = allDataRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, allDataRange, null);
 
                 currentStep = "Setting data font name";
