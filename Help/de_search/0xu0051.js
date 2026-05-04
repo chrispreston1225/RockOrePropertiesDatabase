@@ -1,8 +1,10 @@
 DR_EXPLAIN = DR_EXPLAIN || {};
 DR_EXPLAIN.searchIndex = DR_EXPLAIN.searchIndex || {};
 DR_EXPLAIN.searchIndex["\u0051"] = [
-	{ "s": "QUALITY", "p": [4, 6, 8, 5] },
-	{ "s": "QUARTZITE", "p": [4] },
-	{ "s": "QUERY", "p": [10] },
-	{ "s": "QUICKLY", "p": [8, 6] }
+	{ "s": "QUALITY", "p": [5, 7, 9, 3, 2, 12, 6] },
+	{ "s": "QUARTZITE", "p": [5, 3, 2] },
+	{ "s": "QUERY", "p": [11] },
+	{ "s": "QUESTIONS", "p": [3] },
+	{ "s": "QUICK", "p": [3, 2] },
+	{ "s": "QUICKLY", "p": [9, 7] }
 ];

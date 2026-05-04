@@ -157,6 +157,8 @@
     <EmbeddedResource Include="RMRCorrelationResults.resx">
       <DependentUpon>RMRCorrelationResults.cs</DependentUpon>
     </EmbeddedResource>
+    <None Include="BuildInstaller.bat" />
+    <None Include="BuildInstaller.ps1" />
     <None Include="COMMIT_SUCCESS_SUMMARY.md" />
     <None Include="CopyHelpFiles.bat" />
     <None Include="EXCEL_AUTO_DETECT_FEATURE.md" />
@@ -177,6 +179,10 @@
     <None Include="Help_Source\README.md" />
     <None Include="Help_Source\UPDATE_GUIDE.md" />
     <None Include="HELP_SYSTEM_COMPLETE.md" />
+    <None Include="HELP_SYSTEM_STATUS.md" />
+    <None Include="INSTALLER_COMPLETE_GUIDE.md" />
+    <None Include="INSTALLER_CREATION_SUMMARY.md" />
+    <None Include="INSTALLER_README.md" />
     <None Include="MULTI_TAB_EXPORT_GUIDE.md" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -189,6 +195,7 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
     <None Include="TEXTBOX_FIX_SUMMARY.md" />
+    <None Include="USER_GUIDE.md" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
@@ -196,6 +203,7 @@
   <ItemGroup>
     <Content Include="AEGIS.ico" />
     <Content Include="RockOrePropertiesDatabase_Setup.iss" />
+    <Content Include="setup.iss" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">

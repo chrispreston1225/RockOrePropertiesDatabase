@@ -1184,10 +1184,10 @@ InputSync.prototype ={
 DR_EXPLAIN.namespace( 'DR_EXPLAIN.data_menu' );
 DR_EXPLAIN.data_menu = {
     // menu
-    DREX_NODE_NAMES: ["Title","How to Use","Rock/Ore Properties Analyzer Main Form","Rock/Ore Parameter Summary","Geology and Structure","Calculate Wave Velocities from Modulus","Calculate Modulus from Wave Velocities","Dynamic Characteristics","Local Strength Values","Calculated Parameters","Saved Records"],
-    DREX_NODE_LINKS: ["index.htm","how_to_use.htm","rock_ore_properties_analyzer_main_form.htm","rock_ore_parameter_summary.htm","geology_and_structure.htm","calculate_wave_velocities_from_modulus.htm","calculate_modulus_from_wave_velocities.htm","dynamic_characteristics.htm","local_strength_values.htm","calculated_parameters.htm","saved_records.htm"],
-    DREX_NODE_CHILD_START: [1,3,11,11,11,11,11,11,11,11,11],
-    DREX_NODE_CHILD_END: [3,11,11,11,11,11,11,11,11,11,11],
+    DREX_NODE_NAMES: ["Title","Detailed Description","First Time Use","Rock/Ore Parameter Summary","Geology and Structure","Calculate Wave Velocities from Modulus","Calculate Modulus from Wave Velocities","Calculated Parameters","Local Strength Values","Dynamic Characteristics","Saved Records","Rock/Ore Properties Analyzer Main Form"],
+    DREX_NODE_LINKS: ["index.htm","detailed_description.htm","first_time_use.htm","rock_ore_parameter_summary.htm","geology_and_structure.htm","calculate_wave_velocities_from_modulus.htm","calculate_modulus_from_wave_velocities.htm","calculated_parameters.htm","local_strength_values.htm","dynamic_characteristics.htm","saved_records.htm","rock_ore_properties_analyzer_main_form.htm"],
+    DREX_NODE_CHILD_START: [1,12,12,12,12,12,12,12,12,12,12,12],
+    DREX_NODE_CHILD_END: [12,12,12,12,12,12,12,12,12,12,12,12],
     DREX_MENU_TYPE: 2,
     DREX_HAS_ROOT_NODE: 0};
 

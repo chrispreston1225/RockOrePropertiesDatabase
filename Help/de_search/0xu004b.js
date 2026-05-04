@@ -1,12 +1,15 @@
 DR_EXPLAIN = DR_EXPLAIN || {};
 DR_EXPLAIN.searchIndex = DR_EXPLAIN.searchIndex || {};
 DR_EXPLAIN.searchIndex["\u004b"] = [
-	{ "s": "K", "p": [6, 5, 9, 7, 8] },
-	{ "s": "KEY", "p": [6, 10, 7, 4, 9, 8, 5, 3] },
-	{ "s": "KEYWORD", "p": [11, 7] },
-	{ "s": "KG", "p": [5, 4, 9, 6] },
-	{ "s": "KG/M³", "p": [5, 4, 9, 6] },
-	{ "s": "KILOGRAMS", "p": [6, 5, 4] },
-	{ "s": "KNOWLEDGE", "p": [7] },
-	{ "s": "KNOWN", "p": [4] }
+	{ "s": "K", "p": [7, 6, 3, 10, 8, 9, 2] },
+	{ "s": "KEEP", "p": [3] },
+	{ "s": "KEEPS", "p": [3] },
+	{ "s": "KEY", "p": [7, 3, 11, 10, 5, 9, 8, 6, 4, 2] },
+	{ "s": "KG", "p": [6, 5, 3, 8, 7, 12, 2] },
+	{ "s": "KG/M³", "p": [6, 5, 3, 8, 7, 12, 2] },
+	{ "s": "KILOGRAMS", "p": [7, 6, 5] },
+	{ "s": "KM", "p": [7] },
+	{ "s": "KM/S", "p": [7] },
+	{ "s": "KNOWLEDGE", "p": [10] },
+	{ "s": "KNOWN", "p": [12, 7, 5] }
 ];

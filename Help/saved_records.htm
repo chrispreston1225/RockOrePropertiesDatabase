@@ -228,15 +228,13 @@
             <tr>
                 <td id="headerSide__nav" class="b-article__headerSide m-article__headerSide__nav">
                     <div id="headerSide__nav__breadCrumbs" class="b-breadCrumbs">
-                        <ul class="b-breadCrumbs__items"><li class="b-breadCrumbs__item"><a href="how_to_use.htm" class="b-breadCrumbs__link">How to Use</a></li>
-
-<li class="b-breadCrumbs__item">Saved Records</li>
+                        <ul class="b-breadCrumbs__items"><li class="b-breadCrumbs__item">Saved Records</li>
 </ul>                    </div>
                 </td>
                 <td id="headerSide__buttons" class="b-article__headerSide m-article__headerSide__buttons">
                     <div class="b-controlButtons">
                         <ul class="b-controlButtons__items">
-                            <li class="b-controlButtons__item m-controlButtons__item__prev"><a href="calculated_parameters.htm" class="b-controlButtons__link" title="Previous page"><span class="b-controlButtons__link_icon"></span><span class="b-controlButtons__link_text">&#xa0;Previous page</span></a></li>
+                            <li class="b-controlButtons__item m-controlButtons__item__prev"><a href="dynamic_characteristics.htm" class="b-controlButtons__link" title="Previous page"><span class="b-controlButtons__link_icon"></span><span class="b-controlButtons__link_text">&#xa0;Previous page</span></a></li>
                             <li class="b-controlButtons__item m-controlButtons__item__next"><a href="rock_ore_properties_analyzer_main_form.htm" class="b-controlButtons__link" title="Next page"><span class="b-controlButtons__link_text">Next page&#xa0;</span><span class="b-controlButtons__link_icon"></span></a></li>
                                                 </ul>
                     </div>
@@ -266,7 +264,7 @@
                             .addClass("b-article__headerSide m-article__headerSide__buttons")
                             .append(
                                 $("<div></div>").addClass("b-controlButtons")
-                                .html($("<ul></ul>").addClass("b-controlButtons__items").html("    <li class=\"b-controlButtons__item m-controlButtons__item__prev\"><a href=\"calculated_parameters.htm\" class=\"b-controlButtons__link\" title=\"Previous page\"><span class=\"b-controlButtons__link_icon\"></span><span class=\"b-controlButtons__link_text\">&#xa0;Previous page</span></a></li>\n    <li class=\"b-controlButtons__item m-controlButtons__item__next\"><a href=\"rock_ore_properties_analyzer_main_form.htm\" class=\"b-controlButtons__link\" title=\"Next page\"><span class=\"b-controlButtons__link_text\">Next page&#xa0;</span><span class=\"b-controlButtons__link_icon\"></span></a></li>\n"))
+                                .html($("<ul></ul>").addClass("b-controlButtons__items").html("    <li class=\"b-controlButtons__item m-controlButtons__item__prev\"><a href=\"dynamic_characteristics.htm\" class=\"b-controlButtons__link\" title=\"Previous page\"><span class=\"b-controlButtons__link_icon\"></span><span class=\"b-controlButtons__link_text\">&#xa0;Previous page</span></a></li>\n    <li class=\"b-controlButtons__item m-controlButtons__item__next\"><a href=\"rock_ore_properties_analyzer_main_form.htm\" class=\"b-controlButtons__link\" title=\"Next page\"><span class=\"b-controlButtons__link_text\">Next page&#xa0;</span><span class=\"b-controlButtons__link_icon\"></span></a></li>\n"))
                             )
                         )
                     )
@@ -321,252 +319,266 @@
     //]]>
     </script>
                 <article><div class="description_on_page"><div class="p h1 de_DBF05F524B"><div class="ic"><h1>Saved Records</h1></div></div>
-<div class="p de_DBF05F524B"><table class="de_tbl_100 detbl" style="width: 100px; margin-left: 0; margin-right: auto;">
-<col style="width: 100px;" class="de_col_1_100" />
+<div class="p de_DBF05F524B"><table class="de_tbl_369 detbl" style="width: 100px; margin-left: 0; margin-right: auto;">
+<col style="width: 100px;" class="de_col_1_369" />
 <tr style="height: 0;">
-<td class="de_td_100" style = "padding: 2px; border-left-style: none; border-left-width: 1px; border-left-color: #000000; border-right-style: none; border-right-width: 1px; border-right-color: #000000; border-top-style: none; border-top-width: 1px; border-top-color: #000000; border-bottom-style: none; border-bottom-width: 1px; border-bottom-color: #000000;  width: 100px; vertical-align: top;" colspan = "1" rowspan = "1" >
-<div class="p de_D8A905EC7A">&#160;</div>
+<td class="de_td_369" style = "padding: 2px; border-left-style: none; border-left-width: 1px; border-left-color: #000000; border-right-style: none; border-right-width: 1px; border-right-color: #000000; border-top-style: none; border-top-width: 1px; border-top-color: #000000; border-bottom-style: none; border-bottom-width: 1px; border-bottom-color: #000000;  width: 100px; vertical-align: top;" colspan = "1" rowspan = "1" >
+<div class="p de_D8A905EC7A"><img  alt="" style="border: solid 0 #000000; width: 364px; height: 280px;  " width="364" height="280" class="de_custom_img de_78924636B9" src="drex_saved_records_custom.png" data-full-src="drex_saved_records_custom_2.png" data-full-width="1088" data-full-height="835" /></div>
 </td></tr></table><br />&#160;</div>
-<div class="p de_DBF05F524B"><strong>Summary: How the Saved Records Groupbox Works</strong></div>
+<div class="p de_DBF05F524B"><span class="de_B261420348">Summary: How the Saved Records Groupbox Works</span></div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">The **Saved Records** groupbox (`groupBox1`) is the **database management hub** of your Rock/Ore Properties Analyzer application. It enables users to save, load, edit, and manage rock/ore property records in a SQLite database.</div>
+<div class="p de_DBF05F524B">The Saved Records groupbox is the database management hub of your Rock/Ore Properties Analyzer application. It enables users to save, load, edit, and manage rock/ore property records in a SQLite database.</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">User Interface Components**</div>
+<div class="p de_DBF05F524B"><span class="de_B261420348">User Interface Components</span></div>
+<div class="p de_DBF05F524B"><br /><strong>Dropdown ComboBox</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-0;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Displays all saved records in format: `&quot;RockName&#160; RockType&quot;`</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Dropdown style (read only, no typing)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-0" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Selecting a record instantly loads all its data into the form</div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><strong>Five Action Buttons:</strong></div>
+<div class="p de_D3DAB67F79">1. New&#160; Clear all fields for fresh data entry</div>
+<div class="p de_D3DAB67F79">2. Add&#160; Save current form data as a new database record</div>
+<div class="p de_D3DAB67F79">3. Delete&#160; Remove the currently selected record</div>
+<div class="p de_D3DAB67F79">4. Save&#160; Update an existing record with changes</div>
+<div class="p de_D3DAB67F79">5. Refresh&#160; Reload all records from database</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Dropdown ComboBox** (`cboSavedRecords`):</div>
-<div class="p de_DBF05F524B">- Displays all saved records in format: `&quot;RockName - RockType&quot;`</div>
-<div class="p de_DBF05F524B">- Drop-down style (read-only, no typing)</div>
-<div class="p de_DBF05F524B">- Selecting a record instantly loads all its data into the form</div>
+<div class="p de_DBF05F524B"><strong>Progress Bar:</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-1" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-1;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Appears during database operations (Add/Save/Delete/Refresh)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-1" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Provides visual feedback for longer operations</div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><span class="de_B261420348">Core Workflows</span></div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Five Action Buttons**:</div>
-<div class="p de_DBF05F524B">1. **New** - Clear all fields for fresh data entry</div>
-<div class="p de_DBF05F524B">2. **Add** - Save current form data as a new database record</div>
-<div class="p de_DBF05F524B">3. **Delete** - Remove the currently selected record</div>
-<div class="p de_DBF05F524B">4. **Save** - Update an existing record with changes</div>
-<div class="p de_DBF05F524B">5. **Refresh** - Reload all records from database</div>
+<div class="p de_DBF05F524B"><strong>1️. Loading Existing Records (SELECT)</strong></div>
+<div class="p de_DBF05F524B">Trigger: User selects an item from the dropdown&#160; </div>
+<div class="p de_DBF05F524B"><strong>What Happens:</strong></div>
+<div class="p de_D3DAB67F79">1. Retrieves record ID from selected ComboBox value</div>
+<div class="p de_D3DAB67F79">2. Calls `LoadRecord(id)` to fetch full record from database</div>
+<div class="p de_D3DAB67F79">3. Populates ALL form fields across all groupboxes:</div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-2;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Rock/Ore Information (4 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Geology and Structure (5 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Dynamic Characteristics (8 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-2" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Local Strength Values (6 fields)</div>
+</li></ul><div class="p de_D3DAB67F79">4. Clears any field highlights (bold red text)</div>
+<div class="p de_D3DAB67F79">5. Stores record in `currentRecord` for change tracking</div>
+<div class="p de_DBF05F524B"><strong>Database Query:</strong></div>
+<div class="p de_DBF05F524B">SELECT&#160; FROM RockData WHERE Id = @Id</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Progress Bar** (`progressBarSave`):</div>
-<div class="p de_DBF05F524B">- Appears during database operations (Add/Save/Delete/Refresh)</div>
-<div class="p de_DBF05F524B">- Provides visual feedback for longer operations</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">### **🔄 Core Workflows**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">#### **1️⃣ Loading Existing Records (SELECT)**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Trigger:** User selects an item from the dropdown&#160; </div>
-<div class="p de_DBF05F524B">**Event Handler:** `cboSavedRecords_SelectedIndexChanged`</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**What Happens:**</div>
-<div class="p de_DBF05F524B">1. Retrieves record ID from selected ComboBox value</div>
-<div class="p de_DBF05F524B">2. Calls `LoadRecord(id)` to fetch full record from database</div>
-<div class="p de_DBF05F524B">3. Populates **ALL** form fields across all groupboxes:</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Rock/Ore Information (4 fields)</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Geology and Structure (5 fields)</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Dynamic Characteristics (8 fields)</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Local Strength Values (6 fields)</div>
-<div class="p de_DBF05F524B">4. Clears any field highlights (bold red text)</div>
-<div class="p de_DBF05F524B">5. Stores record in `currentRecord` for change tracking</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Database Query:**</div>
-<div class="p de_DBF05F524B">```sql</div>
-<div class="p de_DBF05F524B">SELECT * FROM RockData WHERE Id = @Id</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">#### **2️⃣ Creating New Records (INSERT)**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Trigger:** Click **&quot;New&quot;** button&#160; </div>
-<div class="p de_DBF05F524B">**Event Handler:** `btnNewRecord_Click`</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**What Happens:**</div>
-<div class="p de_DBF05F524B">1. Calls `ClearAllFields()` - wipes all 23+ input fields</div>
-<div class="p de_DBF05F524B">2. Clears ComboBox selection (sets to -1)</div>
-<div class="p de_DBF05F524B">3. Sets default values: Distance = 1.0</div>
-<div class="p de_DBF05F524B">4. Sets `currentRecord = null` (indicates new record mode)</div>
-<div class="p de_DBF05F524B">5. Focuses cursor on Rock Name textbox</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**To Save the New Record:**</div>
-<div class="p de_DBF05F524B">1. Fill in form fields</div>
-<div class="p de_DBF05F524B">2. Click **&quot;Add&quot;** button</div>
-<div class="p de_DBF05F524B">3. `btnAddRecord_Click` executes:</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Validates that database helper exists</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Shows progress bar</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Calls `GetRockDataFromForm()` to collect all form data</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Sets `DateCreated` and `DateModified` to current time</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Inserts into database</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Returns new record ID</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Refreshes dropdown list</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Auto-selects newly added record</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Database Query:**</div>
-<div class="p de_DBF05F524B">```sql</div>
+<div class="p de_DBF05F524B"><strong>2️. Creating New Records (INSERT)</strong></div>
+<div class="p de_DBF05F524B">Trigger: Click &quot;New&quot; button&#160; </div>
+<div class="p de_DBF05F524B"><strong>What Happens:</strong></div>
+<div class="p de_D3DAB67F79">1. Calls `ClearAllFields()`&#160; wipes all 23+ input fields</div>
+<div class="p de_D3DAB67F79">2. Clears ComboBox selection (sets to 1)</div>
+<div class="p de_D3DAB67F79">3. Sets default values: Distance = 1.0</div>
+<div class="p de_D3DAB67F79">4. Sets `currentRecord = null` (indicates new record mode)</div>
+<div class="p de_D3DAB67F79">5. Focuses cursor on Rock Name</div>
+<div class="p de_DBF05F524B"><strong>To Save the New Record:</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-3" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-3;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Fill in form fields</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-3" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Click &quot;Add&quot; button</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-3" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>btnAddRecord_Click` executes:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Validates that database helper exists</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Shows progress bar</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Calls `GetRockDataFromForm()` to collect all form data</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Sets `DateCreated` and `DateModified` to current time</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Inserts into database</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Returns new record ID</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Refreshes dropdown list</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-4" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Autoselects newly added record</div>
+</li></ul><div class="p de_DBF05F524B"><strong>Database Query:</strong></div>
 <div class="p de_DBF05F524B">INSERT INTO RockData (...all 23 fields...) VALUES (...)</div>
-<div class="p de_DBF05F524B">```</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
+<div class="p de_DBF05F524B"><strong>3. Updating Existing Records (UPDATE)</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5;">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Trigger: Click &quot;Save&quot; button&#160; </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Smart Change Detection System:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-6;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Detects Changes: `DetectChangedFields()` compares form values vs. `currentRecord`</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Visual Feedback: Modified fields turn BOLD RED </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-6" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Confirmation Dialog: Shows list of changed fields:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>The following fields have been modified:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-7;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Rock/Ore Name</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>RMR</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-7" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Dynamic Young's Modulus</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Do you want to save these changes?</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>User Choice:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-8" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-8;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Yes → Saves changes, clears highlights, clears all fields</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-8" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>No → Reverts to original values, cancels save</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Field Comparison Logic:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-9;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160;String fields: Direct comparison (`txtRockName.Text != currentRecord.RockName`)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160;Numeric fields: Formatted comparison to avoid floating point precision issues</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-9" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>fieldValue.ToString(&quot;F2&quot;) != databaseValue.ToString(&quot;F2&quot;)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Database Query:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-10" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-10;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>UPDATE RockData SET RockName=@RockName, ... WHERE Id = @Id</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-5" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Important: After successful save, all fields are cleared to prevent accidental resaves.</div>
+<div class="p de_B8E5524A38">&#160;</div>
+</li></ul><div class="p de_DBF05F524B"><strong>4. Deleting Records (DELETE)</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-11;">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Trigger: Click &quot;Delete&quot; button&#160; </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Safety Features:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-12;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Validation: Checks if a record is selected</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-12" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Confirmation Dialog:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Are you sure you want to delete the record 'GRANITE'?</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Progress Bar: Shows during deletion</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-13" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-13;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Success Actions:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-13" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Deletes from database</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-13" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Clears all form fields</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-13" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160; &#160; Refreshes dropdown (removed record disappears)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-11" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Database Query:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-14" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-14;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>DELETE FROM RockData WHERE Id = @Id</div>
+</li></ul><div class="p de_D3DAB67F79">Refreshing the List</div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-15" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-15;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Trigger: Click &quot;Refresh&quot; button&#160; </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-15" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Event Handler: `btnRefreshRecords_Click`</div>
+<div class="p de_D3DAB67F79">&#160;</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-16;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>What Happens:</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-17" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-17;">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>1. Shows progress bar</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-17" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>2. Calls `ClearAllFields()`&#160; wipes form</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-17" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>3. Calls `LoadSavedRecords()`&#160; reloads dropdown from database</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-17" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>4. Hides progress bar</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-17" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_183D0E9B58"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>5. Shows confirmation message</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-16" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Use Case: Synchronize with external database changes or recover from errors</div>
+<div class="p de_D3DAB67F79">&#160;</div>
+</li></ul><div class="p de_DBF05F524B"><strong>6. Database Architecture</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-18;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Database Type: SQLite&#160; </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Location: `%AppData%\RockOrePropertiesDatabase\RockData.db`&#160; </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-18" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Table: `RockData`</div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><strong>Schema (26 columns):</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-19" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-19;">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>CREATE TABLE RockData (</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Id INTEGER PRIMARY KEY AUTOINCREMENT,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Rock/Ore Information (4 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>RockName TEXT, Alias TEXT, RockType TEXT, InfoSource TEXT,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Geology (5 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>GeologyDensity REAL, RMR REAL, RQD REAL, SpecificDensity REAL, JRC REAL,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Dynamic Characteristics (8 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>DynamicYoungsModulus REAL, DynamicBulkModulus REAL, DynamicShearModulus REAL,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>DynamicPoissonsRatio REAL, DynamicPWaveVelocity REAL, DynamicSWaveVelocity REAL,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>FractureIndex REAL, InSituCrackVelocity REAL,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Local Strengths (6 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>StaticTensile REAL, StaticCompressive REAL, DynamicTensile REAL,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>DynamicCompressive REAL, InSituTensile REAL, InSituCompressive REAL,</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-20" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Metadata (2 fields)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-19" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>DateCreated DATETIME, DateModified DATETIME</div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B">Auto Migration: If existing databases are missing new columns (like `DynamicPWaveVelocity`), they're automatically added via `ALTER TABLE`.</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">#### **3️⃣ Updating Existing Records (UPDATE)**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Trigger:** Click **&quot;Save&quot;** button&#160; </div>
-<div class="p de_DBF05F524B">**Event Handler:** `btnSaveRecord_Click`</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Smart Change Detection System:**</div>
-<div class="p de_DBF05F524B">1. **Detects Changes:** `DetectChangedFields()` compares form values vs. `currentRecord`</div>
-<div class="p de_DBF05F524B">2. **Visual Feedback:** Modified fields turn **BOLD RED** </div>
-<div class="p de_DBF05F524B">3. **Confirmation Dialog:** Shows list of changed fields:</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">The following fields have been modified:</div>
-<div class="p de_DBF05F524B">&#160; • Rock/Ore Name</div>
-<div class="p de_DBF05F524B">&#160; • RMR</div>
-<div class="p de_DBF05F524B">&#160; • Dynamic Young's Modulus</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">Doyou want to save these changes?</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">4. **User Choice:**</div>
-<div class="p de_DBF05F524B">&#160;&#160; - **Yes** → Saves changes, clears highlights, clears all fields</div>
-<div class="p de_DBF05F524B">&#160;&#160; - **No** → Reverts to original values, cancels save</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Field Comparison Logic:**</div>
-<div class="p de_DBF05F524B">- String fields: Direct comparison (`txtRockName.Text != currentRecord.RockName`)</div>
-<div class="p de_DBF05F524B">- Numeric fields: Formatted comparison to avoid floating-point precision issues</div>
-<div class="p de_DBF05F524B">```csharp</div>
-<div class="p de_DBF05F524B">fieldValue.ToString(&quot;F2&quot;) != databaseValue.ToString(&quot;F2&quot;)</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Database Query:**</div>
-<div class="p de_DBF05F524B">```sql</div>
-<div class="p de_DBF05F524B">UPDATE RockData SET RockName=@RockName, ... WHERE Id = @Id</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Important:** After successful save, **all fields are cleared** to prevent accidental re-saves.</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">#### **4️⃣ Deleting Records (DELETE)**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Trigger:** Click **&quot;Delete&quot;** button&#160; </div>
-<div class="p de_DBF05F524B">**Event Handler:** `btnDeleteRecord_Click`</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Safety Features:**</div>
-<div class="p de_DBF05F524B">1. **Validation:** Checks if a record is selected</div>
-<div class="p de_DBF05F524B">2. **Confirmation Dialog:**</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">Are you sure you want to delete the record 'GRANITE'?</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">3. **Progress Bar:** Shows during deletion</div>
-<div class="p de_DBF05F524B">4. **Success Actions:**</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Deletes from database</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Clears all form fields</div>
-<div class="p de_DBF05F524B">&#160;&#160; - Refreshes dropdown (removed record disappears)</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Database Query:**</div>
-<div class="p de_DBF05F524B">```sql</div>
-<div class="p de_DBF05F524B">DELETE FROM RockData WHERE Id = @Id</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">#### **5️⃣ Refreshing the List**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Trigger:** Click **&quot;Refresh&quot;** button&#160; </div>
-<div class="p de_DBF05F524B">**Event Handler:** `btnRefreshRecords_Click`</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**What Happens:**</div>
-<div class="p de_DBF05F524B">1. Shows progress bar</div>
-<div class="p de_DBF05F524B">2. Calls `ClearAllFields()` - wipes form</div>
-<div class="p de_DBF05F524B">3. Calls `LoadSavedRecords()` - reloads dropdown from database</div>
-<div class="p de_DBF05F524B">4. Hides progress bar</div>
-<div class="p de_DBF05F524B">5. Shows confirmation message</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Use Case:** Synchronize with external database changes or recover from errors</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">### **💾 Database Architecture**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Database Type:** SQLite&#160; </div>
-<div class="p de_DBF05F524B">**Location:** `%AppData%\RockOrePropertiesDatabase\RockData.db`&#160; </div>
-<div class="p de_DBF05F524B">**Table:** `RockData`</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Schema (26 columns):**</div>
-<div class="p de_DBF05F524B">```sql</div>
-<div class="p de_DBF05F524B">CREATE TABLE RockData (</div>
-<div class="p de_DBF05F524B">&#160; &#160; Id INTEGER PRIMARY KEY AUTOINCREMENT,</div>
-<div class="p de_DBF05F524B">&#160; &#160; -- Rock/Ore Information (4 fields)</div>
-<div class="p de_DBF05F524B">&#160; &#160; RockName TEXT, Alias TEXT, RockType TEXT, InfoSource TEXT,</div>
-<div class="p de_DBF05F524B">&#160; &#160; -- Geology (5 fields)</div>
-<div class="p de_DBF05F524B">&#160; &#160; GeologyDensity REAL, RMR REAL, RQD REAL, SpecificDensity REAL, JRC REAL,</div>
-<div class="p de_DBF05F524B">&#160; &#160; -- Dynamic Characteristics (8 fields)</div>
-<div class="p de_DBF05F524B">&#160; &#160; DynamicYoungsModulus REAL, DynamicBulkModulus REAL, DynamicShearModulus REAL,</div>
-<div class="p de_DBF05F524B">&#160; &#160; DynamicPoissonsRatio REAL, DynamicPWaveVelocity REAL, DynamicSWaveVelocity REAL,</div>
-<div class="p de_DBF05F524B">&#160; &#160; FractureIndex REAL, InSituCrackVelocity REAL,</div>
-<div class="p de_DBF05F524B">&#160; &#160; -- Local Strengths (6 fields)</div>
-<div class="p de_DBF05F524B">&#160; &#160; StaticTensile REAL, StaticCompressive REAL, DynamicTensile REAL,</div>
-<div class="p de_DBF05F524B">&#160; &#160; DynamicCompressive REAL, InSituTensile REAL, InSituCompressive REAL,</div>
-<div class="p de_DBF05F524B">&#160; &#160; -- Metadata (2 fields)</div>
-<div class="p de_DBF05F524B">&#160; &#160; DateCreated DATETIME, DateModified DATETIME</div>
-<div class="p de_DBF05F524B">)</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Auto-Migration:** If existing databases are missing new columns (like `DynamicPWaveVelocity`), they're automatically added via `ALTER TABLE`.</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">### **🔗 Integration with Other Groupboxes**</div>
-<div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B"><strong>Integration with Other Groupboxes</strong></div>
 <div class="p de_DBF05F524B">When a record is loaded, it populates:</div>
-<div class="p de_DBF05F524B">- ✅ **Rock/Ore Information** groupbox</div>
-<div class="p de_DBF05F524B">- ✅ **Geology and Structure** groupbox&#160; </div>
-<div class="p de_DBF05F524B">- ✅ **Dynamic Characteristics** groupbox</div>
-<div class="p de_DBF05F524B">- ✅ **Local Strength Values** groupbox</div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-21;">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160;✅ Rock/Ore Information groupbox</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160;✅ Geology and Structure groupbox&#160; </div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160;✅ Dynamic Characteristics groupbox</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-21" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_D3DAB67F79"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>&#160;✅ Local Strength Values groupbox</div>
+</li></ul><div class="p de_DBF05F524B">&#160;</div>
+<div class="p de_DBF05F524B">Note: The calculation sections (Wave Velocities, Modulus calculations) and Calculated Parameters grid are NOT saved/loaded. Only the input fields and their calculated derivatives.</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Note:** The calculation sections (Wave Velocities, Modulus calculations) and Calculated Parameters grid are **NOT** saved/loaded. Only the input fields and their calculated derivatives.</div>
+<div class="p de_DBF05F524B"><span class="de_B261420348">Data Flow Summary</span></div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">### **🎯 Data Flow Summary**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Saving Data:**</div>
-<div class="p de_DBF05F524B">```</div>
+<div class="p de_DBF05F524B"><strong>Saving Data:</strong></div>
 <div class="p de_DBF05F524B">Form Fields → GetRockDataFromForm() → RockData object → DatabaseHelper → SQLite</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Loading Data:**</div>
-<div class="p de_DBF05F524B">```</div>
+<div class="p de_DBF05F524B">Loading Data:</div>
 <div class="p de_DBF05F524B">SQLite → DatabaseHelper → RockData object → LoadRecord() → Form Fields</div>
-<div class="p de_DBF05F524B">```</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">**Dropdown Population:**</div>
-<div class="p de_DBF05F524B">```</div>
+<div class="p de_DBF05F524B">Dropdown Population:</div>
 <div class="p de_DBF05F524B">SQLite → GetAllRockData() → List&lt;RockData&gt; → ComboBoxItems → cboSavedRecords</div>
-<div class="p de_DBF05F524B">```</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
+<div class="p de_DBF05F524B"><strong>Safety Features</strong></div>
+<div class="p de_DBF05F524B">1. Re entrant Protection: `isUpdatingComboBox` flag prevents infinite loops</div>
+<div class="p de_DBF05F524B">2. Null Handling: All numeric fields use nullable doubles (`double?`)</div>
+<div class="p de_DBF05F524B">3. Validation: Checks for database helper initialization before operations</div>
+<div class="p de_DBF05F524B">4. Confirmation Dialogs: For destructive operations (Delete, Save with changes)</div>
+<div class="p de_DBF05F524B">5. Change Tracking: `currentRecord` stores original values for comparison</div>
+<div class="p de_DBF05F524B">6. Progress Feedback: Visual progress bar for long operations</div>
+<div class="p de_DBF05F524B">7. Error Handling: Try catch blocks with user friendly error messages</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">### **🔐 Safety Features**</div>
+<div class="p de_DBF05F524B"><strong>Key Behaviors</strong></div>
+<ul class="de_list"><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; counter-reset: list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-22;">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Typing in Rock Name when no record is loaded → Clears ComboBox selection</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Selecting &quot;Nothing&quot; in dropdown → Clears all fields (new record mode)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Successful Save → Autoclears all fields (prevents accidental double save)</div>
+</li><li class="list-element list-counter-d40b9a79-9567-49f0-aa25-0c1bcf2f2da0-22" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; direction: ltr; ">
+<div class="p de_DBF05F524B"><div class="list-marker" style="color:#000000;font-size:10pt;font-family:&quot;Segoe UI&quot;, -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, &quot;Helvetica Neue&quot;, Helvetica, Arial, sans-serif; display: inline-block; direction: ltr;"></div>Field Changes highlighted in BOLD RED before saving</div>
+</li></ul><div class="p de_DBF05F524B">AutoCalculations preserved when loading records (Specific Volume, Dynamic strengths)</div>
 <div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">1. **Re-entrancy Protection:** `isUpdatingComboBox` flag prevents infinite loops</div>
-<div class="p de_DBF05F524B">2. **Null Handling:** All numeric fields use nullable doubles (`double?`)</div>
-<div class="p de_DBF05F524B">3. **Validation:** Checks for database helper initialization before operations</div>
-<div class="p de_DBF05F524B">4. **Confirmation Dialogs:** For destructive operations (Delete, Save with changes)</div>
-<div class="p de_DBF05F524B">5. **Change Tracking:** `currentRecord` stores original values for comparison</div>
-<div class="p de_DBF05F524B">6. **Progress Feedback:** Visual progress bar for long operations</div>
-<div class="p de_DBF05F524B">7. **Error Handling:** Try-catch blocks with user-friendly error messages</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">### **💡 Key Behaviors**</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">- **Typing in Rock Name** when no record is loaded → Clears ComboBox selection</div>
-<div class="p de_DBF05F524B">- **Selecting &quot;Nothing&quot;** in dropdown → Clears all fields (new record mode)</div>
-<div class="p de_DBF05F524B">- **Successful Save** → Auto-clears all fields (prevents accidental double-save)</div>
-<div class="p de_DBF05F524B">- **Field Changes** highlighted in **BOLD RED** before saving</div>
-<div class="p de_DBF05F524B">- **Auto-Calculations** preserved when loading records (Specific Volume, Dynamic strengths)</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">---</div>
-<div class="p de_DBF05F524B">&#160;</div>
-<div class="p de_DBF05F524B">This Saved Records system provides a robust, user-friendly database interface that prevents data loss through multiple confirmation layers while maintaining data integrity through smart change detection and validation.</div>
+<div class="p de_DBF05F524B">This Saved Records system provides a robust, user friendly database interface that prevents data loss through multiple confirmation layers while maintaining data integrity through smart change detection and validation.</div>
 </div></article>                <nav></nav>                    			
                 			</div>
 <!-- Root element of PhotoSwipe. Must have class pswp. -->

@@ -38,6 +38,9 @@ namespace RockOrePropertiesDatabase
             InitializeGridView();
             dbHelper = new DatabaseHelper();
             LoadSavedRecords();
+
+            // Wire up FormClosing event
+            this.FormClosing += Form1_FormClosing;
         }
 
         private void InitializeGridView()
@@ -178,6 +181,130 @@ namespace RockOrePropertiesDatabase
 
         private void AppendNormalText(string text)
         {
+        }
+
+        /// <summary>
+        /// Handles the FormClosing event to check for unsaved changes
+        /// </summary>
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            // Check if there are unsaved changes
+            if (HasUnsavedChanges())
+            {
+                DialogResult result = MessageBox.Show(
+                    "You have unsaved changes.\n\n" +
+                    "Would you like to save to the database before closing?",
+                    "Unsaved Changes",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Yes)
+                {
+                    // Try to save the record
+                    try
+                    {
+                        // Check if this is a new record or update
+                        if (currentRecord == null || currentRecord.Id == 0)
+                        {
+                            // New record - use Add functionality
+                            btnAddRecord_Click(sender, EventArgs.Empty);
+                        }
+                        else
+                        {
+                            // Existing record - use Save functionality
+                            btnSaveRecord_Click(sender, EventArgs.Empty);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Error saving record: {ex.Message}",
+                            "Save Error",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Error);
+                        e.Cancel = true; // Cancel the close operation
+                    }
+                }
+                else if (result == DialogResult.Cancel)
+                {
+                    // Cancel the close operation
+                    e.Cancel = true;
+                }
+                // If No, proceed with closing without saving
+            }
+        }
+
+        /// <summary>
+        /// Checks if there are any unsaved changes in the form
+        /// </summary>
+        /// <returns>True if there are unsaved changes, false otherwise</returns>
+        private bool HasUnsavedChanges()
+        {
+            // If editing an existing record, check for changes
+            if (currentRecord != null && currentRecord.Id > 0)
+            {
+                List<string> changedFields = DetectChangedFields();
+                return changedFields.Count > 0;
+            }
+
+            // Check if this is a new record with any data entered
+            // (currentRecord is null or has Id = 0)
+            if (currentRecord == null || currentRecord.Id == 0)
+            {
+                return HasAnyDataEntered();
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks if any data has been entered in the form fields
+        /// </summary>
+        /// <returns>True if any field contains data, false otherwise</returns>
+        private bool HasAnyDataEntered()
+        {
+            // Check Rock/Ore Information
+            if (!string.IsNullOrWhiteSpace(txtRockName.Text) ||
+                !string.IsNullOrWhiteSpace(txtAlias.Text) ||
+                !string.IsNullOrWhiteSpace(txtRockType.Text) ||
+                !string.IsNullOrWhiteSpace(txtInfoSource.Text))
+            {
+                return true;
+            }
+
+            // Check Geology and Structure
+            if (!string.IsNullOrWhiteSpace(txtGeologyDensity.Text) ||
+                !string.IsNullOrWhiteSpace(txtRMR.Text) ||
+                !string.IsNullOrWhiteSpace(txtRQD.Text) ||
+                !string.IsNullOrWhiteSpace(txtJRC.Text))
+            {
+                return true;
+            }
+
+            // Check Dynamic Characteristics
+            if (!string.IsNullOrWhiteSpace(txtDynamicYoungsModulus.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicBulkModulus.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicShearModulus.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicPoissonsRatio.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicPWaveVelocity.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicSWaveVelocity.Text) ||
+                !string.IsNullOrWhiteSpace(txtFractureIndex.Text) ||
+                !string.IsNullOrWhiteSpace(txtInSituCrackVelocity.Text))
+            {
+                return true;
+            }
+
+            // Check Local Strengths
+            if (!string.IsNullOrWhiteSpace(txtStaticTensile.Text) ||
+                !string.IsNullOrWhiteSpace(txtStaticCompressive.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicTensile.Text) ||
+                !string.IsNullOrWhiteSpace(txtDynamicCompressive.Text) ||
+                !string.IsNullOrWhiteSpace(txtInSituTensile.Text) ||
+                !string.IsNullOrWhiteSpace(txtInSituCompressive.Text))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -332,29 +459,46 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the In-Situ Crack Velocity (m/s) using:
-        /// CrackVelocity = SWaveVelocity × (1/DecayFactor_FI) × (InSituTS/InSituCS) × e^(1-ν) × BreakRate
-        /// where DecayFactor_FI is the decay factor for Fracture Index
+        /// CrackVelocity = (SWaveVelocity / StiffnessFactorSWave) × (1 / FractureIndex) × (InSituDynamicTS / InSituDynamicCS) × e^(1 - PoissonsRatio) × BreakRate
+        /// where StiffnessFactorSWave = E / G
+        /// and DecayFactor_FI = FractureIndex
         /// </summary>
         /// <param name="sWaveVelocity">S-Wave Velocity (m/s)</param>
-        /// <param name="DF_PT">Decay Factor for Fracture Index (dimensionless)</param>
+        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <param name="inSituDynamicTS">In-Situ Dynamic Tensile Strength (MPa)</param>
         /// <param name="inSituDynamicCS">In-Situ Dynamic Compressive Strength (MPa)</param>
         /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
         /// <param name="breakRate">Break Rate (dimensionless)</param>
+        /// <param name="dynamicYoungsModulus">Dynamic Young's Modulus (GPa)</param>
+        /// <param name="dynamicShearModulus">Dynamic Shear Modulus (GPa)</param>
         /// <returns>In-Situ Crack Velocity (m/s)</returns>
         private double ComputeInSituCrackVelocity(
             double sWaveVelocity,
-            double DF_PT,
+            double fractureIndex,
             double inSituDynamicTS,
             double inSituDynamicCS,
             double poissonsRatio,
-            double breakRate)
+            double breakRate,
+            double dynamicYoungsModulus,
+            double dynamicShearModulus)
         {
-            return sWaveVelocity
-                   * (1.0 / DF_PT)
-                   * (inSituDynamicTS / inSituDynamicCS)
-                   * Math.Exp(1.0 - poissonsRatio)
-                   * breakRate;
+            // Calculate Stiffness Factor S-Wave: E / G
+            double stiffnessFactorSWave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
+
+            // Term 1: SWaveVelocity / StiffnessFactorSWave
+            double velocityTerm = sWaveVelocity / stiffnessFactorSWave;
+
+            // Term 2: 1 / FractureIndex (DecayFactor_FI = FractureIndex)
+            double invFI = 1.0 / fractureIndex;
+
+            // Term 3: InSituDynamicTS / InSituDynamicCS
+            double strengthRatio = inSituDynamicTS / inSituDynamicCS;
+
+            // Term 4: e^(1 - PoissonsRatio)
+            double exponentialTerm = Math.Pow(Math.E, 1.0 - poissonsRatio);
+
+            // Final calculation: (SWaveVelocity / StiffnessFactorSWave) × (1 / FractureIndex) × (InSituDynamicTS / InSituDynamicCS) × e^(1 - PoissonsRatio) × BreakRate
+            return velocityTerm * invFI * strengthRatio * exponentialTerm * breakRate;
         }
 
         /// <summary>
@@ -657,9 +801,10 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Attempts to calculate In-Situ Crack Velocity when all required parameters are available.
-        /// Requires: S-Wave Velocity, Fracture Index, In-Situ Dynamic TS, In-Situ Dynamic CS, Poisson's Ratio
+        /// Requires: S-Wave Velocity, Fracture Index, In-Situ Dynamic TS, In-Situ Dynamic CS, Poisson's Ratio, Young's Modulus, Shear Modulus
         /// </summary>
-        private void TryCalculateInSituCrackVelocity()
+        /// <param name="showValidationDialog">If true, shows a dialog when crack velocity >= S-wave velocity. If false, silently clears the field.</param>
+        private void TryCalculateInSituCrackVelocity(bool showValidationDialog = false)
         {
             // Check if all required parameters are available
             bool hasSWaveVelocity = double.TryParse(txtDynamicSWaveVelocity.Text, out double sWaveVelocity) && sWaveVelocity > 0;
@@ -667,45 +812,102 @@ namespace RockOrePropertiesDatabase
             bool hasInSituTensile = double.TryParse(txtInSituTensile.Text, out double inSituTensile) && inSituTensile > 0;
             bool hasInSituCompressive = double.TryParse(txtInSituCompressive.Text, out double inSituCompressive) && inSituCompressive > 0;
             bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
+            bool hasShearModulus = double.TryParse(txtDynamicShearModulus.Text, out double shearModulus) && shearModulus > 0;
 
-            if (hasSWaveVelocity && hasFractureIndex && hasInSituTensile && hasInSituCompressive && hasPoissonsRatio)
+            // Debug: Show which parameters are missing (only if not all are missing - prevents spam)
+            #if DEBUG
+            if (!hasSWaveVelocity && !hasFractureIndex && !hasInSituTensile && !hasInSituCompressive && !hasPoissonsRatio && !hasYoungsModulus && !hasShearModulus)
+            {
+                System.Diagnostics.Debug.WriteLine("InSituCrackVelocity: All parameters missing");
+            }
+            else if (!hasSWaveVelocity || !hasFractureIndex || !hasInSituTensile || !hasInSituCompressive || !hasPoissonsRatio || !hasYoungsModulus || !hasShearModulus)
+            {
+                System.Diagnostics.Debug.WriteLine($"InSituCrackVelocity missing: SWave={hasSWaveVelocity}, FI={hasFractureIndex}, InSituTS={hasInSituTensile}, InSituCS={hasInSituCompressive}, Poisson={hasPoissonsRatio}, YoungsModulus={hasYoungsModulus}, ShearModulus={hasShearModulus}");
+            }
+            #endif
+
+            if (hasSWaveVelocity && hasFractureIndex && hasInSituTensile && hasInSituCompressive && hasPoissonsRatio && hasYoungsModulus && hasShearModulus)
             {
                 try
                 {
-                    // Calculate Decay Factor FI
-                    double DF_PT = ComputeDecayFactorFI(fractureIndex);
-
                     // Calculate Break Rate
                     double breakRate = ComputeBreakRate(fractureIndex, poissonsRatio);
 
                     double crackVelocity = ComputeInSituCrackVelocity(
                         sWaveVelocity,
-                        DF_PT,
+                        fractureIndex,
                         inSituTensile,
                         inSituCompressive,
                         poissonsRatio,
-                        breakRate);
+                        breakRate,
+                        youngsModulus,
+                        shearModulus);
+
+                    #if DEBUG
+                    System.Diagnostics.Debug.WriteLine($"Calculated CrackVelocity={crackVelocity:F2}, SWaveVelocity={sWaveVelocity:F2}");
+                    #endif
+
+                    // Calculate the ratio of crack velocity to shear wave velocity
+                    double velocityRatio = crackVelocity / sWaveVelocity;
 
                     // Validate that crack velocity is less than S-wave velocity
                     if (crackVelocity >= sWaveVelocity)
                     {
-                        MessageBox.Show(
-                            "The calculated In-Situ Crack Velocity cannot be greater than or equal to the S-Wave Velocity.\n\n" +
-                            $"Calculated Crack Velocity: {crackVelocity:F2} m/s\n" +
-                            $"S-Wave Velocity: {sWaveVelocity:F2} m/s\n\n" +
-                            "Please check your input values.",
-                            "Invalid Crack Velocity",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
-                        txtInSituCrackVelocity.Clear();
+                        // Show the calculated value in RED to indicate it's invalid
+                        txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
+                        txtInSituCrackVelocity.ForeColor = Color.Red;
+
+                        // Only show dialog if explicitly requested (not during real-time TextChanged events)
+                        if (showValidationDialog)
+                        {
+                            MessageBox.Show(
+                                "⚠️ INVALID: Crack Velocity Exceeds S-Wave Velocity!\n\n" +
+                                $"Calculated Crack Velocity: {crackVelocity:F2} m/s\n" +
+                                $"S-Wave Velocity: {sWaveVelocity:F2} m/s\n" +
+                                $"Ratio: {velocityRatio:P1}\n\n" +
+                                "Crack velocity MUST be less than shear wave velocity.\n" +
+                                "The value is shown in RED to indicate it's physically invalid.\n\n" +
+                                "Please check your input values.",
+                                "Invalid Crack Velocity",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                        }
+                    }
+                    // Warn if crack velocity is approaching 90% of shear wave velocity
+                    else if (velocityRatio >= 0.9)
+                    {
+                        txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
+                        txtInSituCrackVelocity.ForeColor = Color.DarkOrange;
+
+                        // Only show dialog if explicitly requested (not during real-time TextChanged events)
+                        if (showValidationDialog)
+                        {
+                            MessageBox.Show(
+                                "⚠️ WARNING: Crack Velocity Approaching S-Wave Velocity Limit!\n\n" +
+                                $"Calculated Crack Velocity: {crackVelocity:F2} m/s\n" +
+                                $"S-Wave Velocity: {sWaveVelocity:F2} m/s\n" +
+                                $"Ratio: {velocityRatio:P1}\n\n" +
+                                "The crack velocity is at {velocityRatio:P0} of the shear wave velocity.\n" +
+                                "Crack velocity must remain below the shear wave velocity.\n\n" +
+                                "The value is shown in ORANGE to indicate caution.\n" +
+                                "Consider reviewing your input parameters.",
+                                "Crack Velocity Warning",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+                        }
                     }
                     else
                     {
                         txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
+                        txtInSituCrackVelocity.ForeColor = Color.Black;
                     }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    #if DEBUG
+                    System.Diagnostics.Debug.WriteLine($"InSituCrackVelocity calculation error: {ex.Message}");
+                    #endif
                     txtInSituCrackVelocity.Clear();
                 }
             }
@@ -850,6 +1052,9 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
+                // Try to calculate In-Situ Crack Velocity
+                TryCalculateInSituCrackVelocity();
+
                 // Note: In-Situ strength calculations removed - will be reimplemented
 
                 // Calculate Lamé's first parameter (λ) (in GPa)
@@ -993,9 +1198,9 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                if (density < 1500 || density > 3500)
+                if (density < 1500 || density > 4000)
                 {
-                    MessageBox.Show("Density must be between 1500 and 3500 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Density must be between 1500 and 4000 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtVelocityDensity.Focus();
                     return;
                 }
@@ -1047,6 +1252,9 @@ namespace RockOrePropertiesDatabase
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
+
+                // Try to calculate In-Situ Crack Velocity
+                TryCalculateInSituCrackVelocity();
 
                 // Note: In-Situ strength calculations removed - will be reimplemented
 
@@ -1371,21 +1579,14 @@ namespace RockOrePropertiesDatabase
                     Application.DoEvents();
                 }
 
-                // Clear all fields first
-                ClearAllFields();
-
-                // Set default values for distance fields
-                txtDistance.Text = "1.0";
-                txtDistanceToFace.Text = "1.0";
-
-                // Reload all records from the database
+                // Reload all records from the database without clearing fields
                 LoadSavedRecords();
 
                 // Hide progress bar
                 if (progressBarSave != null)
                     progressBarSave.Visible = false;
 
-                MessageBox.Show("Records refreshed successfully from database.\nAll fields have been cleared.", "Refresh Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Records refreshed successfully from database.", "Refresh Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -2025,10 +2226,26 @@ namespace RockOrePropertiesDatabase
 
         private void txtGeologyDensity_TextChanged(object sender, EventArgs e)
         {
+            // Prevent circular propagation
+            if (isUpdatingDensity)
+                return;
+
             // Auto-calculate Specific Volume when Bulk Density is entered
             // Note: This calculation should happen regardless of isUpdatingDensity flag
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
+                // Validate bulk density range: 1500-4000 kg/m³
+                if (bulkDensity < 1500 || bulkDensity > 4000)
+                {
+                    txtGeologyDensity.BackColor = Color.LightPink;
+                    txtSpecificDensity.Clear();
+                    return;
+                }
+                else
+                {
+                    txtGeologyDensity.BackColor = SystemColors.Window;
+                }
+
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(bulkDensity);
@@ -2038,10 +2255,135 @@ namespace RockOrePropertiesDatabase
                 {
                     txtSpecificDensity.Clear();
                 }
+
+                // Propagate to Velocity Density field
+                isUpdatingDensity = true;
+                txtVelocityDensity.Text = bulkDensity.ToString("F2");
+                isUpdatingDensity = false;
             }
             else
             {
+                txtGeologyDensity.BackColor = SystemColors.Window;
                 txtSpecificDensity.Clear();
+
+                // Clear the Velocity Density field as well
+                if (!isUpdatingDensity)
+                {
+                    isUpdatingDensity = true;
+                    txtVelocityDensity.Clear();
+                    isUpdatingDensity = false;
+                }
+            }
+        }
+
+        private void txtGeologyDensity_Validating(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            // Validate bulk density range when user leaves the field
+            if (!string.IsNullOrWhiteSpace(txtGeologyDensity.Text))
+            {
+                if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity))
+                {
+                    if (bulkDensity < 1500 || bulkDensity > 4000)
+                    {
+                        MessageBox.Show(
+                            $"Bulk Density must be between 1500 and 4000 kg/m³.\n\n" +
+                            $"Current value: {bulkDensity:F2} kg/m³\n\n" +
+                            "Typical ranges:\n" +
+                            "• Coal: 1200-1500 kg/m³\n" +
+                            "• Limestone: 2300-2700 kg/m³\n" +
+                            "• Granite: 2600-2700 kg/m³\n" +
+                            "• Basalt: 2800-3000 kg/m³\n" +
+                            "• Iron Ore (Hematite): 3500-4000 kg/m³",
+                            "Bulk Density Out of Range",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        txtGeologyDensity.BackColor = Color.LightPink;
+                        e.Cancel = true; // Keep focus on the field
+                    }
+                    else
+                    {
+                        txtGeologyDensity.BackColor = SystemColors.Window;
+                    }
+                }
+            }
+            else
+            {
+                txtGeologyDensity.BackColor = SystemColors.Window;
+            }
+        }
+
+        private void txtVelocityDensity_TextChanged(object sender, EventArgs e)
+        {
+            // Prevent circular propagation
+            if (isUpdatingDensity)
+                return;
+
+            // Validate velocity density range: 1500-4000 kg/m³
+            if (double.TryParse(txtVelocityDensity.Text, out double density) && density > 0)
+            {
+                if (density < 1500 || density > 4000)
+                {
+                    txtVelocityDensity.BackColor = Color.LightPink;
+                }
+                else
+                {
+                    txtVelocityDensity.BackColor = SystemColors.Window;
+                }
+
+                // Propagate to Geology Density field
+                isUpdatingDensity = true;
+                txtGeologyDensity.Text = density.ToString("F2");
+                isUpdatingDensity = false;
+            }
+            else
+            {
+                txtVelocityDensity.BackColor = SystemColors.Window;
+
+                // Clear the Geology Density field as well
+                if (!isUpdatingDensity)
+                {
+                    isUpdatingDensity = true;
+                    txtGeologyDensity.Clear();
+                    isUpdatingDensity = false;
+                }
+            }
+        }
+
+        private void txtVelocityDensity_Validating(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            // Validate velocity density range when user leaves the field
+            if (!string.IsNullOrWhiteSpace(txtVelocityDensity.Text))
+            {
+                if (double.TryParse(txtVelocityDensity.Text, out double density))
+                {
+                    if (density < 1500 || density > 4000)
+                    {
+                        MessageBox.Show(
+                            $"Density must be between 1500 and 4000 kg/m³.\n\n" +
+                            $"Current value: {density:F2} kg/m³\n\n" +
+                            "Typical ranges:\n" +
+                            "• Coal: 1200-1500 kg/m³\n" +
+                            "• Limestone: 2300-2700 kg/m³\n" +
+                            "• Granite: 2600-2700 kg/m³\n" +
+                            "• Basalt: 2800-3000 kg/m³\n" +
+                            "• Iron Ore (Hematite): 3500-4000 kg/m³",
+                            "Density Out of Range",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        txtVelocityDensity.BackColor = Color.LightPink;
+                        e.Cancel = true; // Keep focus on the field
+                    }
+                    else
+                    {
+                        txtVelocityDensity.BackColor = SystemColors.Window;
+                    }
+                }
+            }
+            else
+            {
+                txtVelocityDensity.BackColor = SystemColors.Window;
             }
         }
 
@@ -2189,7 +2531,8 @@ namespace RockOrePropertiesDatabase
 
         private void txtDynamicShearModulus_TextChanged(object sender, EventArgs e)
         {
-            // Note: Shear Modulus doesn't directly affect strength calculations
+            // Recalculate In-Situ Crack Velocity when Shear Modulus changes (used in StiffnessFactor)
+            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicPoissonsRatio_TextChanged(object sender, EventArgs e)
@@ -2269,30 +2612,19 @@ namespace RockOrePropertiesDatabase
                 // Check if rock type is AI-matched
                 if (estimate.RockType.Contains("(AI Match"))
                 {
-                    // Show information dialog for AI-matched type
+                    // Show brief AI match notification
                     string matchPercentage = estimate.RockType.Substring(estimate.RockType.IndexOf(":") + 1).Replace(")", "").Trim();
                     string actualRockType = estimate.RockType.Substring(0, estimate.RockType.IndexOf("(")).Trim();
 
-                    DialogResult aiResult = MessageBox.Show(
+                    MessageBox.Show(
                         $"🤖 AI Rock Type Detection\n\n" +
                         $"Input: '{txtRockName.Text}'\n" +
                         $"AI Matched To: {actualRockType}\n" +
                         $"Confidence: {matchPercentage}\n\n" +
-                        $"The AI system has found a similar rock type in the database.\n\n" +
-                        $"Estimated Properties:\n" +
-                        $"• RMR Range: {estimate.RMRMin}-{estimate.RMRMax}\n" +
-                        $"• Rock Quality: {estimate.RockQualityDescription}\n\n" +
-                        "Would you like to view detailed estimates for this match?",
+                        $"Estimated values will be displayed in grid format.",
                         "AI Rock Type Match Found",
-                        MessageBoxButtons.YesNo,
+                        MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
-
-                    if (aiResult == DialogResult.No)
-                    {
-                        txtRockName.Focus();
-                        txtRockName.SelectAll();
-                        return;
-                    }
                 }
                 // Check if rock type is unknown
                 else if (estimate.RockType == "Unknown")
@@ -2311,7 +2643,7 @@ namespace RockOrePropertiesDatabase
                         "• Sedimentary: Limestone, Sandstone, Shale, Mudstone, Conglomerate\n" +
                         "• Ores: Iron Ore, Hematite, Magnetite, Coal, Bauxite\n\n" +
                         "💡 TIP: Try using a more common rock name or check spelling.\n\n" +
-                        "Would you like to continue with conservative estimates?",
+                        "Would you like to view the conservative estimates?",
                         "Unknown Rock Type - No AI Match",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning);
@@ -2325,19 +2657,28 @@ namespace RockOrePropertiesDatabase
                     }
                 }
 
-                // Show results in DataGridView form
+                // Show results in grid format using RockEstimateResults form
                 using (RockEstimateResults resultsForm = new RockEstimateResults())
                 {
                     resultsForm.ShowEstimate(estimate, txtRockName.Text);
                     DialogResult result = resultsForm.ShowDialog(this);
 
-                    // If user clicked Apply, update the textboxes
+                    // Automatically apply the "Most Likely" estimated values after user reviews the grid
                     if (result == DialogResult.OK && resultsForm.ApplyValues)
                     {
+                        // User clicked Apply button
                         txtRMR.Text = estimate.MostLikelyRMR.ToString();
                         txtRQD.Text = estimate.MostLikelyRQD.ToString("F1");
                         txtJRC.Text = estimate.MostLikelyJRC.ToString("F1");
                     }
+                    else if (result == DialogResult.OK)
+                    {
+                        // User closed without clicking Apply - still auto-apply the values
+                        txtRMR.Text = estimate.MostLikelyRMR.ToString();
+                        txtRQD.Text = estimate.MostLikelyRQD.ToString("F1");
+                        txtJRC.Text = estimate.MostLikelyJRC.ToString("F1");
+                    }
+                    // If Cancel was clicked, don't apply values
                 }
             }
             catch (ArgumentException argEx)
@@ -2419,57 +2760,115 @@ namespace RockOrePropertiesDatabase
                     activeWorkbookPath = GetActiveWorkbookPath();
                 }
 
-                // If Excel is running and has an active workbook, offer to add to it
+                // If Excel is running and has an active workbook, automatically add to it
                 if (wasExcelRunning && !string.IsNullOrEmpty(activeWorkbookPath))
                 {
-                    string workbookName = System.IO.Path.GetFileName(activeWorkbookPath);
-                    DialogResult useActiveResult = MessageBox.Show(
-                        $"Excel is currently running with an active workbook:\n\n{workbookName}\n\n" +
-                        "Would you like to add a new worksheet to this workbook?\n\n" +
-                        "Click Yes to add to the active workbook,\n" +
-                        "or No to choose a different file.",
-                        "Add to Active Workbook?",
-                        MessageBoxButtons.YesNoCancel,
-                        MessageBoxIcon.Question);
-
-                    if (useActiveResult == DialogResult.Cancel)
-                        return;
-
-                    if (useActiveResult == DialogResult.Yes)
+                    // Validate that the active workbook is not a cloud URL
+                    if (activeWorkbookPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
+                        activeWorkbookPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                     {
-                        // Export to the active workbook
-                        bool workbookLeftOpen = ExportToExcel(activeWorkbookPath, true);
                         MessageBox.Show(
-                            $"New worksheet added successfully to:\n{workbookName}\n\nThe workbook is now active in Excel.",
-                            "Export Successful",
+                            "⚠️ Excel Workbook on Cloud URL\n\n" +
+                            "The currently open Excel workbook is on a cloud URL (OneDrive/SharePoint).\n\n" +
+                            "A new local file will be created instead.\n\n" +
+                            "Click OK to choose a save location.",
+                            "Cloud Workbook Detected",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Information);
+                        // Fall through to file dialog below
+                    }
+                    else
+                    {
+                        // Automatically add new worksheet to the active workbook
+                        string workbookName = System.IO.Path.GetFileName(activeWorkbookPath);
+
+                        // Show progress bar
+                        if (progressBarSave != null)
+                        {
+                            progressBarSave.Visible = true;
+                            Application.DoEvents();
+                        }
+
+                        // Export to the active workbook (add new worksheet)
+                        ExportToExcel(activeWorkbookPath, true);
+
+                        // Hide progress bar
+                        if (progressBarSave != null)
+                            progressBarSave.Visible = false;
+
+                        MessageBox.Show(
+                            $"✅ Export Successful!\n\n" +
+                            $"New worksheet added to: {workbookName}\n\n" +
+                            $"Worksheet name: {currentRecord.RockName ?? "RockData"}\n\n" +
+                            "The workbook is now active in Excel.",
+                            "Worksheet Added",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                         return;
                     }
-                    // If No, continue to file dialog below
                 }
 
-                // Show file dialog to choose or create a workbook
+                // Show file dialog to choose save location on LOCAL machine
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|Excel 97-2003 Workbook (*.xls)|*.xls";
                 saveFileDialog.FilterIndex = 1;
                 saveFileDialog.FileName = $"{currentRecord.RockName ?? "RockData"}_Export_{DateTime.Now:yyyyMMdd_HHmmss}";
-                saveFileDialog.Title = "Export to Excel - Select or Create Workbook";
-                saveFileDialog.CheckFileExists = false; // Allow creating new files or selecting existing ones
+                saveFileDialog.Title = "Export to Excel - Save to Local Machine";
+                saveFileDialog.CheckFileExists = false;
+
+                // Set initial directory to LOCAL Documents folder (NOT OneDrive)
+                string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                string exportFolder = Path.Combine(documentsPath, "RockOreExports");
+
+                // Create the export folder if it doesn't exist
+                try
+                {
+                    if (!Directory.Exists(exportFolder))
+                    {
+                        Directory.CreateDirectory(exportFolder);
+                    }
+                    saveFileDialog.InitialDirectory = exportFolder;
+                }
+                catch
+                {
+                    // If we can't create the folder, just use Documents
+                    saveFileDialog.InitialDirectory = documentsPath;
+                }
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     string exportedFilePath = saveFileDialog.FileName;
+
+                    // Validate that the path is not a URL (OneDrive/SharePoint)
+                    if (exportedFilePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
+                        exportedFilePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show(
+                            "❌ Cannot Export to Cloud URL\n\n" +
+                            "The selected location is a cloud URL and cannot be used for Excel export.\n\n" +
+                            "Please save to a LOCAL folder instead:\n\n" +
+                            "📁 Recommended locations:\n" +
+                            "• Documents\\RockOreExports (default)\n" +
+                            "• Desktop\n" +
+                            "• Any local drive (C:\\, D:\\, etc.)",
+                            "Cloud Path Not Supported",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     bool fileExists = File.Exists(exportedFilePath);
 
-                    // Inform user about what will happen
+                    // If file exists, ask whether to add worksheet or overwrite
                     if (fileExists)
                     {
                         DialogResult addSheetResult = MessageBox.Show(
-                            $"The file already exists:\n{exportedFilePath}\n\n" +
-                            "A new worksheet will be added to this workbook.\n\n" +
-                            "Do you want to continue?",
-                            "Add to Existing Workbook",
+                            $"📄 File Already Exists\n\n" +
+                            $"{Path.GetFileName(exportedFilePath)}\n\n" +
+                            "Would you like to add a new worksheet to this file?\n\n" +
+                            "• Click YES to add a new tab\n" +
+                            "• Click NO to cancel and choose a different file",
+                            "Add to Existing Workbook?",
                             MessageBoxButtons.YesNo,
                             MessageBoxIcon.Question);
 
@@ -2477,27 +2876,41 @@ namespace RockOrePropertiesDatabase
                             return;
                     }
 
-                    // Check if Excel is running NOW (not just at the start of this method)
-                    // This ensures we reuse the Excel instance from a previous export
+                    // Show progress bar
+                    if (progressBarSave != null)
+                    {
+                        progressBarSave.Visible = true;
+                        Application.DoEvents();
+                    }
+
+                    // Check if Excel is running NOW to determine if we should keep it open
                     bool isExcelCurrentlyRunning = IsExcelRunning();
 
-                    // Export and get whether workbook was left open
+                    // Export to the selected file (will add worksheet if file exists)
                     bool workbookLeftOpen = ExportToExcel(exportedFilePath, isExcelCurrentlyRunning);
 
-                    // Only ask to open the file if the workbook was not left open in Excel
-                    if (!workbookLeftOpen)
+                    // Hide progress bar
+                    if (progressBarSave != null)
+                        progressBarSave.Visible = false;
+
+                    // Show appropriate success message
+                    if (workbookLeftOpen)
                     {
+                        // Workbook is open in Excel
+                        string message = fileExists 
+                            ? $"✅ New worksheet added successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now active in Excel."
+                            : $"✅ Data exported successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now open in Excel.";
+
+                        MessageBox.Show(message, "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        // Workbook was closed, ask to open
                         string message = fileExists 
                             ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?"
                             : $"Data exported successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?";
 
-                        DialogResult openResult = MessageBox.Show(
-                            message,
-                            "Export Successful",
-                            MessageBoxButtons.YesNo,
-                            MessageBoxIcon.Information);
-
-                        if (openResult == DialogResult.Yes)
+                        if (MessageBox.Show(message, "Export Successful", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
                         {
                             try
                             {
@@ -2509,26 +2922,28 @@ namespace RockOrePropertiesDatabase
                             }
                         }
                     }
-                    else
-                    {
-                        // Workbook is already open in Excel, just show success message
-                        string message = fileExists
-                            ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nThe workbook is now open in Excel."
-                            : $"Data exported successfully to:\n{exportedFilePath}\n\nThe workbook is now open in Excel.";
-
-                        MessageBox.Show(message, "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error exporting to Excel:\n{ex.Message}", "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // Check if this is a URL/OneDrive path issue
+                if (ex is ArgumentException && ex.Message.Contains("web URL"))
+                {
+                    MessageBox.Show(ex.Message, "Invalid File Path", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else
+                {
+                    MessageBox.Show($"Error exporting to Excel:\n{ex.Message}", "Export Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
             finally
             {
                 // Ensure progress bar is hidden and reset
-                progressBarSave.Visible = false;
-                progressBarSave.Value = 0;
+                if (progressBarSave != null)
+                {
+                    progressBarSave.Visible = false;
+                    progressBarSave.Value = 0;
+                }
             }
         }
 
@@ -2595,11 +3010,27 @@ namespace RockOrePropertiesDatabase
 
         private bool ExportToExcel(string filePath, bool keepExcelOpen = false)
         {
+            // Validate that the file path is not a URL
+            if (filePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
+                filePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException(
+                    "Cannot save Excel file to a web URL (OneDrive, SharePoint, etc.).\n\n" +
+                    "The file path must be a local drive path or UNC network path.\n\n" +
+                    "Please select a location on your local hard drive:\n" +
+                    "• Documents folder: " + Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "\n" +
+                    "• Desktop: " + Environment.GetFolderPath(Environment.SpecialFolder.Desktop) + "\n" +
+                    "• Or any other local drive (C:\\, D:\\, etc.)\n\n" +
+                    $"You provided: {filePath}",
+                    nameof(filePath));
+            }
+
             object excelApp = null;
             object workbook = null;
             object worksheet = null;
             bool workbookLeftOpen = false;
             bool useExistingInstance = false;
+            bool fileExists = false; // Track if the file exists
             string currentStep = "Initializing";
 
             try
@@ -2633,6 +3064,10 @@ namespace RockOrePropertiesDatabase
                         excelApp = Marshal.GetActiveObject("Excel.Application");
                         useExistingInstance = true;
                         UpdateProgress(10, "Connecting to existing Excel...");
+
+                        // Disable alerts to prevent save prompts
+                        currentStep = "Disabling Excel alerts";
+                        excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
                     }
                     catch (Exception ex)
                     {
@@ -2662,7 +3097,7 @@ namespace RockOrePropertiesDatabase
                 // Get Workbooks collection
                 object workbooks = excelApp.GetType().InvokeMember("Workbooks", BindingFlags.GetProperty, null, excelApp, null);
 
-                // If we're using an existing Excel instance and there's an active workbook, use it
+                // If we're using an existing Excel instance, use the active workbook
                 if (useExistingInstance)
                 {
                     currentStep = "Getting active workbook from Excel";
@@ -2673,27 +3108,13 @@ namespace RockOrePropertiesDatabase
 
                         if (workbook != null)
                         {
-                            // Check if the active workbook's path matches what we expect
-                            string activeWbPath = (string)workbook.GetType().InvokeMember("FullName", BindingFlags.GetProperty, null, workbook, null);
-
-                            // If paths match, use this workbook; otherwise we need to open the specified file
-                            if (!activeWbPath.Equals(filePath, StringComparison.OrdinalIgnoreCase))
-                            {
-                                // Active workbook is different from requested file, open the requested one
-                                currentStep = "Opening requested workbook";
-                                UpdateProgress(20, "Opening workbook...");
-                                workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
-                            }
-                            else
-                            {
-                                // Active workbook matches - use it as-is
-                                UpdateProgress(20, "Using active workbook...");
-                            }
+                            // Use the active workbook - don't check paths, just use what's open
+                            UpdateProgress(20, "Using active workbook...");
                         }
                         else
                         {
                             // No active workbook, check if file exists
-                            bool fileExists = File.Exists(filePath);
+                            fileExists = File.Exists(filePath);
                             if (fileExists)
                             {
                                 currentStep = "Opening existing file";
@@ -2710,7 +3131,7 @@ namespace RockOrePropertiesDatabase
                     catch
                     {
                         // Fallback: check if file exists
-                        bool fileExists = File.Exists(filePath);
+                        fileExists = File.Exists(filePath);
                         if (fileExists)
                         {
                             currentStep = "Opening existing workbook (fallback)";
@@ -2727,7 +3148,7 @@ namespace RockOrePropertiesDatabase
                 else
                 {
                     // Excel was not running, standard file handling
-                    bool fileExists = File.Exists(filePath);
+                    fileExists = File.Exists(filePath);
                     if (fileExists)
                     {
                         // Open existing workbook
@@ -2753,6 +3174,7 @@ namespace RockOrePropertiesDatabase
                 // This creates a new tab in the existing workbook - does NOT overwrite existing tabs
                 // Each export adds a new tab with a unique name (Granite, Basalt, Granite_1, etc.)
                 currentStep = "Adding new worksheet";
+                UpdateProgress(25, "Adding new worksheet tab...");
                 worksheet = worksheets.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, worksheets, null);
 
                 // Generate unique worksheet name based on rock name
@@ -2766,6 +3188,7 @@ namespace RockOrePropertiesDatabase
 
                 // Set worksheet name
                 currentStep = "Setting worksheet name";
+                UpdateProgress(30, $"Naming worksheet: {sheetName}...");
                 worksheet.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, worksheet, new object[] { sheetName });
 
                 currentStep = "Preparing data";
@@ -2891,8 +3314,67 @@ namespace RockOrePropertiesDatabase
                 currentStep = "Saving workbook";
                 UpdateProgress(90, "Saving workbook...");
 
-                // Save workbook
-                workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath });
+                // Save workbook - different approach based on scenario
+                try
+                {
+                    // If using existing Excel instance, just save the workbook (it already has a path)
+                    if (useExistingInstance)
+                    {
+                        currentStep = "Saving to existing workbook";
+                        workbook.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, workbook, null);
+                    }
+                    else
+                    {
+                        // Check if the workbook has been saved before (has a path)
+                        object savedProperty = workbook.GetType().InvokeMember("Saved", BindingFlags.GetProperty, null, workbook, null);
+                        object pathProperty = workbook.GetType().InvokeMember("Path", BindingFlags.GetProperty, null, workbook, null);
+                        string workbookPath = pathProperty as string;
+
+                        // If workbook has a path and it matches our target, just Save
+                        if (!string.IsNullOrEmpty(workbookPath) && workbookPath.Equals(System.IO.Path.GetDirectoryName(filePath), StringComparison.OrdinalIgnoreCase))
+                        {
+                            currentStep = "Saving existing workbook";
+                            workbook.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, workbook, null);
+                        }
+                        else
+                        {
+                            // Use SaveAs for new workbooks or different paths
+                            currentStep = "SaveAs new workbook";
+
+                            // Check if target file exists and delete it if so (to avoid prompts)
+                            if (File.Exists(filePath))
+                            {
+                                currentStep = "Deleting existing file";
+                                File.Delete(filePath);
+                            }
+
+                            // Determine file format based on extension
+                            int xlFileFormat = filePath.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) ? 51 : 56; // 51 = xlsx, 56 = xls
+
+                            // Use simpler SaveAs call
+                            workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath, xlFileFormat });
+                        }
+                    }
+                }
+                catch (Exception saveEx)
+                {
+                    currentStep = $"Save failed - attempting alternative method";
+
+                    // Alternative: Try simple SaveAs without file format parameter
+                    try
+                    {
+                        if (File.Exists(filePath))
+                        {
+                            File.Delete(filePath);
+                        }
+                        workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath });
+                    }
+                    catch
+                    {
+                        // Re-throw the original exception with more context
+                        throw new Exception($"Failed to save workbook. Original error: {saveEx.Message}\nFile path: {filePath}", saveEx);
+                    }
+                }
 
                 currentStep = "Finalizing";
                 UpdateProgress(95, "Finalizing...");
@@ -2900,7 +3382,10 @@ namespace RockOrePropertiesDatabase
                 // Handle workbook visibility and cleanup based on whether we're using an existing instance
                 if (useExistingInstance)
                 {
-                    // Using existing Excel instance - always make visible and activate the new workbook
+                    // Using existing Excel instance - re-enable alerts and make visible
+                    currentStep = "Re-enabling Excel alerts";
+                    excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { true });
+
                     currentStep = "Setting Excel visible";
                     excelApp.GetType().InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { true });
 
@@ -2913,7 +3398,7 @@ namespace RockOrePropertiesDatabase
                 {
                     // Excel was not running or user chose file dialog - close everything
                     currentStep = "Closing workbook";
-                    workbook.GetType().InvokeMember("Close", BindingFlags.InvokeMethod, null, workbook, null);
+                    workbook.GetType().InvokeMember("Close", BindingFlags.InvokeMethod, null, workbook, new object[] { false }); // false = don't save changes (already saved)
 
                     currentStep = "Quitting Excel";
                     excelApp.GetType().InvokeMember("Quit", BindingFlags.InvokeMethod, null, excelApp, null);
@@ -2930,8 +3415,27 @@ namespace RockOrePropertiesDatabase
             }
             catch (Exception ex)
             {
-                // Provide more detailed error information
-                throw new Exception($"Error during '{currentStep}': {ex.Message}", ex);
+                // Provide more detailed error information including inner exception
+                string errorMessage = $"Error during '{currentStep}': {ex.Message}";
+
+                // Check for inner exception (common with COM interop)
+                if (ex.InnerException != null)
+                {
+                    errorMessage += $"\n\nInner Exception: {ex.InnerException.Message}";
+
+                    // Check for deeper nested exceptions
+                    if (ex.InnerException.InnerException != null)
+                    {
+                        errorMessage += $"\n\nNested Exception: {ex.InnerException.InnerException.Message}";
+                    }
+                }
+
+                // Include stack trace for debugging
+                #if DEBUG
+                errorMessage += $"\n\nStack Trace:\n{ex.StackTrace}";
+                #endif
+
+                throw new Exception(errorMessage, ex);
             }
             finally
             {
@@ -3095,12 +3599,19 @@ namespace RockOrePropertiesDatabase
 
         private void txtInSituCompressive_TextChanged(object sender, EventArgs e)
         {
+            // Calculate In-Situ Crack Velocity when In-Situ Compressive changes
+            TryCalculateInSituCrackVelocity();
+        }
 
+        private void txtInSituTensile_TextChanged(object sender, EventArgs e)
+        {
+            // Calculate In-Situ Crack Velocity when In-Situ Tensile changes
+            TryCalculateInSituCrackVelocity();
         }
 
         private void lblStaticTensile_Click(object sender, EventArgs e)
         {
-                
+
         }
     }
 
