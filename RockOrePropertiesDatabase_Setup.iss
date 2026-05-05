@@ -55,14 +55,19 @@ Source: "bin\x64\Release\*.config"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\*.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\x64\*"; DestDir: "{app}\x64"; Flags: ignoreversion recursesubdirs
 Source: "bin\x64\Release\x86\*"; DestDir: "{app}\x86"; Flags: ignoreversion recursesubdirs
+Source: "RockData.db"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+Source: "RockData_Template.db"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+; DrExplain Help files
+Source: "bin\x64\Release\Help\*"; DestDir: "{app}\Help"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\Help"; Filename: "{app}\Help\index.htm"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
 // Check if application is already installed

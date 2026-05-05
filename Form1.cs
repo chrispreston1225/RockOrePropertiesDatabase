@@ -211,8 +211,12 @@ namespace RockOrePropertiesDatabase
                         }
                         else
                         {
-                            // Existing record - use Save functionality
-                            btnSaveRecord_Click(sender, EventArgs.Empty);
+                            // Existing record - save changes inline
+                            RockData updatedRecord = GetRockDataFromForm();
+                            updatedRecord.Id = currentRecord.Id;
+                            updatedRecord.DateCreated = currentRecord.DateCreated;
+                            updatedRecord.DateModified = DateTime.Now;
+                            dbHelper.UpdateRockData(updatedRecord);
                         }
                     }
                     catch (Exception ex)
@@ -287,8 +291,7 @@ namespace RockOrePropertiesDatabase
                 !string.IsNullOrWhiteSpace(txtDynamicPoissonsRatio.Text) ||
                 !string.IsNullOrWhiteSpace(txtDynamicPWaveVelocity.Text) ||
                 !string.IsNullOrWhiteSpace(txtDynamicSWaveVelocity.Text) ||
-                !string.IsNullOrWhiteSpace(txtFractureIndex.Text) ||
-                !string.IsNullOrWhiteSpace(txtInSituCrackVelocity.Text))
+                !string.IsNullOrWhiteSpace(txtFractureIndex.Text))
             {
                 return true;
             }
@@ -375,7 +378,6 @@ namespace RockOrePropertiesDatabase
         /// <summary>
         /// Computes the Decay Factor FI (for Fracture Index) using:
         /// DF_FI = e^(1 - FractureIndex) / e^(1 + FractureIndex)
-        /// Note: This is used in the crack velocity calculation (1/DF_FI)
         /// </summary>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <returns>Decay Factor FI (dimensionless)</returns>
@@ -420,23 +422,23 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Computes the Dynamic Compressive Strength (MPa) using:
-        /// DCS = (StaticCompressiveStrength × e^(1 - ν)) / √(DF_PP + DF_PT)
+        /// DCS = (StaticCompressiveStrength × e^(1 - DynamicPoissonsRatio)) / √(DF_PP + DF_PT)
         /// </summary>
         /// <param name="staticCompressiveStrength">Static Compressive Strength (MPa)</param>
-        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
+        /// <param name="dynamicPoissonsRatio">Dynamic Poisson's Ratio (dimensionless)</param>
         /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
         /// <returns>Dynamic Compressive Strength (MPa)</returns>
         private double ComputeDynamicCompressiveStrength(
             double staticCompressiveStrength,
-            double poissonsRatio,
+            double dynamicPoissonsRatio,
             double fractureIndex)
         {
-            // Calculate decay factors
-            double decayFactorPP = ComputeDecayFactorPP(poissonsRatio);
+            // Calculate decay factors using Dynamic Poisson's Ratio
+            double decayFactorPP = ComputeDecayFactorPP(dynamicPoissonsRatio);
             double decayFactorPT = ComputeDecayFactorPT(fractureIndex);
 
-            // Calculate numerator: StaticCompressive × e^(1 - ν)
-            double numerator = staticCompressiveStrength * Math.Pow(Math.E, 1.0 - poissonsRatio);
+            // Calculate numerator: StaticCompressive × e^(1 - DynamicPoissonsRatio)
+            double numerator = staticCompressiveStrength * Math.Pow(Math.E, 1.0 - dynamicPoissonsRatio);
 
             // Calculate denominator: √(DF_PP + DF_PT)
             double denominator = Math.Sqrt(decayFactorPP + decayFactorPT);
@@ -458,48 +460,6 @@ namespace RockOrePropertiesDatabase
         }
 
         /// <summary>
-        /// Computes the In-Situ Crack Velocity (m/s) using:
-        /// CrackVelocity = (SWaveVelocity / StiffnessFactorSWave) × (1 / FractureIndex) × (InSituDynamicTS / InSituDynamicCS) × e^(1 - PoissonsRatio) × BreakRate
-        /// where StiffnessFactorSWave = E / G
-        /// and DecayFactor_FI = FractureIndex
-        /// </summary>
-        /// <param name="sWaveVelocity">S-Wave Velocity (m/s)</param>
-        /// <param name="fractureIndex">Fracture Index (dimensionless)</param>
-        /// <param name="inSituDynamicTS">In-Situ Dynamic Tensile Strength (MPa)</param>
-        /// <param name="inSituDynamicCS">In-Situ Dynamic Compressive Strength (MPa)</param>
-        /// <param name="poissonsRatio">Poisson's Ratio (dimensionless)</param>
-        /// <param name="breakRate">Break Rate (dimensionless)</param>
-        /// <param name="dynamicYoungsModulus">Dynamic Young's Modulus (GPa)</param>
-        /// <param name="dynamicShearModulus">Dynamic Shear Modulus (GPa)</param>
-        /// <returns>In-Situ Crack Velocity (m/s)</returns>
-        private double ComputeInSituCrackVelocity(
-            double sWaveVelocity,
-            double fractureIndex,
-            double inSituDynamicTS,
-            double inSituDynamicCS,
-            double poissonsRatio,
-            double breakRate,
-            double dynamicYoungsModulus,
-            double dynamicShearModulus)
-        {
-            // Calculate Stiffness Factor S-Wave: E / G
-            double stiffnessFactorSWave = ComputeStiffnessFactorSWave(dynamicYoungsModulus, dynamicShearModulus);
-
-            // Term 1: SWaveVelocity / StiffnessFactorSWave
-            double velocityTerm = sWaveVelocity / stiffnessFactorSWave;
-
-            // Term 2: 1 / FractureIndex (DecayFactor_FI = FractureIndex)
-            double invFI = 1.0 / fractureIndex;
-
-            // Term 3: InSituDynamicTS / InSituDynamicCS
-            double strengthRatio = inSituDynamicTS / inSituDynamicCS;
-
-            // Term 4: e^(1 - PoissonsRatio)
-            double exponentialTerm = Math.Pow(Math.E, 1.0 - poissonsRatio);
-
-            // Final calculation: (SWaveVelocity / StiffnessFactorSWave) × (1 / FractureIndex) × (InSituDynamicTS / InSituDynamicCS) × e^(1 - PoissonsRatio) × BreakRate
-            return velocityTerm * invFI * strengthRatio * exponentialTerm * breakRate;
-        }
 
         /// <summary>
         /// Computes the break rate using:
@@ -672,22 +632,22 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Attempts to calculate Dynamic Compressive Strength when all required parameters are available.
-        /// Requires: Static Compressive, Poisson's Ratio, Fracture Index
+        /// Requires: Static Compressive, Dynamic Poisson's Ratio, Fracture Index
         /// </summary>
         private void TryCalculateDynamicCompressiveStrength()
         {
             // Check if all required parameters are available
             bool hasStaticCompressive = double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0;
-            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasDynamicPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double dynamicPoissonsRatio) && dynamicPoissonsRatio > 0;
             bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
 
-            if (hasStaticCompressive && hasPoissonsRatio && hasFractureIndex)
+            if (hasStaticCompressive && hasDynamicPoissonsRatio && hasFractureIndex)
             {
                 try
                 {
                     double dynamicCompressive = ComputeDynamicCompressiveStrength(
                         staticCompressive,
-                        poissonsRatio,
+                        dynamicPoissonsRatio,
                         fractureIndex);
 
                     txtDynamicCompressive.Text = dynamicCompressive.ToString("F2");
@@ -799,125 +759,7 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        /// <summary>
-        /// Attempts to calculate In-Situ Crack Velocity when all required parameters are available.
-        /// Requires: S-Wave Velocity, Fracture Index, In-Situ Dynamic TS, In-Situ Dynamic CS, Poisson's Ratio, Young's Modulus, Shear Modulus
-        /// </summary>
-        /// <param name="showValidationDialog">If true, shows a dialog when crack velocity >= S-wave velocity. If false, silently clears the field.</param>
-        private void TryCalculateInSituCrackVelocity(bool showValidationDialog = false)
-        {
-            // Check if all required parameters are available
-            bool hasSWaveVelocity = double.TryParse(txtDynamicSWaveVelocity.Text, out double sWaveVelocity) && sWaveVelocity > 0;
-            bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
-            bool hasInSituTensile = double.TryParse(txtInSituTensile.Text, out double inSituTensile) && inSituTensile > 0;
-            bool hasInSituCompressive = double.TryParse(txtInSituCompressive.Text, out double inSituCompressive) && inSituCompressive > 0;
-            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
-            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
-            bool hasShearModulus = double.TryParse(txtDynamicShearModulus.Text, out double shearModulus) && shearModulus > 0;
 
-            // Debug: Show which parameters are missing (only if not all are missing - prevents spam)
-            #if DEBUG
-            if (!hasSWaveVelocity && !hasFractureIndex && !hasInSituTensile && !hasInSituCompressive && !hasPoissonsRatio && !hasYoungsModulus && !hasShearModulus)
-            {
-                System.Diagnostics.Debug.WriteLine("InSituCrackVelocity: All parameters missing");
-            }
-            else if (!hasSWaveVelocity || !hasFractureIndex || !hasInSituTensile || !hasInSituCompressive || !hasPoissonsRatio || !hasYoungsModulus || !hasShearModulus)
-            {
-                System.Diagnostics.Debug.WriteLine($"InSituCrackVelocity missing: SWave={hasSWaveVelocity}, FI={hasFractureIndex}, InSituTS={hasInSituTensile}, InSituCS={hasInSituCompressive}, Poisson={hasPoissonsRatio}, YoungsModulus={hasYoungsModulus}, ShearModulus={hasShearModulus}");
-            }
-            #endif
-
-            if (hasSWaveVelocity && hasFractureIndex && hasInSituTensile && hasInSituCompressive && hasPoissonsRatio && hasYoungsModulus && hasShearModulus)
-            {
-                try
-                {
-                    // Calculate Break Rate
-                    double breakRate = ComputeBreakRate(fractureIndex, poissonsRatio);
-
-                    double crackVelocity = ComputeInSituCrackVelocity(
-                        sWaveVelocity,
-                        fractureIndex,
-                        inSituTensile,
-                        inSituCompressive,
-                        poissonsRatio,
-                        breakRate,
-                        youngsModulus,
-                        shearModulus);
-
-                    #if DEBUG
-                    System.Diagnostics.Debug.WriteLine($"Calculated CrackVelocity={crackVelocity:F2}, SWaveVelocity={sWaveVelocity:F2}");
-                    #endif
-
-                    // Calculate the ratio of crack velocity to shear wave velocity
-                    double velocityRatio = crackVelocity / sWaveVelocity;
-
-                    // Validate that crack velocity is less than S-wave velocity
-                    if (crackVelocity >= sWaveVelocity)
-                    {
-                        // Show the calculated value in RED to indicate it's invalid
-                        txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
-                        txtInSituCrackVelocity.ForeColor = Color.Red;
-
-                        // Only show dialog if explicitly requested (not during real-time TextChanged events)
-                        if (showValidationDialog)
-                        {
-                            MessageBox.Show(
-                                "⚠️ INVALID: Crack Velocity Exceeds S-Wave Velocity!\n\n" +
-                                $"Calculated Crack Velocity: {crackVelocity:F2} m/s\n" +
-                                $"S-Wave Velocity: {sWaveVelocity:F2} m/s\n" +
-                                $"Ratio: {velocityRatio:P1}\n\n" +
-                                "Crack velocity MUST be less than shear wave velocity.\n" +
-                                "The value is shown in RED to indicate it's physically invalid.\n\n" +
-                                "Please check your input values.",
-                                "Invalid Crack Velocity",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Error);
-                        }
-                    }
-                    // Warn if crack velocity is approaching 90% of shear wave velocity
-                    else if (velocityRatio >= 0.9)
-                    {
-                        txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
-                        txtInSituCrackVelocity.ForeColor = Color.DarkOrange;
-
-                        // Only show dialog if explicitly requested (not during real-time TextChanged events)
-                        if (showValidationDialog)
-                        {
-                            MessageBox.Show(
-                                "⚠️ WARNING: Crack Velocity Approaching S-Wave Velocity Limit!\n\n" +
-                                $"Calculated Crack Velocity: {crackVelocity:F2} m/s\n" +
-                                $"S-Wave Velocity: {sWaveVelocity:F2} m/s\n" +
-                                $"Ratio: {velocityRatio:P1}\n\n" +
-                                "The crack velocity is at {velocityRatio:P0} of the shear wave velocity.\n" +
-                                "Crack velocity must remain below the shear wave velocity.\n\n" +
-                                "The value is shown in ORANGE to indicate caution.\n" +
-                                "Consider reviewing your input parameters.",
-                                "Crack Velocity Warning",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Warning);
-                        }
-                    }
-                    else
-                    {
-                        txtInSituCrackVelocity.Text = crackVelocity.ToString("F2");
-                        txtInSituCrackVelocity.ForeColor = Color.Black;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    #if DEBUG
-                    System.Diagnostics.Debug.WriteLine($"InSituCrackVelocity calculation error: {ex.Message}");
-                    #endif
-                    txtInSituCrackVelocity.Clear();
-                }
-            }
-            else
-            {
-                txtInSituCrackVelocity.Clear();
-            }
-        }
-
-        // REMOVED: TryCalculateInSituCrackVelocity - All strength calculation methods deleted
 
         // NOTE: TryCalculateDynamicStrengths() method has been REMOVED
         // Dynamic Tensile is ONLY calculated in txtStaticTensile_TextChanged
@@ -980,9 +822,9 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                if (poissonsRatio < 0.05 || poissonsRatio > 0.40)
+                if (poissonsRatio < 0.04 || poissonsRatio > 0.50)
                 {
-                    MessageBox.Show("Poisson's Ratio must be between 0.05 and 0.40.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Poisson's Ratio must be between 0.04 and 0.50.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtYoungsModulus.Clear();
                     txtPoissonsRatio.Clear();
                     txtDensity.Clear();
@@ -1051,9 +893,6 @@ namespace RockOrePropertiesDatabase
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
-
-                // Try to calculate In-Situ Crack Velocity
-                TryCalculateInSituCrackVelocity();
 
                 // Note: In-Situ strength calculations removed - will be reimplemented
 
@@ -1148,7 +987,10 @@ namespace RockOrePropertiesDatabase
                 // User clicked No - set to default values with 3 decimal places
                 txtYoungsModulus.Text = "60.000";
                 txtPoissonsRatio.Text = "0.350";
+                isUpdatingDensity = true;
                 txtDensity.Text = "2700.000";
+                txtGeologyDensity.Text = "2700.00";
+                isUpdatingDensity = false;
                 txtDistance.Text = "1.000";
                 txtYoungsModulus.Focus();
             }
@@ -1239,7 +1081,10 @@ namespace RockOrePropertiesDatabase
                 // Propagate calculated properties to the elastic properties input section
                 txtYoungsModulus.Text = youngsModulusGPa.ToString("F2");
                 txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                isUpdatingDensity = true;
                 txtDensity.Text = density.ToString("F2");
+                txtGeologyDensity.Text = density.ToString("F2");
+                isUpdatingDensity = false;
 
                 // Propagate values to Dynamic Characteristics groupbox
                 txtDynamicYoungsModulus.Text = youngsModulusGPa.ToString("F2");
@@ -1253,9 +1098,6 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
-                // Try to calculate In-Situ Crack Velocity
-                TryCalculateInSituCrackVelocity();
-
                 // Note: In-Situ strength calculations removed - will be reimplemented
 
                 // Validate calculated properties
@@ -1264,9 +1106,9 @@ namespace RockOrePropertiesDatabase
                     MessageBox.Show($"Calculated Young's Modulus ({youngsModulusGPa:F2} GPa) is outside the expected range (10-120 GPa).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
-                if (poissonsRatio < 0.05 || poissonsRatio > 0.40)
+                if (poissonsRatio < 0.04 || poissonsRatio > 0.50)
                 {
-                    MessageBox.Show($"Calculated Poisson's Ratio ({poissonsRatio:F4}) is outside the expected range (0.05-0.40).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Calculated Poisson's Ratio ({poissonsRatio:F4}) is outside the expected range (0.04-0.50).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
                 // Display results with bold black headers
@@ -1377,6 +1219,11 @@ namespace RockOrePropertiesDatabase
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            // Bring window to front and activate it
+            this.Activate();
+            this.BringToFront();
+            this.Focus();
+
             // Force Left-to-Right text direction for ALL controls to fix reversed text display
             // This fixes the issue where typing "2700" shows as "0072"
 
@@ -1419,7 +1266,6 @@ namespace RockOrePropertiesDatabase
             grpLocalStrengths.RightToLeft = RightToLeft.No;
             txtStaticTensile.RightToLeft = RightToLeft.No;
             txtStaticCompressive.RightToLeft = RightToLeft.No;
-            txtInSituCrackVelocity.RightToLeft = RightToLeft.No;
             txtDynamicTensile.RightToLeft = RightToLeft.No;
             txtDynamicCompressive.RightToLeft = RightToLeft.No;
             txtInSituTensile.RightToLeft = RightToLeft.No;
@@ -1562,41 +1408,6 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        private void btnRefreshRecords_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (dbHelper == null)
-                {
-                    MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                // Show progress bar
-                if (progressBarSave != null)
-                {
-                    progressBarSave.Visible = true;
-                    Application.DoEvents();
-                }
-
-                // Reload all records from the database without clearing fields
-                LoadSavedRecords();
-
-                // Hide progress bar
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
-
-                MessageBox.Show("Records refreshed successfully from database.", "Refresh Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                // Hide progress bar on error
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
-                MessageBox.Show($"Error refreshing records: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
         private void btnAddRecord_Click(object sender, EventArgs e)
         {
             try
@@ -1605,6 +1416,52 @@ namespace RockOrePropertiesDatabase
                 {
                     MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
+                }
+
+                // Validate that Rock Name is provided
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show("Please enter a Rock/Ore Name before adding a record.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Check for duplicate records
+                string rockName = txtRockName.Text.Trim();
+                string alias = txtAlias.Text.Trim();
+
+                List<RockData> duplicates = dbHelper.FindDuplicates(rockName, alias);
+
+                if (duplicates.Count > 0)
+                {
+                    // Build message showing existing duplicate records
+                    StringBuilder duplicateMessage = new StringBuilder();
+                    duplicateMessage.AppendLine($"A record with the name '{rockName}' already exists in the database:");
+                    duplicateMessage.AppendLine();
+
+                    foreach (var duplicate in duplicates)
+                    {
+                        duplicateMessage.AppendLine($"  • ID: {duplicate.Id} - {duplicate.RockName}");
+                        if (!string.IsNullOrWhiteSpace(duplicate.Alias))
+                        {
+                            duplicateMessage.AppendLine($"    Alias: {duplicate.Alias}");
+                        }
+                        duplicateMessage.AppendLine($"    Last Modified: {duplicate.DateModified:yyyy-MM-dd HH:mm:ss}");
+                        duplicateMessage.AppendLine();
+                    }
+
+                    duplicateMessage.AppendLine("Do you want to add this record anyway?");
+
+                    DialogResult result = MessageBox.Show(
+                        duplicateMessage.ToString(),
+                        "Duplicate Record Detected",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning);
+
+                    if (result == DialogResult.No)
+                    {
+                        return;
+                    }
                 }
 
                 // Show progress bar
@@ -1645,7 +1502,10 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        private void btnSaveRecord_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Update button click handler - Updates any or all fields in the current database record
+        /// </summary>
+        private void btnUpdateRecord_Click(object sender, EventArgs e)
         {
             try
             {
@@ -1655,48 +1515,70 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
+                // Validate that a record is currently loaded
                 if (currentRecord == null || currentRecord.Id == 0)
                 {
-                    MessageBox.Show("Please select a record to update or use ADD to create a new record.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(
+                        "No record is currently loaded for update.\n\n" +
+                        "Please select an existing record from the dropdown or use the 'Add' button to create a new record.",
+                        "No Record Selected",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
                     return;
                 }
 
-                // Check for changes and get list of modified fields
+                // Validate that Rock Name is provided
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show(
+                        "Please enter a Rock/Ore Name before updating the record.",
+                        "Validation Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Detect which fields have been changed
                 List<string> changedFields = DetectChangedFields();
 
-                if (changedFields.Count > 0)
+                if (changedFields.Count == 0)
                 {
-                    // Build warning message
-                    StringBuilder warningMessage = new StringBuilder();
-                    warningMessage.AppendLine("The following fields have been modified:");
-                    warningMessage.AppendLine();
-                    foreach (string field in changedFields)
-                    {
-                        warningMessage.AppendLine($"  • {field}");
-                    }
-                    warningMessage.AppendLine();
-                    warningMessage.AppendLine("Do you want to save these changes?");
+                    MessageBox.Show(
+                        "No changes detected.\n\n" +
+                        "The current values match the database record.\n\n" +
+                        "Modify one or more fields before updating.",
+                        "No Changes to Save",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
+                }
 
-                    DialogResult confirmResult = MessageBox.Show(
-                        warningMessage.ToString(),
-                        "Confirm Save Changes",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Warning);
+                // Build confirmation message showing all changed fields
+                StringBuilder confirmMessage = new StringBuilder();
+                confirmMessage.AppendLine($"Update Record: {currentRecord.RockName}");
+                confirmMessage.AppendLine($"Record ID: {currentRecord.Id}");
+                confirmMessage.AppendLine();
+                confirmMessage.AppendLine($"The following {changedFields.Count} field(s) will be updated:");
+                confirmMessage.AppendLine();
 
-                    if (confirmResult == DialogResult.No)
-                    {
-                        // User cancelled - restore original values and clear highlights
-                        LoadRecord(currentRecord.Id);
+                foreach (string field in changedFields)
+                {
+                    confirmMessage.AppendLine($"  • {field}");
+                }
 
-                        // Set default values for distance fields
-                        txtDistance.Text = "1.0";
-                        txtDistanceToFace.Text = "1.0";
+                confirmMessage.AppendLine();
+                confirmMessage.AppendLine("Do you want to save these changes to the database?");
 
-                        return;
-                    }
+                DialogResult result = MessageBox.Show(
+                    confirmMessage.ToString(),
+                    "Confirm Update",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
 
-                    // User confirmed - clear highlights before saving
-                    ClearFieldHighlights();
+                if (result == DialogResult.No)
+                {
+                    return;
                 }
 
                 // Show progress bar
@@ -1706,11 +1588,13 @@ namespace RockOrePropertiesDatabase
                     Application.DoEvents();
                 }
 
+                // Get updated record from form
                 RockData updatedRecord = GetRockDataFromForm();
                 updatedRecord.Id = currentRecord.Id;
                 updatedRecord.DateCreated = currentRecord.DateCreated;
                 updatedRecord.DateModified = DateTime.Now;
 
+                // Update the database
                 bool success = dbHelper.UpdateRockData(updatedRecord);
 
                 // Hide progress bar
@@ -1719,19 +1603,38 @@ namespace RockOrePropertiesDatabase
 
                 if (success)
                 {
-                    MessageBox.Show("Record updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    // Update the current record reference
+                    currentRecord = updatedRecord;
+
+                    // Clear all red/bold highlighting since changes are now saved
+                    ClearFieldHighlights();
+
+                    MessageBox.Show(
+                        $"✅ Record Updated Successfully!\n\n" +
+                        $"Record ID: {currentRecord.Id}\n" +
+                        $"Rock/Ore: {currentRecord.RockName}\n" +
+                        $"Fields Updated: {changedFields.Count}\n" +
+                        $"Last Modified: {currentRecord.DateModified:yyyy-MM-dd HH:mm:ss}",
+                        "Update Successful",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    // Reload the saved records list to reflect the update
                     LoadSavedRecords();
 
-                    // Clear all fields and initialize for new record
-                    ClearAllFields();
-
-                    // Set default values for distance fields
-                    txtDistance.Text = "1.0";
-                    txtDistanceToFace.Text = "1.0";
+                    // Re-select the current record to keep it active
+                    if (cboSavedRecords != null)
+                        cboSavedRecords.SelectedValue = currentRecord.Id;
                 }
                 else
                 {
-                    MessageBox.Show("Failed to update record.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(
+                        "Failed to update the record in the database.\n\n" +
+                        "The record may have been deleted by another process.\n\n" +
+                        "Please refresh and try again.",
+                        "Update Failed",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
@@ -1739,7 +1642,12 @@ namespace RockOrePropertiesDatabase
                 // Hide progress bar on error
                 if (progressBarSave != null)
                     progressBarSave.Visible = false;
-                MessageBox.Show($"Error saving record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                MessageBox.Show(
+                    $"Error updating record:\n\n{ex.Message}\n\n{ex.StackTrace}",
+                    "Database Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -1870,13 +1778,6 @@ namespace RockOrePropertiesDatabase
                 txtFractureIndex.Font = new Font(txtFractureIndex.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtInSituCrackVelocity.Text, currentRecord.InSituCrackVelocity, "F2"))
-            {
-                changedFields.Add("In-Situ Crack Velocity");
-                txtInSituCrackVelocity.ForeColor = Color.Red;
-                txtInSituCrackVelocity.Font = new Font(txtInSituCrackVelocity.Font, FontStyle.Bold);
-            }
-
             // Check Local Strengths
             if (IsFieldChanged(txtStaticTensile.Text, currentRecord.StaticTensile, "F2"))
             {
@@ -1992,8 +1893,6 @@ namespace RockOrePropertiesDatabase
             txtDynamicPoissonsRatio.Font = regularFont;
             txtFractureIndex.ForeColor = Color.Black;
             txtFractureIndex.Font = regularFont;
-            txtInSituCrackVelocity.ForeColor = Color.Black;
-            txtInSituCrackVelocity.Font = regularFont;
             txtDynamicPWaveVelocity.ForeColor = Color.Black;
             txtDynamicPWaveVelocity.Font = regularFont;
             txtDynamicSWaveVelocity.ForeColor = Color.Black;
@@ -2112,7 +2011,6 @@ namespace RockOrePropertiesDatabase
                     txtDynamicPWaveVelocity.Text = currentRecord.DynamicPWaveVelocity?.ToString("F2") ?? "";
                     txtDynamicSWaveVelocity.Text = currentRecord.DynamicSWaveVelocity?.ToString("F2") ?? "";
                     txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F2") ?? "";
-                    txtInSituCrackVelocity.Text = currentRecord.InSituCrackVelocity?.ToString("F2") ?? "";
 
                     // Local Strengths
                     txtStaticTensile.Text = currentRecord.StaticTensile?.ToString("F2") ?? "";
@@ -2158,7 +2056,6 @@ namespace RockOrePropertiesDatabase
                 DynamicPWaveVelocity = double.TryParse(txtDynamicPWaveVelocity.Text, out double dpv) ? dpv : (double?)null,
                 DynamicSWaveVelocity = double.TryParse(txtDynamicSWaveVelocity.Text, out double dsv) ? dsv : (double?)null,
                 FractureIndex = double.TryParse(txtFractureIndex.Text, out double fi) ? fi : (double?)null,
-                InSituCrackVelocity = double.TryParse(txtInSituCrackVelocity.Text, out double iscv) ? iscv : (double?)null,
 
                 // Local Strengths
                 StaticTensile = double.TryParse(txtStaticTensile.Text, out double st) ? st : (double?)null,
@@ -2193,7 +2090,6 @@ namespace RockOrePropertiesDatabase
             txtDynamicShearModulus.Clear();
             txtDynamicPoissonsRatio.Clear();
             txtFractureIndex.Clear();
-            txtInSituCrackVelocity.Clear();
             txtDynamicPWaveVelocity.Clear();
             txtDynamicSWaveVelocity.Clear();
 
@@ -2259,6 +2155,7 @@ namespace RockOrePropertiesDatabase
                 // Propagate to Velocity Density field
                 isUpdatingDensity = true;
                 txtVelocityDensity.Text = bulkDensity.ToString("F2");
+                txtDensity.Text = bulkDensity.ToString("F2");
                 isUpdatingDensity = false;
             }
             else
@@ -2271,6 +2168,7 @@ namespace RockOrePropertiesDatabase
                 {
                     isUpdatingDensity = true;
                     txtVelocityDensity.Clear();
+                    txtDensity.Clear();
                     isUpdatingDensity = false;
                 }
             }
@@ -2334,6 +2232,7 @@ namespace RockOrePropertiesDatabase
                 // Propagate to Geology Density field
                 isUpdatingDensity = true;
                 txtGeologyDensity.Text = density.ToString("F2");
+                txtDensity.Text = density.ToString("F2");
                 isUpdatingDensity = false;
             }
             else
@@ -2345,6 +2244,7 @@ namespace RockOrePropertiesDatabase
                 {
                     isUpdatingDensity = true;
                     txtGeologyDensity.Clear();
+                    txtDensity.Clear();
                     isUpdatingDensity = false;
                 }
             }
@@ -2394,9 +2294,6 @@ namespace RockOrePropertiesDatabase
 
             // Also try to calculate In-Situ Dynamic Tensile
             TryCalculateInSituDynamicTensileStrength();
-
-            // Try to calculate In-Situ Crack Velocity
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtStaticCompressive_TextChanged(object sender, EventArgs e)
@@ -2406,9 +2303,6 @@ namespace RockOrePropertiesDatabase
 
             // Also try to calculate In-Situ Dynamic Compressive
             TryCalculateInSituDynamicCompressiveStrength();
-
-            // Try to calculate In-Situ Crack Velocity
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtPWaveVelocity_TextChanged(object sender, EventArgs e)
@@ -2435,9 +2329,6 @@ namespace RockOrePropertiesDatabase
             {
                 txtDynamicSWaveVelocity.Clear();
             }
-
-            // Recalculate In-Situ Crack Velocity when S-Wave Velocity changes
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtYoungsModulus_TextChanged(object sender, EventArgs e)
@@ -2494,7 +2385,6 @@ namespace RockOrePropertiesDatabase
             // Recalculate In-Situ strengths when RMR changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtRQD_TextChanged(object sender, EventArgs e)
@@ -2502,7 +2392,6 @@ namespace RockOrePropertiesDatabase
             // Recalculate In-Situ strengths when RQD changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtJRC_TextChanged(object sender, EventArgs e)
@@ -2510,7 +2399,6 @@ namespace RockOrePropertiesDatabase
             // Recalculate In-Situ strengths when JRC changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicYoungsModulus_TextChanged(object sender, EventArgs e)
@@ -2518,7 +2406,6 @@ namespace RockOrePropertiesDatabase
             // Recalculate In-Situ strengths when Young's Modulus changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicBulkModulus_TextChanged(object sender, EventArgs e)
@@ -2526,13 +2413,10 @@ namespace RockOrePropertiesDatabase
             // Recalculate In-Situ strengths when Bulk Modulus changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicShearModulus_TextChanged(object sender, EventArgs e)
         {
-            // Recalculate In-Situ Crack Velocity when Shear Modulus changes (used in StiffnessFactor)
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtDynamicPoissonsRatio_TextChanged(object sender, EventArgs e)
@@ -2541,7 +2425,6 @@ namespace RockOrePropertiesDatabase
             // Note: Dynamic strengths are NOT recalculated here - they only calculate when Static values change
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtFractureIndex_TextChanged(object sender, EventArgs e)
@@ -2550,7 +2433,6 @@ namespace RockOrePropertiesDatabase
             // Note: Dynamic strengths are NOT recalculated here - they only calculate when Static values change
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
-            TryCalculateInSituCrackVelocity();
         }
 
         private void btnGraphicsValues_Click(object sender, EventArgs e)
@@ -2715,6 +2597,190 @@ namespace RockOrePropertiesDatabase
             txtJRC.Text = jrcValue.ToString("F1");
         }
 
+        /// <summary>
+        /// AI-powered RMR recommendation button click handler
+        /// </summary>
+        private void btnRMR_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Validate that Rock Name is provided
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show(
+                        "⚠️ Rock Name Required\n\n" +
+                        "Please enter a rock or ore name before requesting AI recommendations.\n\n" +
+                        "Examples: 'Granite', 'Copper Ore', 'Weathered Basalt', 'Gold-bearing Quartzite'",
+                        "AI Recommendation - Rock Name Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Get AI recommendation
+                var recommendation = RockPropertyAI.RecommendRMR(
+                    txtRockName.Text,
+                    txtRockType.Text,
+                    txtAlias.Text);
+
+                // Show detailed recommendation dialog
+                string message =
+                    $"🤖 AI-Powered RMR Recommendation\n\n" +
+                    $"Rock/Ore: {txtRockName.Text}\n" +
+                    $"Type: {txtRockType.Text ?? "Not specified"}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"Recommended RMR: {recommendation.value:F0}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"AI Analysis:\n{recommendation.reasoning}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"Apply this recommendation to RMR field?";
+
+                DialogResult result = MessageBox.Show(
+                    message,
+                    "AI RMR Recommendation",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (result == DialogResult.Yes)
+                {
+                    txtRMR.Text = recommendation.value.ToString("F0");
+                    txtRMR.Focus();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error generating AI recommendation:\n\n{ex.Message}",
+                    "AI Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// AI-powered RQD recommendation button click handler
+        /// </summary>
+        private void btnRQD_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Validate that Rock Name is provided
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show(
+                        "⚠️ Rock Name Required\n\n" +
+                        "Please enter a rock or ore name before requesting AI recommendations.\n\n" +
+                        "Examples: 'Granite', 'Copper Ore', 'Weathered Basalt', 'Gold-bearing Quartzite'",
+                        "AI Recommendation - Rock Name Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Get AI recommendation
+                var recommendation = RockPropertyAI.RecommendRQD(
+                    txtRockName.Text,
+                    txtRockType.Text,
+                    txtAlias.Text);
+
+                // Show detailed recommendation dialog
+                string message =
+                    $"🤖 AI-Powered RQD Recommendation\n\n" +
+                    $"Rock/Ore: {txtRockName.Text}\n" +
+                    $"Type: {txtRockType.Text ?? "Not specified"}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"Recommended RQD: {recommendation.value:F0}%\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"AI Analysis:\n{recommendation.reasoning}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"Apply this recommendation to RQD field?";
+
+                DialogResult result = MessageBox.Show(
+                    message,
+                    "AI RQD Recommendation",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (result == DialogResult.Yes)
+                {
+                    txtRQD.Text = recommendation.value.ToString("F0");
+                    txtRQD.Focus();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error generating AI recommendation:\n\n{ex.Message}",
+                    "AI Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// AI-powered JRC recommendation button click handler
+        /// </summary>
+        private void btnJRC_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Validate that Rock Name is provided
+                if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    MessageBox.Show(
+                        "⚠️ Rock Name Required\n\n" +
+                        "Please enter a rock or ore name before requesting AI recommendations.\n\n" +
+                        "Examples: 'Granite', 'Copper Ore', 'Weathered Basalt', 'Gold-bearing Quartzite'",
+                        "AI Recommendation - Rock Name Required",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    txtRockName.Focus();
+                    return;
+                }
+
+                // Get AI recommendation
+                var recommendation = RockPropertyAI.RecommendJRC(
+                    txtRockName.Text,
+                    txtRockType.Text,
+                    txtAlias.Text);
+
+                // Show detailed recommendation dialog
+                string message =
+                    $"🤖 AI-Powered JRC Recommendation\n\n" +
+                    $"Rock/Ore: {txtRockName.Text}\n" +
+                    $"Type: {txtRockType.Text ?? "Not specified"}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"Recommended JRC: {recommendation.value:F0}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"AI Analysis:\n{recommendation.reasoning}\n\n" +
+                    $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                    $"Note: JRC typically ranges from 0 (smooth) to 20 (very rough)\n\n" +
+                    $"Apply this recommendation to JRC field?";
+
+                DialogResult result = MessageBox.Show(
+                    message,
+                    "AI JRC Recommendation",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (result == DialogResult.Yes)
+                {
+                    txtJRC.Text = recommendation.value.ToString("F0");
+                    txtJRC.Focus();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error generating AI recommendation:\n\n{ex.Message}",
+                    "AI Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
             if (currentRecord == null)
@@ -2750,64 +2816,6 @@ namespace RockOrePropertiesDatabase
 
             try
             {
-                // Check if Excel is already running with an active workbook
-                bool wasExcelRunning = IsExcelRunning();
-                string activeWorkbookPath = null;
-
-                if (wasExcelRunning)
-                {
-                    // Try to get the active workbook path
-                    activeWorkbookPath = GetActiveWorkbookPath();
-                }
-
-                // If Excel is running and has an active workbook, automatically add to it
-                if (wasExcelRunning && !string.IsNullOrEmpty(activeWorkbookPath))
-                {
-                    // Validate that the active workbook is not a cloud URL
-                    if (activeWorkbookPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
-                        activeWorkbookPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageBox.Show(
-                            "⚠️ Excel Workbook on Cloud URL\n\n" +
-                            "The currently open Excel workbook is on a cloud URL (OneDrive/SharePoint).\n\n" +
-                            "A new local file will be created instead.\n\n" +
-                            "Click OK to choose a save location.",
-                            "Cloud Workbook Detected",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
-                        // Fall through to file dialog below
-                    }
-                    else
-                    {
-                        // Automatically add new worksheet to the active workbook
-                        string workbookName = System.IO.Path.GetFileName(activeWorkbookPath);
-
-                        // Show progress bar
-                        if (progressBarSave != null)
-                        {
-                            progressBarSave.Visible = true;
-                            Application.DoEvents();
-                        }
-
-                        // Export to the active workbook (add new worksheet)
-                        ExportToExcel(activeWorkbookPath, true);
-
-                        // Hide progress bar
-                        if (progressBarSave != null)
-                            progressBarSave.Visible = false;
-
-                        MessageBox.Show(
-                            $"✅ Export Successful!\n\n" +
-                            $"New worksheet added to: {workbookName}\n\n" +
-                            $"Worksheet name: {currentRecord.RockName ?? "RockData"}\n\n" +
-                            "The workbook is now active in Excel.",
-                            "Worksheet Added",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
-                        return;
-                    }
-                }
-
                 // Show file dialog to choose save location on LOCAL machine
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|Excel 97-2003 Workbook (*.xls)|*.xls";
@@ -3215,7 +3223,6 @@ namespace RockOrePropertiesDatabase
                     new Tuple<string, string, string>("Dynamic P-Wave Velocity", FormatValue(currentRecord.DynamicPWaveVelocity), "m/s"),
                     new Tuple<string, string, string>("Dynamic S-Wave Velocity", FormatValue(currentRecord.DynamicSWaveVelocity), "m/s"),
                     new Tuple<string, string, string>("Fracture Index", FormatValue(currentRecord.FractureIndex), ""),
-                    new Tuple<string, string, string>("In-Situ Crack Velocity", FormatValue(currentRecord.InSituCrackVelocity), "m/s"),
                     new Tuple<string, string, string>("Static Tensile", FormatValue(currentRecord.StaticTensile), "MPa"),
                     new Tuple<string, string, string>("Static Compressive", FormatValue(currentRecord.StaticCompressive), "MPa"),
                     new Tuple<string, string, string>("Dynamic Tensile", FormatValue(currentRecord.DynamicTensile), "MPa"),
@@ -3561,36 +3568,68 @@ namespace RockOrePropertiesDatabase
 
         /// <summary>
         /// Opens the help documentation when the Help button is clicked
+        /// Uses the up-to-date DrExplain help files from the Help folder
         /// </summary>
         private void btnHelp_Click(object sender, EventArgs e)
         {
             try
             {
-                // Path to the help index file (compiled/exported help)
+                // Path to the help index file (DrExplain compiled/exported help)
                 string helpPath = Path.Combine(Application.StartupPath, "Help", "index.htm");
 
                 // Check if help file exists
                 if (File.Exists(helpPath))
                 {
+                    // Get help file timestamp for verification
+                    FileInfo helpFileInfo = new FileInfo(helpPath);
+                    DateTime lastModified = helpFileInfo.LastWriteTime;
+
                     // Open the help file in the default browser
                     System.Diagnostics.Process.Start(helpPath);
+
+                    // Optional: Show confirmation in status or debug (uncomment if needed)
+                    // MessageBox.Show(
+                    //     $"Opening Help Documentation\n\n" +
+                    //     $"Help File: {helpPath}\n" +
+                    //     $"Last Updated: {lastModified:yyyy-MM-dd HH:mm:ss}",
+                    //     "Help",
+                    //     MessageBoxButtons.OK,
+                    //     MessageBoxIcon.Information);
                 }
                 else
                 {
                     // Help file not found, show error message with helpful guidance
                     MessageBox.Show(
-                        $"Help file not found at:\n{helpPath}\n\n" +
-                        "Please ensure the Help folder is in the application directory.\n\n" +
-                        "If you're using DrExplain, export the compiled help to the Help\\ folder.",
+                        $"❌ Help File Not Found\n\n" +
+                        $"Expected Location:\n{helpPath}\n\n" +
+                        "📁 Please ensure the Help folder exists in the application directory.\n\n" +
+                        "💡 If you're developing with DrExplain:\n" +
+                        "   1. Export/compile your help project\n" +
+                        "   2. Copy all files to the Help\\ folder\n" +
+                        "   3. Rebuild the application\n\n" +
+                        "The PostBuildEvent will automatically copy Help files to the output directory.",
                         "Help Not Available",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                 }
             }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // No default program associated with .htm files
+                MessageBox.Show(
+                    "⚠️ Cannot Open Help File\n\n" +
+                    "No default program is associated with HTML files (.htm).\n\n" +
+                    "Please set a default web browser in Windows settings.",
+                    "No Default Browser",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Error opening help file:\n{ex.Message}",
+                    $"❌ Error Opening Help File\n\n" +
+                    $"Error: {ex.Message}\n\n" +
+                    $"Help Path: {Path.Combine(Application.StartupPath, "Help", "index.htm")}",
                     "Help Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -3599,14 +3638,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtInSituCompressive_TextChanged(object sender, EventArgs e)
         {
-            // Calculate In-Situ Crack Velocity when In-Situ Compressive changes
-            TryCalculateInSituCrackVelocity();
         }
 
         private void txtInSituTensile_TextChanged(object sender, EventArgs e)
         {
-            // Calculate In-Situ Crack Velocity when In-Situ Tensile changes
-            TryCalculateInSituCrackVelocity();
         }
 
         private void lblStaticTensile_Click(object sender, EventArgs e)

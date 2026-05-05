@@ -1,7 +1,7 @@
 DR_EXPLAIN = DR_EXPLAIN || {};
 DR_EXPLAIN.searchIndex = DR_EXPLAIN.searchIndex || {};
 DR_EXPLAIN.searchIndex["\u0030"] = [
-	{ "s": "0", "p": [9, 6, 3, 5, 7, 8, 11] },
+	{ "s": "0", "p": [6, 9, 3, 5, 7, 8, 11] },
 	{ "s": "0-20", "p": [3] },
 	{ "s": "0.001826", "p": [6] },
 	{ "s": "0.003047", "p": [6] },

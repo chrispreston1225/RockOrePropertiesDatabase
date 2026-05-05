@@ -10,7 +10,6 @@ DR_EXPLAIN.searchIndex["\u004e"] = [
 	{ "s": "NAMING", "p": [3] },
 	{ "s": "NATURE", "p": [12] },
 	{ "s": "NAVY", "p": [3] },
-	{ "s": "NEAR", "p": [7] },
 	{ "s": "NEED", "p": [7, 6, 3] },
 	{ "s": "NEEDED", "p": [2, 10, 4] },
 	{ "s": "NEGATIVE", "p": [3] },

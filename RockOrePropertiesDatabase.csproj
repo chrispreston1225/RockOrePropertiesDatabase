@@ -95,6 +95,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CreateTemplateDb.cs" />
     <Compile Include="CustomProgressBar.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -126,6 +127,7 @@
     <Compile Include="RockEstimateResults.Designer.cs">
       <DependentUpon>RockEstimateResults.cs</DependentUpon>
     </Compile>
+    <Compile Include="RockPropertyAI.cs" />
     <Compile Include="RockTypeEstimator.cs" />
     <Compile Include="XtraUserControl1.cs">
       <SubType>UserControl</SubType>
@@ -157,10 +159,19 @@
     <EmbeddedResource Include="RMRCorrelationResults.resx">
       <DependentUpon>RMRCorrelationResults.cs</DependentUpon>
     </EmbeddedResource>
+    <None Include="AddDatabaseToProject.ps1" />
+    <None Include="AI_RECOMMENDATION_GUIDE.md" />
     <None Include="BuildInstaller.bat" />
     <None Include="BuildInstaller.ps1" />
+    <None Include="BuildInstallerWait.bat" />
+    <None Include="BuildInstallerWithDB.ps1" />
+    <None Include="BuildWithHelp.ps1" />
     <None Include="COMMIT_SUCCESS_SUMMARY.md" />
     <None Include="CopyHelpFiles.bat" />
+    <None Include="CreateTemplateDatabase.ps1" />
+    <None Include="DATABASE_FILES_DOCUMENTATION.md" />
+    <None Include="DATABASE_INCLUSION_COMPLETE.md" />
+    <None Include="DYNAMIC_COMPRESSIVE_EQUATION_UPDATE.md" />
     <None Include="EXCEL_AUTO_DETECT_FEATURE.md" />
     <None Include="EXCEL_EXPORT_IMPROVEMENTS.md" />
     <None Include="EXCEL_FONT_UPDATE.md" />
@@ -173,6 +184,7 @@
     <None Include="Help\README.md" />
     <None Include="HELP_BUTTON_IMPLEMENTATION.md" />
     <None Include="HELP_FILES_FIX.md" />
+    <None Include="HELP_FILES_IN_INSTALLER_COMPLETE.md" />
     <None Include="HELP_FIX_SUMMARY.md" />
     <None Include="Help_Source\FORMULA_REFERENCE.md" />
     <None Include="Help_Source\NEW_CONTENT_SUMMARY.md" />
@@ -180,6 +192,12 @@
     <None Include="Help_Source\UPDATE_GUIDE.md" />
     <None Include="HELP_SYSTEM_COMPLETE.md" />
     <None Include="HELP_SYSTEM_STATUS.md" />
+    <None Include="HELP_SYSTEM_VERIFIED.md" />
+    <None Include="Installer\BuildInstaller.ps1" />
+    <None Include="Installer\INNO_SETUP_GUIDE.md" />
+    <None Include="Installer\INSTALLER_BUILD_SUCCESS.md" />
+    <None Include="Installer\README.md" />
+    <None Include="INSTALLER_BUILD_COMPLETE.md" />
     <None Include="INSTALLER_COMPLETE_GUIDE.md" />
     <None Include="INSTALLER_CREATION_SUMMARY.md" />
     <None Include="INSTALLER_README.md" />
@@ -194,7 +212,10 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="RELEASE_v2.0_SUCCESS.md" />
+    <None Include="TEMPLATE_DATABASE_INSTRUCTIONS.md" />
     <None Include="TEXTBOX_FIX_SUMMARY.md" />
+    <None Include="UPDATE_BUTTON_DOCUMENTATION.md" />
     <None Include="USER_GUIDE.md" />
   </ItemGroup>
   <ItemGroup>
@@ -202,6 +223,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="AEGIS.ico" />
+    <Content Include="Installer\RockOrePropertiesDatabase.iss" />
+    <Content Include="INSTALLER_README.txt" />
+    <Content Include="LICENSE.txt" />
     <Content Include="RockOrePropertiesDatabase_Setup.iss" />
     <Content Include="setup.iss" />
   </ItemGroup>

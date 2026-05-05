@@ -30,14 +30,10 @@ DR_EXPLAIN.searchIndex["\u0048"] = [
 	{ "s": "HIGHLIGHTING", "p": [5] },
 	{ "s": "HIGHLIGHTS", "p": [11, 3, 2] },
 	{ "s": "HISTORY", "p": [3] },
-	{ "s": "HOLE", "p": [7] },
 	{ "s": "HOMOGENEOUS", "p": [7] },
-	{ "s": "HOW", "p": [4, 11, 9, 5] },
+	{ "s": "HOW", "p": [4, 11, 5] },
 	{ "s": "HOW_TO_USE", "p": [3] },
 	{ "s": "HOW_TO_USE.HTM", "p": [3] },
 	{ "s": "HTM", "p": [3] },
-	{ "s": "HTTPS", "p": [3] },
-	{ "s": "HTTPS://GITHUB.COM/CHRISPRESTON1225/ROCKOREPROPERTIESDATABASE_01032026", "p": [3] },
-	{ "s": "HUB", "p": [11, 10, 8, 2] },
-	{ "s": "HUNDREDS", "p": [7] }
+	{ "s": "HUB", "p": [11, 10, 8, 2] }
 ];

@@ -18,7 +18,7 @@ DR_EXPLAIN.searchIndex.prefixes = [
 	{ "fileName": "0xu0045.js", "first": "E", "last": "EΝ" },
 	{ "fileName": "0xu0046.js", "first": "F2", "last": "FUZZY" },
 	{ "fileName": "0xu0047.js", "first": "G", "last": "GUIDE" },
-	{ "fileName": "0xu0048.js", "first": "HANDLER", "last": "HUNDREDS" },
+	{ "fileName": "0xu0048.js", "first": "HANDLER", "last": "HUB" },
 	{ "fileName": "0xu0049.js", "first": "ID", "last": "ITS" },
 	{ "fileName": "0xu004a.js", "first": "J", "last": "JUST" },
 	{ "fileName": "0xu004b.js", "first": "K", "last": "KNOWN" },

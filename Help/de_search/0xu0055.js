@@ -2,7 +2,6 @@ DR_EXPLAIN = DR_EXPLAIN || {};
 DR_EXPLAIN.searchIndex = DR_EXPLAIN.searchIndex || {};
 DR_EXPLAIN.searchIndex["\u0055"] = [
 	{ "s": "UCS", "p": [9, 3] },
-	{ "s": "UI", "p": [3] },
 	{ "s": "ULTIMATE", "p": [9] },
 	{ "s": "UNDER", "p": [9] },
 	{ "s": "UNDERSTANDING", "p": [10] },
@@ -21,8 +20,8 @@ DR_EXPLAIN.searchIndex["\u0055"] = [
 	{ "s": "UPDATING", "p": [11, 6] },
 	{ "s": "UPPERCASE", "p": [4, 3] },
 	{ "s": "USAGE", "p": [10, 7, 6, 5, 4, 9, 2] },
-	{ "s": "USE", "p": [3, 7, 5, 10, 9, 11] },
-	{ "s": "USED", "p": [10, 6, 3, 12, 9, 5, 4, 7] },
+	{ "s": "USE", "p": [3, 5, 7, 10, 9, 11] },
+	{ "s": "USED", "p": [10, 6, 12, 9, 5, 4, 3, 7] },
 	{ "s": "USEFUL", "p": [7, 6, 10, 9] },
 	{ "s": "USER", "p": [11, 3, 10, 9, 6, 2, 12, 7, 1] },
 	{ "s": "USERS", "p": [11] },

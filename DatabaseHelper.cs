@@ -16,6 +16,26 @@ namespace RockOrePropertiesDatabase
             string appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RockOrePropertiesDatabase");
             Directory.CreateDirectory(appDataPath);
             dbPath = Path.Combine(appDataPath, "RockData.db");
+
+            // Copy database from installation directory if user database doesn't exist
+            if (!File.Exists(dbPath))
+            {
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+
+                // Try RockData.db first, then fall back to RockData_Template.db
+                string rockDataPath = Path.Combine(baseDir, "RockData.db");
+                string templateDbPath = Path.Combine(baseDir, "RockData_Template.db");
+
+                if (File.Exists(rockDataPath))
+                {
+                    File.Copy(rockDataPath, dbPath, false);
+                }
+                else if (File.Exists(templateDbPath))
+                {
+                    File.Copy(templateDbPath, dbPath, false);
+                }
+            }
+
             connectionString = $"Data Source={dbPath};Version=3;";
             InitializeDatabase();
         }
@@ -44,7 +64,6 @@ namespace RockOrePropertiesDatabase
                         DynamicPWaveVelocity REAL,
                         DynamicSWaveVelocity REAL,
                         FractureIndex REAL,
-                        InSituCrackVelocity REAL,
                         StaticTensile REAL,
                         StaticCompressive REAL,
                         DynamicTensile REAL,
@@ -122,8 +141,8 @@ namespace RockOrePropertiesDatabase
                         GeologyDensity, RMR, RQD, SpecificDensity, JRC,
                         DynamicYoungsModulus, DynamicBulkModulus, DynamicShearModulus,
                         DynamicPoissonsRatio, DynamicPWaveVelocity, DynamicSWaveVelocity,
-                        FractureIndex, InSituCrackVelocity,
-                        StaticTensile, StaticCompressive, DynamicTensile, 
+                        FractureIndex,
+                        StaticTensile, StaticCompressive, DynamicTensile,
                         DynamicCompressive, InSituTensile, InSituCompressive,
                         DateCreated, DateModified
                     ) VALUES (
@@ -131,7 +150,7 @@ namespace RockOrePropertiesDatabase
                         @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC,
                         @DynamicYoungsModulus, @DynamicBulkModulus, @DynamicShearModulus,
                         @DynamicPoissonsRatio, @DynamicPWaveVelocity, @DynamicSWaveVelocity,
-                        @FractureIndex, @InSituCrackVelocity,
+                        @FractureIndex,
                         @StaticTensile, @StaticCompressive, @DynamicTensile,
                         @DynamicCompressive, @InSituTensile, @InSituCompressive,
                         @DateCreated, @DateModified
@@ -162,7 +181,7 @@ namespace RockOrePropertiesDatabase
                         DynamicYoungsModulus = @DynamicYoungsModulus, DynamicBulkModulus = @DynamicBulkModulus,
                         DynamicShearModulus = @DynamicShearModulus, DynamicPoissonsRatio = @DynamicPoissonsRatio,
                         DynamicPWaveVelocity = @DynamicPWaveVelocity, DynamicSWaveVelocity = @DynamicSWaveVelocity,
-                        FractureIndex = @FractureIndex, InSituCrackVelocity = @InSituCrackVelocity,
+                        FractureIndex = @FractureIndex,
                         StaticTensile = @StaticTensile, StaticCompressive = @StaticCompressive,
                         DynamicTensile = @DynamicTensile, DynamicCompressive = @DynamicCompressive,
                         InSituTensile = @InSituTensile, InSituCompressive = @InSituCompressive,
@@ -240,6 +259,89 @@ namespace RockOrePropertiesDatabase
             return null;
         }
 
+        /// <summary>
+        /// Checks if a record with the same Rock Name already exists in the database.
+        /// Optionally checks other key fields to determine if it's truly a duplicate.
+        /// </summary>
+        /// <param name="rockName">Rock/Ore name to check</param>
+        /// <param name="alias">Optional alias to check</param>
+        /// <returns>True if a duplicate exists, false otherwise</returns>
+        public bool CheckDuplicateExists(string rockName, string alias = null)
+        {
+            using (SQLiteConnection conn = new SQLiteConnection(connectionString))
+            {
+                conn.Open();
+                string query = @"
+                    SELECT COUNT(*) 
+                    FROM RockData 
+                    WHERE LOWER(TRIM(RockName)) = LOWER(TRIM(@RockName))";
+
+                // If alias is provided, also check for alias match
+                if (!string.IsNullOrWhiteSpace(alias))
+                {
+                    query += " OR LOWER(TRIM(Alias)) = LOWER(TRIM(@Alias))";
+                }
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@RockName", rockName ?? "");
+                    if (!string.IsNullOrWhiteSpace(alias))
+                    {
+                        cmd.Parameters.AddWithValue("@Alias", alias);
+                    }
+
+                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+                    return count > 0;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets existing records that match the given Rock Name or Alias.
+        /// </summary>
+        /// <param name="rockName">Rock/Ore name to search</param>
+        /// <param name="alias">Optional alias to search</param>
+        /// <returns>List of matching records</returns>
+        public List<RockData> FindDuplicates(string rockName, string alias = null)
+        {
+            List<RockData> duplicates = new List<RockData>();
+
+            using (SQLiteConnection conn = new SQLiteConnection(connectionString))
+            {
+                conn.Open();
+                string query = @"
+                    SELECT * 
+                    FROM RockData 
+                    WHERE LOWER(TRIM(RockName)) = LOWER(TRIM(@RockName))";
+
+                if (!string.IsNullOrWhiteSpace(alias))
+                {
+                    query += " OR LOWER(TRIM(Alias)) = LOWER(TRIM(@Alias))";
+                }
+
+                query += " ORDER BY DateModified DESC";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@RockName", rockName ?? "");
+                    if (!string.IsNullOrWhiteSpace(alias))
+                    {
+                        cmd.Parameters.AddWithValue("@Alias", alias);
+                    }
+
+                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            duplicates.Add(ReadRockData(reader));
+                        }
+                    }
+                }
+            }
+
+            return duplicates;
+        }
+
         private void AddParameters(SQLiteCommand cmd, RockData data)
         {
             cmd.Parameters.AddWithValue("@RockName", data.RockName ?? (object)DBNull.Value);
@@ -260,7 +362,6 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@DynamicPWaveVelocity", data.DynamicPWaveVelocity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicSWaveVelocity", data.DynamicSWaveVelocity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@FractureIndex", data.FractureIndex ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@InSituCrackVelocity", data.InSituCrackVelocity ?? (object)DBNull.Value);
 
             cmd.Parameters.AddWithValue("@StaticTensile", data.StaticTensile ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@StaticCompressive", data.StaticCompressive ?? (object)DBNull.Value);
@@ -296,7 +397,6 @@ namespace RockOrePropertiesDatabase
                 DynamicPWaveVelocity = reader.IsDBNull(reader.GetOrdinal("DynamicPWaveVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicPWaveVelocity")),
                 DynamicSWaveVelocity = reader.IsDBNull(reader.GetOrdinal("DynamicSWaveVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicSWaveVelocity")),
                 FractureIndex = reader.IsDBNull(reader.GetOrdinal("FractureIndex")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("FractureIndex")),
-                InSituCrackVelocity = reader.IsDBNull(reader.GetOrdinal("InSituCrackVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("InSituCrackVelocity")),
 
                 StaticTensile = reader.IsDBNull(reader.GetOrdinal("StaticTensile")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("StaticTensile")),
                 StaticCompressive = reader.IsDBNull(reader.GetOrdinal("StaticCompressive")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("StaticCompressive")),

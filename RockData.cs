@@ -27,8 +27,7 @@ namespace RockOrePropertiesDatabase
         public double? DynamicPWaveVelocity { get; set; }
         public double? DynamicSWaveVelocity { get; set; }
         public double? FractureIndex { get; set; }
-        public double? InSituCrackVelocity { get; set; }
-        
+
         // Local Strengths
         public double? StaticTensile { get; set; }
         public double? StaticCompressive { get; set; }
