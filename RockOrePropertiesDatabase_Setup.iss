@@ -3,7 +3,7 @@
 ; Generated for x64 architecture
 
 #define MyAppName "Rock Ore Properties Database"
-#define MyAppVersion "2.0.1"
+#define MyAppVersion "2.0.2"
 #define MyAppPublisher "Chris Preston P.Eng., MCP"
 #define MyAppExeName "RockOrePropertiesDatabase.exe"
 #define MyAppURL "https://github.com/chrispreston1225/RockOrePropertiesDatabase_01032026"
