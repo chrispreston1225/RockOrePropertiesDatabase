@@ -1169,11 +1169,22 @@ namespace RockOrePropertiesDatabase
 
         private void btnClearVelocity_Click(object sender, EventArgs e)
         {
-            txtPWaveVelocity.Clear();
-            txtSWaveVelocity.Clear();
-            txtVelocityDensity.Clear();
-            resultsData.Clear();
-            txtPWaveVelocity.Focus();
+            DialogResult result = MessageBox.Show(
+                "Do you want to clear all fields in the Calculate Modulus from Wave Velocities section?",
+                "Confirm Clear",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                // User clicked Yes - clear all textboxes
+                txtPWaveVelocity.Clear();
+                txtSWaveVelocity.Clear();
+                txtVelocityDensity.Clear();
+                resultsData.Clear();
+                txtPWaveVelocity.Focus();
+            }
+            // If No, do nothing and return without clearing
         }
 
         private void btnCopyToClipboard_Click(object sender, EventArgs e)
@@ -1186,28 +1197,66 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                StringBuilder sb = new StringBuilder();
+                // Build plain text version
+                StringBuilder plainText = new StringBuilder();
+
+                // Build RTF version with MS Sans Serif 9pt, regular, black
+                StringBuilder rtf = new StringBuilder();
+
+                // RTF header with MS Sans Serif font definition
+                rtf.AppendLine(@"{\rtf1\ansi\deff0");
+                rtf.AppendLine(@"{\fonttbl{\f0\fswiss\fcharset0 MS Sans Serif;}}");
+                rtf.AppendLine(@"{\colortbl;\red0\green0\blue0;}"); // Black color
+                rtf.AppendLine(@"\f0\fs18\cf1"); // Font 0, size 18 half-points (9pt), color 1 (black)
+
+                // Build both plain text and RTF content
                 foreach (ResultRow row in resultsData)
                 {
                     if (!string.IsNullOrEmpty(row.Parameters))
                     {
-                        sb.Append(row.Parameters);
+                        string line = row.Parameters;
+
                         if (!string.IsNullOrEmpty(row.Values))
                         {
-                            sb.Append(" ");
-                            sb.Append(row.Values);
+                            line += " " + row.Values;
                         }
                         if (!string.IsNullOrEmpty(row.Units))
                         {
-                            sb.Append(" ");
-                            sb.Append(row.Units);
+                            line += " " + row.Units;
                         }
-                        sb.AppendLine();
+
+                        // Add to plain text
+                        plainText.AppendLine(line);
+
+                        // Add to RTF (escape special RTF characters)
+                        string rtfLine = line
+                            .Replace("\\", "\\\\")
+                            .Replace("{", "\\{")
+                            .Replace("}", "\\}")
+                            .Replace("\n", "\\line ");
+
+                        rtf.AppendLine(rtfLine + @"\line");
                     }
                 }
 
-                Clipboard.SetText(sb.ToString());
-                MessageBox.Show("Results copied to clipboard successfully.", "Copy Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // Close RTF document
+                rtf.AppendLine(@"}");
+
+                // Create DataObject to hold both plain text and RTF formats
+                DataObject dataObject = new DataObject();
+                dataObject.SetData(DataFormats.Text, plainText.ToString());
+                dataObject.SetData(DataFormats.Rtf, rtf.ToString());
+
+                // Set to clipboard with both formats
+                Clipboard.SetDataObject(dataObject, true);
+
+                MessageBox.Show(
+                    "Results copied to clipboard successfully.\n\n" +
+                    "Format: MS Sans Serif 9pt, Regular, Black\n\n" +
+                    "You can now paste into any document (Word, Excel, etc.)",
+                    "Copy Successful",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -1363,6 +1412,9 @@ namespace RockOrePropertiesDatabase
                 {
                     int id = Convert.ToInt32(cboSavedRecords.SelectedValue);
                     LoadRecord(id);
+
+                    // Trigger calculations to populate gridview after loading record
+                    TriggerCalculationsFromLoadedRecord();
                 }
                 catch (Exception ex)
                 {
@@ -1377,6 +1429,45 @@ namespace RockOrePropertiesDatabase
                 {
                     ClearAllFields();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Triggers wave velocity and modulus calculations to populate the gridview
+        /// when a record is loaded from the combobox.
+        /// </summary>
+        private void TriggerCalculationsFromLoadedRecord()
+        {
+            // Check if we have enough data from the loaded record to perform calculations
+            bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
+            bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
+            bool hasPWaveVelocity = double.TryParse(txtDynamicPWaveVelocity.Text, out double pWaveVelocity) && pWaveVelocity > 0;
+            bool hasSWaveVelocity = double.TryParse(txtDynamicSWaveVelocity.Text, out double sWaveVelocity) && sWaveVelocity > 0;
+            bool hasDensity = double.TryParse(txtGeologyDensity.Text, out double density) && density > 0;
+
+            // If we have Young's Modulus, Poisson's Ratio, and Density from the loaded record,
+            // trigger the wave velocity calculation (which populates gridview)
+            if (hasYoungsModulus && hasPoissonsRatio && hasDensity)
+            {
+                // Populate the Calculate Wave Velocities section inputs
+                txtYoungsModulus.Text = youngsModulus.ToString("F2");
+                txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtDensity.Text = density.ToString("F2");
+
+                // Trigger the calculation which populates the gridview
+                btnCalculate_Click(this, EventArgs.Empty);
+            }
+            // Alternatively, if we have P-Wave, S-Wave velocities and Density,
+            // trigger the modulus calculation from velocities
+            else if (hasPWaveVelocity && hasSWaveVelocity && hasDensity)
+            {
+                // Populate the Calculate Modulus from Wave Velocities section inputs
+                txtPWaveVelocity.Text = pWaveVelocity.ToString("F2");
+                txtSWaveVelocity.Text = sWaveVelocity.ToString("F2");
+                txtVelocityDensity.Text = density.ToString("F2");
+
+                // Trigger the calculation which populates the gridview
+                btnCalculateFromVelocity_Click(this, EventArgs.Empty);
             }
         }
 
@@ -3248,18 +3339,21 @@ namespace RockOrePropertiesDatabase
                 currentStep = "Formatting headers";
                 UpdateProgress(45, "Formatting headers...");
 
-                // Format header row - Set font to Calibri 10pt Bold (only headers are bold)
+                // Format header row - Set font to Aptos Display 11pt Bold Black
                 object headerRange = GetRange(worksheet, 1, 1, 1, 4);
                 object headerFont = headerRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, headerRange, null);
 
                 currentStep = "Setting header font name";
-                headerFont.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, headerFont, new object[] { "Calibri" });
+                headerFont.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, headerFont, new object[] { "Aptos Display" });
 
                 currentStep = "Setting header font size";
-                headerFont.GetType().InvokeMember("Size", BindingFlags.SetProperty, null, headerFont, new object[] { 10.0 });
+                headerFont.GetType().InvokeMember("Size", BindingFlags.SetProperty, null, headerFont, new object[] { 11.0 });
 
                 currentStep = "Setting header font bold";
                 headerFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, headerFont, new object[] { true });
+
+                currentStep = "Setting header font color to black";
+                headerFont.GetType().InvokeMember("Color", BindingFlags.SetProperty, null, headerFont, new object[] { System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.Black) });
 
                 currentStep = "Setting header background color";
                 object headerInterior = headerRange.GetType().InvokeMember("Interior", BindingFlags.GetProperty, null, headerRange, null);
@@ -3302,18 +3396,21 @@ namespace RockOrePropertiesDatabase
                 currentStep = "Formatting data cells";
                 UpdateProgress(85, "Formatting parameters...");
 
-                // Format all data cells (columns 1, 2, 3, and 4) with Calibri 10pt regular (NO bold)
+                // Format all data cells (columns 1, 2, 3, and 4) with Aptos Display 11pt regular Black
                 object allDataRange = GetRange(worksheet, 2, 1, row - 1, 4);
                 object allDataFont = allDataRange.GetType().InvokeMember("Font", BindingFlags.GetProperty, null, allDataRange, null);
 
                 currentStep = "Setting data font name";
-                allDataFont.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, allDataFont, new object[] { "Calibri" });
+                allDataFont.GetType().InvokeMember("Name", BindingFlags.SetProperty, null, allDataFont, new object[] { "Aptos Display" });
 
                 currentStep = "Setting data font size";
-                allDataFont.GetType().InvokeMember("Size", BindingFlags.SetProperty, null, allDataFont, new object[] { 10.0 });
+                allDataFont.GetType().InvokeMember("Size", BindingFlags.SetProperty, null, allDataFont, new object[] { 11.0 });
 
                 currentStep = "Setting data font to regular (not bold)";
                 allDataFont.GetType().InvokeMember("Bold", BindingFlags.SetProperty, null, allDataFont, new object[] { false });
+
+                currentStep = "Setting data font color to black";
+                allDataFont.GetType().InvokeMember("Color", BindingFlags.SetProperty, null, allDataFont, new object[] { System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.Black) });
 
                 Marshal.ReleaseComObject(allDataFont);
                 Marshal.ReleaseComObject(allDataRange);
