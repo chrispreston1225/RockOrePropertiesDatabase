@@ -161,6 +161,9 @@
     </EmbeddedResource>
     <None Include="AddDatabaseToProject.ps1" />
     <None Include="AI_RECOMMENDATION_GUIDE.md" />
+    <None Include="AUTO_UNINSTALL_FEATURE_v2.1.0.md" />
+    <None Include="AUTO_UNINSTALL_TROUBLESHOOTING_v2.1.1.md" />
+    <None Include="BuildCompleteInstaller.bat" />
     <None Include="BuildInstaller.bat" />
     <None Include="BuildInstaller.ps1" />
     <None Include="BuildInstallerWait.bat" />
@@ -169,8 +172,10 @@
     <None Include="COMMIT_SUCCESS_SUMMARY.md" />
     <None Include="CopyHelpFiles.bat" />
     <None Include="CreateTemplateDatabase.ps1" />
+    <None Include="DATABASE_DEPLOYMENT_GUIDE_v2.0.6.md" />
     <None Include="DATABASE_FILES_DOCUMENTATION.md" />
     <None Include="DATABASE_INCLUSION_COMPLETE.md" />
+    <None Include="DATABASE_INCLUSION_FIXED_v2.0.5.md" />
     <None Include="DYNAMIC_COMPRESSIVE_EQUATION_UPDATE.md" />
     <None Include="EXCEL_AUTO_DETECT_FEATURE.md" />
     <None Include="EXCEL_EXPORT_IMPROVEMENTS.md" />
@@ -216,6 +221,7 @@
     <None Include="RELEASE_v2.0_SUCCESS.md" />
     <None Include="TEMPLATE_DATABASE_INSTRUCTIONS.md" />
     <None Include="TEXTBOX_FIX_SUMMARY.md" />
+    <None Include="UNSAVED_CHANGES_BEHAVIOR.md" />
     <None Include="UPDATE_BUTTON_DOCUMENTATION.md" />
     <None Include="USER_GUIDE.md" />
   </ItemGroup>

@@ -26,18 +26,135 @@ namespace RockOrePropertiesDatabase
                 string rockDataPath = Path.Combine(baseDir, "RockData.db");
                 string templateDbPath = Path.Combine(baseDir, "RockData_Template.db");
 
+                bool databaseCopied = false;
+
                 if (File.Exists(rockDataPath))
                 {
-                    File.Copy(rockDataPath, dbPath, false);
+                    try
+                    {
+                        File.Copy(rockDataPath, dbPath, false);
+                        databaseCopied = true;
+                        System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Copied RockData.db from {rockDataPath} to {dbPath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Error copying RockData.db: {ex.Message}");
+                    }
                 }
-                else if (File.Exists(templateDbPath))
+
+                if (!databaseCopied && File.Exists(templateDbPath))
                 {
-                    File.Copy(templateDbPath, dbPath, false);
+                    try
+                    {
+                        File.Copy(templateDbPath, dbPath, false);
+                        databaseCopied = true;
+                        System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Copied RockData_Template.db from {templateDbPath} to {dbPath}");
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Error copying RockData_Template.db: {ex.Message}");
+                    }
                 }
+
+                if (!databaseCopied)
+                {
+                    // Log the paths we checked for debugging
+                    System.Diagnostics.Debug.WriteLine($"DatabaseHelper: WARNING - No database file found!");
+                    System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Checked for RockData.db at: {rockDataPath}");
+                    System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Checked for RockData_Template.db at: {templateDbPath}");
+                    System.Diagnostics.Debug.WriteLine($"DatabaseHelper: BaseDir = {baseDir}");
+
+                    // Show message to user
+                    System.Windows.Forms.MessageBox.Show(
+                        $"Warning: Database files not found in installation directory.\n\n" +
+                        $"Expected location: {baseDir}\n\n" +
+                        $"Looking for:\n" +
+                        $"  - RockData.db\n" +
+                        $"  - RockData_Template.db\n\n" +
+                        $"A new empty database will be created at:\n{dbPath}",
+                        "Database Not Found",
+                        System.Windows.Forms.MessageBoxButtons.OK,
+                        System.Windows.Forms.MessageBoxIcon.Warning);
+                }
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Using existing database at {dbPath}");
             }
 
             connectionString = $"Data Source={dbPath};Version=3;";
             InitializeDatabase();
+
+            // DIAGNOSTIC: Verify database has records
+            VerifyDatabaseContents();
+        }
+
+        private void VerifyDatabaseContents()
+        {
+            try
+            {
+                using (SQLiteConnection conn = new SQLiteConnection(connectionString))
+                {
+                    conn.Open();
+                    string countQuery = "SELECT COUNT(*) FROM RockData";
+                    using (SQLiteCommand cmd = new SQLiteCommand(countQuery, conn))
+                    {
+                        int recordCount = Convert.ToInt32(cmd.ExecuteScalar());
+                        System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Database verification - Found {recordCount} records in RockData table");
+
+                        if (recordCount == 0)
+                        {
+                            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                            string rockDataPath = Path.Combine(baseDir, "RockData.db");
+                            string templateDbPath = Path.Combine(baseDir, "RockData_Template.db");
+
+                            System.Diagnostics.Debug.WriteLine($"DatabaseHelper: WARNING - Database is EMPTY!");
+                            System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Database location: {dbPath}");
+
+                            // Check if source files exist in install directory
+                            bool sourceExists = File.Exists(rockDataPath);
+                            bool templateExists = File.Exists(templateDbPath);
+
+                            System.Diagnostics.Debug.WriteLine($"DatabaseHelper: RockData.db exists in install dir: {sourceExists}");
+                            System.Diagnostics.Debug.WriteLine($"DatabaseHelper: RockData_Template.db exists in install dir: {templateExists}");
+
+                            // Show detailed error to user
+                            string message = $"DATABASE IS EMPTY - No Rock/Ore Records Found!\n\n" +
+                                           $"Current database location:\n{dbPath}\n\n" +
+                                           $"Installation directory:\n{baseDir}\n\n" +
+                                           $"Source files status:\n" +
+                                           $"  • RockData.db: {(sourceExists ? "EXISTS" : "NOT FOUND")}\n" +
+                                           $"  • RockData_Template.db: {(templateExists ? "EXISTS" : "NOT FOUND")}\n\n";
+
+                            if (sourceExists || templateExists)
+                            {
+                                message += "Database files exist in installation but appear to be empty.\n" +
+                                          "Please contact support with this information.";
+                            }
+                            else
+                            {
+                                message += "⚠️ DATABASE FILES NOT FOUND IN INSTALLATION FOLDER!\n\n" +
+                                          "This means the installer did not include the database files.\n" +
+                                          "The application cannot load saved rock/ore records.";
+                            }
+
+                            System.Windows.Forms.MessageBox.Show(
+                                message,
+                                "Database Empty - Critical Issue",
+                                System.Windows.Forms.MessageBoxButtons.OK,
+                                System.Windows.Forms.MessageBoxIcon.Error);
+                        }
+                        else
+                        {
+                            System.Diagnostics.Debug.WriteLine($"DatabaseHelper: ✓ Database verified OK with {recordCount} records");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Error verifying database: {ex.Message}");
+            }
         }
 
         private void InitializeDatabase()

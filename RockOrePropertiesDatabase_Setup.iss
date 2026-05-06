@@ -3,7 +3,7 @@
 ; Generated for x64 architecture
 
 #define MyAppName "Rock Ore Properties Database"
-#define MyAppVersion "2.0.2"
+#define MyAppVersion "2.1.1"
 #define MyAppPublisher "Chris Preston P.Eng., MCP"
 #define MyAppExeName "RockOrePropertiesDatabase.exe"
 #define MyAppURL "https://github.com/chrispreston1225/RockOrePropertiesDatabase_01032026"
@@ -55,8 +55,9 @@ Source: "bin\x64\Release\*.config"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\*.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\x64\*"; DestDir: "{app}\x64"; Flags: ignoreversion recursesubdirs
 Source: "bin\x64\Release\x86\*"; DestDir: "{app}\x86"; Flags: ignoreversion recursesubdirs
-Source: "RockData.db"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "RockData_Template.db"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+; Database files - REQUIRED (will fail build if missing)
+Source: "bin\x64\Release\RockData.db"; DestDir: "{app}"; Flags: ignoreversion
+Source: "bin\x64\Release\RockData_Template.db"; DestDir: "{app}"; Flags: ignoreversion
 ; DrExplain Help files
 Source: "bin\x64\Release\Help\*"; DestDir: "{app}\Help"; Flags: ignoreversion recursesubdirs createallsubdirs
 
@@ -70,15 +71,35 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
+// Helper function to convert boolean to string
+function BoolToStr(Value: Boolean): String;
+begin
+  if Value then
+    Result := 'True'
+  else
+    Result := 'False';
+end;
+
 // Check if application is already installed
 function IsAppInstalled(): Boolean;
 var
   UninstallKey: String;
+  FoundInLM: Boolean;
+  FoundInCU: Boolean;
 begin
   // Check if the application is registered in Windows Uninstall registry
   UninstallKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#SetupSetting("AppId")}_is1';
-  Result := RegKeyExists(HKEY_LOCAL_MACHINE, UninstallKey) or 
-            RegKeyExists(HKEY_CURRENT_USER, UninstallKey);
+
+  FoundInLM := RegKeyExists(HKEY_LOCAL_MACHINE, UninstallKey);
+  FoundInCU := RegKeyExists(HKEY_CURRENT_USER, UninstallKey);
+
+  Log('IsAppInstalled: Checking registry key: ' + UninstallKey);
+  Log('IsAppInstalled: Found in HKEY_LOCAL_MACHINE: ' + BoolToStr(FoundInLM));
+  Log('IsAppInstalled: Found in HKEY_CURRENT_USER: ' + BoolToStr(FoundInCU));
+
+  Result := FoundInLM or FoundInCU;
+
+  Log('IsAppInstalled: Result = ' + BoolToStr(Result));
 end;
 
 // Get the uninstaller path from registry
@@ -133,21 +154,30 @@ end;
 function InitializeSetup(): Boolean;
 var
   Response: Integer;
+  UninstallPath: String;
 begin
   Result := True;
+
+  // DEBUG: Log detection attempt
+  Log('InitializeSetup: Checking for previous installation...');
 
   // Check if app is already installed
   if IsAppInstalled() then
   begin
+    UninstallPath := GetUninstallerPath();
+    Log('InitializeSetup: Previous installation FOUND at: ' + UninstallPath);
+
     Response := MsgBox(
       'A previous version of ' + '{#MyAppName}' + ' is already installed.' + #13#10 + #13#10 +
+      '⚠️  IMPORTANT: To avoid installation issues, it is STRONGLY RECOMMENDED' + #13#10 +
+      'to uninstall the old version first.' + #13#10 + #13#10 +
       'What would you like to do?' + #13#10 + #13#10 +
-      'YES    = Uninstall the existing version first (RECOMMENDED)' + #13#10 +
-      'NO     = Install over the existing version' + #13#10 +
-      'CANCEL = Cancel installation' + #13#10 + #13#10 +
-      'Note: If you choose YES, the existing version will be removed before installing.',
+      '✓ YES    = Uninstall old version first (RECOMMENDED)' + #13#10 +
+      '   NO     = Install over existing version (may cause issues)' + #13#10 +
+      '   CANCEL = Cancel installation' + #13#10 + #13#10 +
+      'Note: Your saved rock/ore database will NOT be deleted.',
       mbConfirmation,
-      MB_YESNOCANCEL);
+      MB_YESNOCANCEL or MB_DEFBUTTON1);
 
     case Response of
       IDYES: 
@@ -155,17 +185,30 @@ begin
           // User wants to uninstall first
           if MsgBox(
             'The existing installation will now be removed.' + #13#10 + #13#10 +
-            'Your rock/ore database and saved files will NOT be deleted.' + #13#10 + #13#10 +
+            '✓ Your rock/ore database (AppData folder) will be PRESERVED' + #13#10 +
+            '✓ All saved records will remain intact' + #13#10 +
+            '✓ Only the program files will be removed' + #13#10 + #13#10 +
             'Click OK to continue with uninstallation.',
             mbInformation,
             MB_OKCANCEL) = IDOK then
           begin
+            // Show progress
+            MsgBox(
+              'Uninstalling previous version...' + #13#10 + #13#10 +
+              'This may take a few seconds. Please wait.',
+              mbInformation,
+              MB_OK);
+
             if not UninstallExistingVersion() then
             begin
               MsgBox(
                 'Failed to uninstall the existing version automatically.' + #13#10 + #13#10 +
-                'Please uninstall manually from Windows Settings > Apps & Features,' + #13#10 +
-                'then run this installer again.',
+                'Please uninstall manually:' + #13#10 +
+                '1. Open Windows Settings' + #13#10 +
+                '2. Go to Apps & Features' + #13#10 +
+                '3. Find "Rock Ore Properties Database"' + #13#10 +
+                '4. Click Uninstall' + #13#10 + #13#10 +
+                'Then run this installer again.',
                 mbError,
                 MB_OK);
               Result := False;
@@ -173,8 +216,9 @@ begin
             else
             begin
               MsgBox(
-                'Existing version has been successfully removed!' + #13#10 + #13#10 +
-                'Click Next to continue with the new installation.',
+                '✓ Previous version successfully removed!' + #13#10 + #13#10 +
+                'Your database and saved records are safe.' + #13#10 + #13#10 +
+                'Click Next to install the new version.',
                 mbInformation,
                 MB_OK);
             end;
@@ -189,9 +233,16 @@ begin
         begin
           // User wants to install over existing version
           MsgBox(
-            'The new version will be installed over the existing installation.' + #13#10 + #13#10 +
-            'Your settings and data will be preserved.' + #13#10 + #13#10 +
-            'Click Next to continue.',
+            '⚠️  WARNING: Installing over an existing version may cause issues!' + #13#10 + #13#10 +
+            'Possible problems:' + #13#10 +
+            '• Database files may not update properly' + #13#10 +
+            '• Old program files may conflict with new ones' + #13#10 +
+            '• Settings may not migrate correctly' + #13#10 + #13#10 +
+            'If you experience issues after installation, please:' + #13#10 +
+            '1. Uninstall the application' + #13#10 +
+            '2. Delete folder: C:\Program Files\Rock Ore Properties Database\' + #13#10 +
+            '3. Run this installer again' + #13#10 + #13#10 +
+            'Click OK to continue with installation over existing version.',
             mbInformation,
             MB_OK);
         end;
@@ -202,6 +253,11 @@ begin
           Result := False;
         end;
     end;
+  end
+  else
+  begin
+    // No previous installation found
+    Log('InitializeSetup: No previous installation detected. Proceeding with fresh install.');
   end;
 end;
 
