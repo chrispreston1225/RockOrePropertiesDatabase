@@ -19,6 +19,7 @@ namespace RockOrePropertiesDatabase
         private RockData currentRecord;
         private bool isUpdatingComboBox = false;
         private bool isUpdatingDensity = false;
+        private bool isLoadingRecord = false;
         private BindingList<ResultRow> resultsData;
 
         // Cached fonts to avoid creating new font objects on every cell formatting
@@ -191,9 +192,28 @@ namespace RockOrePropertiesDatabase
             // Check if there are unsaved changes
             if (HasUnsavedChanges())
             {
+                // Build the message with changed fields information
+                string message = "You have unsaved changes.\n\n";
+
+                // If editing an existing record, show which fields changed
+                if (currentRecord != null && currentRecord.Id > 0)
+                {
+                    List<string> changedFields = DetectChangedFields();
+                    if (changedFields.Count > 0)
+                    {
+                        message += "Changed fields:\n";
+                        foreach (string field in changedFields)
+                        {
+                            message += $"  • {field}\n";
+                        }
+                        message += "\n";
+                    }
+                }
+
+                message += "Would you like to save to the database before closing?";
+
                 DialogResult result = MessageBox.Show(
-                    "You have unsaved changes.\n\n" +
-                    "Would you like to save to the database before closing?",
+                    message,
                     "Unsaved Changes",
                     MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Warning);
@@ -275,7 +295,7 @@ namespace RockOrePropertiesDatabase
                 return true;
             }
 
-            // Check Geology and Structure
+            // Check Geology and Structure (exclude SpecificDensity as it may be calculated)
             if (!string.IsNullOrWhiteSpace(txtGeologyDensity.Text) ||
                 !string.IsNullOrWhiteSpace(txtRMR.Text) ||
                 !string.IsNullOrWhiteSpace(txtRQD.Text) ||
@@ -306,6 +326,9 @@ namespace RockOrePropertiesDatabase
             {
                 return true;
             }
+
+            // Note: We intentionally don't check txtDistance, txtDistanceToFace, and other
+            // calculated/default fields as they may have default values but don't represent user data entry
 
             return false;
         }
@@ -832,9 +855,9 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                if (density < 1500 || density > 3500)
+                if (density < 1500 || density > 4800)
                 {
-                    MessageBox.Show("Density must be between 1500 and 3500 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Density must be between 1500 and 4800 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtYoungsModulus.Clear();
                     txtPoissonsRatio.Clear();
                     txtDensity.Clear();
@@ -861,14 +884,14 @@ namespace RockOrePropertiesDatabase
                 double vp = Math.Sqrt(youngsModulusPa * (1 - poissonsRatio) / (density * (1 + poissonsRatio) * (1 - 2 * poissonsRatio)));
 
                 // Validate calculated wave velocities
-                if (vp < 2000 || vp > 7000)
+                if (vp < 2000 || vp > 7300)
                 {
-                    MessageBox.Show($"Calculated P-wave velocity ({vp:F2} m/s) is outside the expected range (2000-7000 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Calculated P-wave velocity ({vp:F2} m/s) is outside the expected range (2000-7300 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
-                if (vs < 1500 || vs > 5500)
+                if (vs < 1000 || vs > 5500)
                 {
-                    MessageBox.Show($"Calculated S-wave velocity ({vs:F2} m/s) is outside the expected range (1500-5500 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Calculated S-wave velocity ({vs:F2} m/s) is outside the expected range (1000-5500 m/s).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
                 // Propagate calculated velocities to the velocity input section
@@ -1026,23 +1049,23 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Validate ranges
-                if (vp < 2000 || vp > 7000)
+                if (vp < 2000 || vp > 7300)
                 {
-                    MessageBox.Show("P-Wave Velocity must be between 2000 and 7000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("P-Wave Velocity must be between 2000 and 7300 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtPWaveVelocity.Focus();
                     return;
                 }
 
-                if (vs < 1500 || vs > 5000)
+                if (vs < 1000 || vs > 5000)
                 {
-                    MessageBox.Show("S-Wave Velocity must be between 1500 and 5000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("S-Wave Velocity must be between 1000 and 5000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtSWaveVelocity.Focus();
                     return;
                 }
 
-                if (density < 1500 || density > 4000)
+                if (density < 1500 || density > 4800)
                 {
-                    MessageBox.Show("Density must be between 1500 and 4000 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Density must be between 1500 and 4800 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtVelocityDensity.Focus();
                     return;
                 }
@@ -1469,6 +1492,9 @@ namespace RockOrePropertiesDatabase
                 // Trigger the calculation which populates the gridview
                 btnCalculateFromVelocity_Click(this, EventArgs.Empty);
             }
+
+            // Reset the loading flag AFTER all calculations are complete
+            isLoadingRecord = false;
         }
 
         private void btnNewRecord_Click(object sender, EventArgs e)
@@ -1755,28 +1781,28 @@ namespace RockOrePropertiesDatabase
                 return changedFields;
 
             // Check Rock/Ore Information
-            if (txtRockName.Text != (currentRecord.RockName ?? ""))
+            if ((txtRockName.Text ?? "").Trim() != (currentRecord.RockName ?? "").Trim())
             {
                 changedFields.Add("Rock/Ore Name");
                 txtRockName.ForeColor = Color.Red;
                 txtRockName.Font = new Font(txtRockName.Font, FontStyle.Bold);
             }
 
-            if (txtAlias.Text != (currentRecord.Alias ?? ""))
+            if ((txtAlias.Text ?? "").Trim() != (currentRecord.Alias ?? "").Trim())
             {
                 changedFields.Add("Alias");
                 txtAlias.ForeColor = Color.Red;
                 txtAlias.Font = new Font(txtAlias.Font, FontStyle.Bold);
             }
 
-            if (txtRockType.Text != (currentRecord.RockType ?? ""))
+            if ((txtRockType.Text ?? "").Trim() != (currentRecord.RockType ?? "").Trim())
             {
                 changedFields.Add("Type");
                 txtRockType.ForeColor = Color.Red;
                 txtRockType.Font = new Font(txtRockType.Font, FontStyle.Bold);
             }
 
-            if (txtInfoSource.Text != (currentRecord.InfoSource ?? ""))
+            if ((txtInfoSource.Text ?? "").Trim() != (currentRecord.InfoSource ?? "").Trim())
             {
                 changedFields.Add("Information Source");
                 txtInfoSource.ForeColor = Color.Red;
@@ -1827,19 +1853,9 @@ namespace RockOrePropertiesDatabase
                 txtDynamicYoungsModulus.Font = new Font(txtDynamicYoungsModulus.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtDynamicBulkModulus.Text, currentRecord.DynamicBulkModulus, "F2"))
-            {
-                changedFields.Add("Dynamic Bulk Modulus");
-                txtDynamicBulkModulus.ForeColor = Color.Red;
-                txtDynamicBulkModulus.Font = new Font(txtDynamicBulkModulus.Font, FontStyle.Bold);
-            }
-
-            if (IsFieldChanged(txtDynamicShearModulus.Text, currentRecord.DynamicShearModulus, "F2"))
-            {
-                changedFields.Add("Dynamic Shear Modulus");
-                txtDynamicShearModulus.ForeColor = Color.Red;
-                txtDynamicShearModulus.Font = new Font(txtDynamicShearModulus.Font, FontStyle.Bold);
-            }
+            // NOTE: Dynamic Bulk Modulus and Dynamic Shear Modulus are calculated fields
+            // They are auto-calculated from Young's Modulus and Poisson's Ratio during btnCalculate
+            // Therefore they should NOT be flagged as user changes
 
             if (IsFieldChanged(txtDynamicPoissonsRatio.Text, currentRecord.DynamicPoissonsRatio, "F4"))
             {
@@ -1848,26 +1864,9 @@ namespace RockOrePropertiesDatabase
                 txtDynamicPoissonsRatio.Font = new Font(txtDynamicPoissonsRatio.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtDynamicPWaveVelocity.Text, currentRecord.DynamicPWaveVelocity, "F2"))
-            {
-                changedFields.Add("Dynamic P-Wave Velocity");
-                txtDynamicPWaveVelocity.ForeColor = Color.Red;
-                txtDynamicPWaveVelocity.Font = new Font(txtDynamicPWaveVelocity.Font, FontStyle.Bold);
-            }
-
-            if (IsFieldChanged(txtDynamicSWaveVelocity.Text, currentRecord.DynamicSWaveVelocity, "F2"))
-            {
-                changedFields.Add("Dynamic S-Wave Velocity");
-                txtDynamicSWaveVelocity.ForeColor = Color.Red;
-                txtDynamicSWaveVelocity.Font = new Font(txtDynamicSWaveVelocity.Font, FontStyle.Bold);
-            }
-
-            if (IsFieldChanged(txtFractureIndex.Text, currentRecord.FractureIndex, "F2"))
-            {
-                changedFields.Add("Fracture Index");
-                txtFractureIndex.ForeColor = Color.Red;
-                txtFractureIndex.Font = new Font(txtFractureIndex.Font, FontStyle.Bold);
-            }
+            // NOTE: Dynamic P-Wave Velocity and Dynamic S-Wave Velocity are read-only calculated fields
+            // They should not be flagged as changed since they are auto-calculated from other values
+            // Same applies to Fracture Index which is also calculated
 
             // Check Local Strengths
             if (IsFieldChanged(txtStaticTensile.Text, currentRecord.StaticTensile, "F2"))
@@ -1884,33 +1883,8 @@ namespace RockOrePropertiesDatabase
                 txtStaticCompressive.Font = new Font(txtStaticCompressive.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtDynamicTensile.Text, currentRecord.DynamicTensile, "F2"))
-            {
-                changedFields.Add("Dynamic Tensile Strength");
-                txtDynamicTensile.ForeColor = Color.Red;
-                txtDynamicTensile.Font = new Font(txtDynamicTensile.Font, FontStyle.Bold);
-            }
-
-            if (IsFieldChanged(txtDynamicCompressive.Text, currentRecord.DynamicCompressive, "F2"))
-            {
-                changedFields.Add("Dynamic Compressive Strength");
-                txtDynamicCompressive.ForeColor = Color.Red;
-                txtDynamicCompressive.Font = new Font(txtDynamicCompressive.Font, FontStyle.Bold);
-            }
-
-            if (IsFieldChanged(txtInSituTensile.Text, currentRecord.InSituTensile, "F2"))
-            {
-                changedFields.Add("In-Situ Tensile Strength");
-                txtInSituTensile.ForeColor = Color.Red;
-                txtInSituTensile.Font = new Font(txtInSituTensile.Font, FontStyle.Bold);
-            }
-
-            if (IsFieldChanged(txtInSituCompressive.Text, currentRecord.InSituCompressive, "F2"))
-            {
-                changedFields.Add("In-Situ Compressive Strength");
-                txtInSituCompressive.ForeColor = Color.Red;
-                txtInSituCompressive.Font = new Font(txtInSituCompressive.Font, FontStyle.Bold);
-            }
+            // NOTE: Dynamic Tensile, Dynamic Compressive, In-Situ Tensile, and In-Situ Compressive
+            // are calculated fields and should not be flagged as changed
 
             return changedFields;
         }
@@ -1920,6 +1894,9 @@ namespace RockOrePropertiesDatabase
         /// </summary>
         private bool IsFieldChanged(string fieldText, double? databaseValue, string format)
         {
+            // Trim the field text to handle any whitespace issues
+            fieldText = (fieldText ?? "").Trim();
+
             // If field is empty
             if (string.IsNullOrWhiteSpace(fieldText))
             {
@@ -1930,13 +1907,29 @@ namespace RockOrePropertiesDatabase
             // If field has a value
             if (double.TryParse(fieldText, out double fieldValue))
             {
-                // Changed if database had no value or different value
+                // Changed if database had no value
                 if (!databaseValue.HasValue)
                     return true;
 
-                // Compare with formatted values to avoid floating point precision issues
+                // Format both values using the same format string for comparison
                 string fieldFormatted = fieldValue.ToString(format);
                 string dbFormatted = databaseValue.Value.ToString(format);
+
+                // If the formatted strings match exactly, no change
+                if (fieldFormatted == dbFormatted)
+                    return false;
+
+                // Additional check: parse both formatted strings and compare with small tolerance
+                // This handles edge cases where formatting might differ slightly
+                if (double.TryParse(fieldFormatted, out double fieldFormattedValue) &&
+                    double.TryParse(dbFormatted, out double dbFormattedValue))
+                {
+                    // Use a small epsilon for comparison (0.01 for F2 format, 0.0001 for F4 format)
+                    double epsilon = format == "F4" ? 0.0001 : (format == "F3" ? 0.001 : 0.01);
+                    return Math.Abs(fieldFormattedValue - dbFormattedValue) > epsilon;
+                }
+
+                // If we can't parse, fall back to string comparison
                 return fieldFormatted != dbFormatted;
             }
 
@@ -2078,6 +2071,9 @@ namespace RockOrePropertiesDatabase
 
                 if (currentRecord != null)
                 {
+                    // Set flag to prevent auto-calculations and change detection during load
+                    isLoadingRecord = true;
+
                     // Clear any field highlights before loading
                     ClearFieldHighlights();
 
@@ -2101,7 +2097,7 @@ namespace RockOrePropertiesDatabase
                     txtDynamicPoissonsRatio.Text = currentRecord.DynamicPoissonsRatio?.ToString("F4") ?? "";
                     txtDynamicPWaveVelocity.Text = currentRecord.DynamicPWaveVelocity?.ToString("F2") ?? "";
                     txtDynamicSWaveVelocity.Text = currentRecord.DynamicSWaveVelocity?.ToString("F2") ?? "";
-                    txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F2") ?? "";
+                    txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F4") ?? "";
 
                     // Local Strengths
                     txtStaticTensile.Text = currentRecord.StaticTensile?.ToString("F2") ?? "";
@@ -2114,10 +2110,14 @@ namespace RockOrePropertiesDatabase
                     // Set default values for distance fields
                     txtDistance.Text = "1.0";
                     txtDistanceToFace.Text = "1.0";
+
+                    // NOTE: Keep isLoadingRecord = true while triggering calculations
+                    // This prevents the calculations from being detected as user changes
                 }
             }
             catch (Exception ex)
             {
+                isLoadingRecord = false; // Ensure flag is reset even on error
                 MessageBox.Show($"Error loading record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -2213,16 +2213,16 @@ namespace RockOrePropertiesDatabase
 
         private void txtGeologyDensity_TextChanged(object sender, EventArgs e)
         {
-            // Prevent circular propagation
-            if (isUpdatingDensity)
+            // Prevent circular propagation and auto-calculations during record loading
+            if (isUpdatingDensity || isLoadingRecord)
                 return;
 
             // Auto-calculate Specific Volume when Bulk Density is entered
             // Note: This calculation should happen regardless of isUpdatingDensity flag
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
-                // Validate bulk density range: 1500-4000 kg/m³
-                if (bulkDensity < 1500 || bulkDensity > 4000)
+                // Validate bulk density range: 1500-4800 kg/m³
+                if (bulkDensity < 1500 || bulkDensity > 4800)
                 {
                     txtGeologyDensity.BackColor = Color.LightPink;
                     txtSpecificDensity.Clear();
@@ -2272,17 +2272,18 @@ namespace RockOrePropertiesDatabase
             {
                 if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity))
                 {
-                    if (bulkDensity < 1500 || bulkDensity > 4000)
+                    if (bulkDensity < 1500 || bulkDensity > 4800)
                     {
                         MessageBox.Show(
-                            $"Bulk Density must be between 1500 and 4000 kg/m³.\n\n" +
+                            $"Bulk Density must be between 1500 and 4800 kg/m³.\n\n" +
                             $"Current value: {bulkDensity:F2} kg/m³\n\n" +
                             "Typical ranges:\n" +
                             "• Coal: 1200-1500 kg/m³\n" +
                             "• Limestone: 2300-2700 kg/m³\n" +
                             "• Granite: 2600-2700 kg/m³\n" +
                             "• Basalt: 2800-3000 kg/m³\n" +
-                            "• Iron Ore (Hematite): 3500-4000 kg/m³",
+                            "• Iron Ore (Hematite): 3500-4000 kg/m³\n" +
+                            "• High-density Ores: 4000-4800 kg/m³",
                             "Bulk Density Out of Range",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
@@ -2304,14 +2305,14 @@ namespace RockOrePropertiesDatabase
 
         private void txtVelocityDensity_TextChanged(object sender, EventArgs e)
         {
-            // Prevent circular propagation
-            if (isUpdatingDensity)
+            // Prevent circular propagation and auto-propagation during record loading
+            if (isUpdatingDensity || isLoadingRecord)
                 return;
 
-            // Validate velocity density range: 1500-4000 kg/m³
+            // Validate velocity density range: 1500-4800 kg/m³
             if (double.TryParse(txtVelocityDensity.Text, out double density) && density > 0)
             {
-                if (density < 1500 || density > 4000)
+                if (density < 1500 || density > 4800)
                 {
                     txtVelocityDensity.BackColor = Color.LightPink;
                 }
@@ -2348,17 +2349,18 @@ namespace RockOrePropertiesDatabase
             {
                 if (double.TryParse(txtVelocityDensity.Text, out double density))
                 {
-                    if (density < 1500 || density > 4000)
+                    if (density < 1500 || density > 4800)
                     {
                         MessageBox.Show(
-                            $"Density must be between 1500 and 4000 kg/m³.\n\n" +
+                            $"Density must be between 1500 and 4800 kg/m³.\n\n" +
                             $"Current value: {density:F2} kg/m³\n\n" +
                             "Typical ranges:\n" +
                             "• Coal: 1200-1500 kg/m³\n" +
                             "• Limestone: 2300-2700 kg/m³\n" +
                             "• Granite: 2600-2700 kg/m³\n" +
                             "• Basalt: 2800-3000 kg/m³\n" +
-                            "• Iron Ore (Hematite): 3500-4000 kg/m³",
+                            "• Iron Ore (Hematite): 3500-4000 kg/m³\n" +
+                            "• High-density Ores: 4000-4800 kg/m³",
                             "Density Out of Range",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
@@ -2380,6 +2382,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtStaticTensile_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Calculate Dynamic Tensile Strength when Static Tensile is entered
             TryCalculateDynamicTensileStrength();
 
@@ -2389,6 +2395,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtStaticCompressive_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Calculate Dynamic Compressive Strength when Static Compressive is entered
             TryCalculateDynamicCompressiveStrength();
 
@@ -2398,6 +2408,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtPWaveVelocity_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-propagation during record loading
+            if (isLoadingRecord)
+                return;
+
             // Propagate P-Wave Velocity to Dynamic Characteristics groupbox
             if (double.TryParse(txtPWaveVelocity.Text, out double vp) && vp > 0)
             {
@@ -2411,6 +2425,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtSWaveVelocity_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-propagation during record loading
+            if (isLoadingRecord)
+                return;
+
             // Propagate S-Wave Velocity to Dynamic Characteristics groupbox
             if (double.TryParse(txtSWaveVelocity.Text, out double vs) && vs > 0)
             {
@@ -2424,6 +2442,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtYoungsModulus_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-propagation during record loading
+            if (isLoadingRecord)
+                return;
+
             // Propagate Young's Modulus directly to Dynamic Characteristics groupbox
             if (double.TryParse(txtYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0)
             {
@@ -2437,6 +2459,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtPoissonsRatio_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-propagation during record loading
+            if (isLoadingRecord)
+                return;
+
             // Propagate Poisson's Ratio directly to Dynamic Characteristics groupbox
             if (double.TryParse(txtPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0)
             {
@@ -2450,8 +2476,8 @@ namespace RockOrePropertiesDatabase
 
         private void txtDensity_TextChanged(object sender, EventArgs e)
         {
-            // Prevent circular propagation
-            if (isUpdatingDensity)
+            // Prevent circular propagation and auto-propagation during record loading
+            if (isUpdatingDensity || isLoadingRecord)
                 return;
 
             // Propagate Density to Geology groupbox and velocity calculation section
@@ -2473,6 +2499,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtRMR_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when RMR changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
@@ -2480,6 +2510,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtRQD_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when RQD changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
@@ -2487,6 +2521,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtJRC_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when JRC changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
@@ -2494,6 +2532,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtDynamicYoungsModulus_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when Young's Modulus changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
@@ -2501,6 +2543,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtDynamicBulkModulus_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when Bulk Modulus changes
             TryCalculateInSituDynamicTensileStrength();
             TryCalculateInSituDynamicCompressiveStrength();
@@ -2512,6 +2558,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtDynamicPoissonsRatio_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when Poisson's Ratio changes
             // Note: Dynamic strengths are NOT recalculated here - they only calculate when Static values change
             TryCalculateInSituDynamicTensileStrength();
@@ -2520,6 +2570,10 @@ namespace RockOrePropertiesDatabase
 
         private void txtFractureIndex_TextChanged(object sender, EventArgs e)
         {
+            // Skip auto-calculations during record loading
+            if (isLoadingRecord)
+                return;
+
             // Recalculate In-Situ strengths when Fracture Index changes
             // Note: Dynamic strengths are NOT recalculated here - they only calculate when Static values change
             TryCalculateInSituDynamicTensileStrength();

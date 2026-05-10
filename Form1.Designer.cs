@@ -1312,8 +1312,8 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Button btnDeleteRecord;
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Button btnHelp;
-        private CustomProgressBar progressBarSave;
-        private Label label1;
-        private Button btnExporttoExcel;
+        private RockOrePropertiesDatabase.CustomProgressBar progressBarSave;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Button btnExporttoExcel;
     }
 }
