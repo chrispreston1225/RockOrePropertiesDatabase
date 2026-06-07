@@ -106,6 +106,12 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="Form2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Form2.Designer.cs">
+      <DependentUpon>Form2.cs</DependentUpon>
+    </Compile>
     <Compile Include="GraphicsValues.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -169,6 +175,9 @@
     <None Include="BuildInstallerWait.bat" />
     <None Include="BuildInstallerWithDB.ps1" />
     <None Include="BuildWithHelp.ps1" />
+    <None Include="BUILD_DEPLOYMENT_SUMMARY.md" />
+    <None Include="Build_Installer.bat" />
+    <None Include="Build_Installer.ps1" />
     <None Include="COMMIT_SUCCESS_SUMMARY.md" />
     <None Include="CopyHelpFiles.bat" />
     <None Include="CreateTemplateDatabase.ps1" />
@@ -206,6 +215,7 @@
     <None Include="INSTALLER_COMPLETE_GUIDE.md" />
     <None Include="INSTALLER_CREATION_SUMMARY.md" />
     <None Include="INSTALLER_README.md" />
+    <None Include="INSTALLER_SUMMARY.md" />
     <None Include="MULTI_TAB_EXPORT_GUIDE.md" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -217,8 +227,10 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="QUICK_START_INSTALLER.md" />
     <None Include="RELEASE_v2.0.0_COMPLETE.md" />
     <None Include="RELEASE_v2.0_SUCCESS.md" />
+    <None Include="START_MENU_GUIDE.md" />
     <None Include="TEMPLATE_DATABASE_INSTRUCTIONS.md" />
     <None Include="TEXTBOX_FIX_SUMMARY.md" />
     <None Include="UNSAVED_CHANGES_BEHAVIOR.md" />

@@ -62,10 +62,18 @@ Source: "bin\x64\Release\RockData_Template.db"; DestDir: "{app}"; Flags: ignorev
 Source: "bin\x64\Release\Help\*"; DestDir: "{app}\Help"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\Help"; Filename: "{app}\Help\index.htm"
+; Start Menu shortcuts - visible in both Start Menu and Windows Search
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Comment: "Launch {#MyAppName}"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#MyAppName} Help"; Filename: "{app}\Help\index.htm"; Comment: "View {#MyAppName} Help Documentation"
+Name: "{autoprograms}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"; Comment: "Uninstall {#MyAppName}"
+
+; Legacy Start Menu group (for compatibility with older Windows versions)
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Comment: "Launch {#MyAppName}"; WorkingDir: "{app}"
+Name: "{group}\Help"; Filename: "{app}\Help\index.htm"; Comment: "View Help Documentation"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+; Desktop shortcut (optional)
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; Comment: "Launch {#MyAppName}"; WorkingDir: "{app}"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runasoriginaluser

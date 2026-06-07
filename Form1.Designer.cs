@@ -131,6 +131,7 @@ namespace RockOrePropertiesDatabase
             this.label1 = new System.Windows.Forms.Label();
             this.btnHelp = new System.Windows.Forms.Button();
             this.progressBarSave = new RockOrePropertiesDatabase.CustomProgressBar();
+            this.btnAIRockOreType = new System.Windows.Forms.Button();
             this.grpInput.SuspendLayout();
             this.grpResults.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridResults)).BeginInit();
@@ -172,7 +173,7 @@ namespace RockOrePropertiesDatabase
             this.txtDistance.Location = new System.Drawing.Point(181, 97);
             this.txtDistance.Name = "txtDistance";
             this.txtDistance.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this.txtDistance.Size = new System.Drawing.Size(199, 20);
+            this.txtDistance.Size = new System.Drawing.Size(55, 20);
             this.txtDistance.TabIndex = 208;
             this.txtDistance.Text = "1.0";
             // 
@@ -404,7 +405,7 @@ namespace RockOrePropertiesDatabase
             this.txtDistanceToFace.ForeColor = System.Drawing.Color.Black;
             this.txtDistanceToFace.Location = new System.Drawing.Point(181, 97);
             this.txtDistanceToFace.Name = "txtDistanceToFace";
-            this.txtDistanceToFace.Size = new System.Drawing.Size(199, 20);
+            this.txtDistanceToFace.Size = new System.Drawing.Size(55, 20);
             this.txtDistanceToFace.TabIndex = 308;
             this.txtDistanceToFace.Text = "1.0";
             // 
@@ -478,6 +479,7 @@ namespace RockOrePropertiesDatabase
             // 
             // grpRockInfo
             // 
+            this.grpRockInfo.Controls.Add(this.btnAIRockOreType);
             this.grpRockInfo.Controls.Add(this.txtRockName);
             this.grpRockInfo.Controls.Add(this.txtAlias);
             this.grpRockInfo.Controls.Add(this.txtRockType);
@@ -500,7 +502,7 @@ namespace RockOrePropertiesDatabase
             this.txtRockName.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtRockName.Location = new System.Drawing.Point(150, 19);
             this.txtRockName.Name = "txtRockName";
-            this.txtRockName.Size = new System.Drawing.Size(230, 20);
+            this.txtRockName.Size = new System.Drawing.Size(206, 20);
             this.txtRockName.TabIndex = 3;
             this.txtRockName.TextChanged += new System.EventHandler(this.txtRockName_TextChanged);
             // 
@@ -653,7 +655,7 @@ namespace RockOrePropertiesDatabase
             this.btnRMR.Name = "btnRMR";
             this.btnRMR.Size = new System.Drawing.Size(18, 20);
             this.btnRMR.TabIndex = 19;
-            this.btnRMR.Text = "AI";
+            this.btnRMR.Text = "A";
             this.btnRMR.UseVisualStyleBackColor = true;
             this.btnRMR.Click += new System.EventHandler(this.btnRMR_Click);
             // 
@@ -665,7 +667,7 @@ namespace RockOrePropertiesDatabase
             this.btnRQD.Name = "btnRQD";
             this.btnRQD.Size = new System.Drawing.Size(18, 20);
             this.btnRQD.TabIndex = 21;
-            this.btnRQD.Text = "AI";
+            this.btnRQD.Text = "A";
             this.btnRQD.UseVisualStyleBackColor = true;
             this.btnRQD.Click += new System.EventHandler(this.btnRQD_Click);
             // 
@@ -677,7 +679,7 @@ namespace RockOrePropertiesDatabase
             this.btnJRC.Name = "btnJRC";
             this.btnJRC.Size = new System.Drawing.Size(18, 20);
             this.btnJRC.TabIndex = 23;
-            this.btnJRC.Text = "AI";
+            this.btnJRC.Text = "A";
             this.btnJRC.UseVisualStyleBackColor = true;
             this.btnJRC.Click += new System.EventHandler(this.btnJRC_Click);
             // 
@@ -1179,6 +1181,18 @@ namespace RockOrePropertiesDatabase
             this.progressBarSave.TabIndex = 400;
             this.progressBarSave.Visible = false;
             // 
+            // btnAIRockOreType
+            // 
+            this.btnAIRockOreType.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAIRockOreType.ForeColor = System.Drawing.Color.DarkBlue;
+            this.btnAIRockOreType.Location = new System.Drawing.Point(362, 19);
+            this.btnAIRockOreType.Name = "btnAIRockOreType";
+            this.btnAIRockOreType.Size = new System.Drawing.Size(18, 20);
+            this.btnAIRockOreType.TabIndex = 24;
+            this.btnAIRockOreType.Text = "A";
+            this.btnAIRockOreType.UseVisualStyleBackColor = true;
+            this.btnAIRockOreType.Click += new System.EventHandler(this.btnAIRockOreType_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1315,5 +1329,6 @@ namespace RockOrePropertiesDatabase
         private RockOrePropertiesDatabase.CustomProgressBar progressBarSave;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Button btnExporttoExcel;
+        private Button btnAIRockOreType;
     }
 }

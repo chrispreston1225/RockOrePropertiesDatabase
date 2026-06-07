@@ -3799,6 +3799,29 @@ namespace RockOrePropertiesDatabase
         {
 
         }
+
+        private void btnAIRockOreType_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Get the rock name from the txtRockName textbox
+                string rockName = txtRockName.Text.Trim();
+
+                // Create and show Form2
+                using (Form2 form2 = new Form2(rockName))
+                {
+                    form2.ShowDialog(this);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error opening properties range selector:\n\n{ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
     }
 
     // Helper class for ComboBox items
