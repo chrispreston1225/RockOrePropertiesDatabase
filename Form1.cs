@@ -3807,69 +3807,28 @@ namespace RockOrePropertiesDatabase
         }
 
         /// <summary>
-        /// Opens the help documentation when the Help button is clicked
-        /// Uses the up-to-date DrExplain help files from the Help folder
+        /// Opens the built-in help documentation form when the Help button is clicked
+        /// Displays all help content in a searchable, topic-organized interface
         /// </summary>
         private void btnHelp_Click(object sender, EventArgs e)
         {
             try
             {
-                // Path to the help index file (DrExplain compiled/exported help)
-                string helpPath = Path.Combine(Application.StartupPath, "Help", "index.htm");
-
-                // Check if help file exists
-                if (File.Exists(helpPath))
+                // Open the new built-in help form (Form3)
+                using (Form3 helpForm = new Form3())
                 {
-                    // Get help file timestamp for verification
-                    FileInfo helpFileInfo = new FileInfo(helpPath);
-                    DateTime lastModified = helpFileInfo.LastWriteTime;
-
-                    // Open the help file in the default browser
-                    System.Diagnostics.Process.Start(helpPath);
-
-                    // Optional: Show confirmation in status or debug (uncomment if needed)
-                    // MessageBox.Show(
-                    //     $"Opening Help Documentation\n\n" +
-                    //     $"Help File: {helpPath}\n" +
-                    //     $"Last Updated: {lastModified:yyyy-MM-dd HH:mm:ss}",
-                    //     "Help",
-                    //     MessageBoxButtons.OK,
-                    //     MessageBoxIcon.Information);
+                    helpForm.ShowDialog(this);
                 }
-                else
-                {
-                    // Help file not found, show error message with helpful guidance
-                    MessageBox.Show(
-                        $"❌ Help File Not Found\n\n" +
-                        $"Expected Location:\n{helpPath}\n\n" +
-                        "📁 Please ensure the Help folder exists in the application directory.\n\n" +
-                        "💡 If you're developing with DrExplain:\n" +
-                        "   1. Export/compile your help project\n" +
-                        "   2. Copy all files to the Help\\ folder\n" +
-                        "   3. Rebuild the application\n\n" +
-                        "The PostBuildEvent will automatically copy Help files to the output directory.",
-                        "Help Not Available",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                }
-            }
-            catch (System.ComponentModel.Win32Exception)
-            {
-                // No default program associated with .htm files
-                MessageBox.Show(
-                    "⚠️ Cannot Open Help File\n\n" +
-                    "No default program is associated with HTML files (.htm).\n\n" +
-                    "Please set a default web browser in Windows settings.",
-                    "No Default Browser",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"❌ Error Opening Help File\n\n" +
+                    $"❌ Error Opening Help Documentation\n\n" +
                     $"Error: {ex.Message}\n\n" +
-                    $"Help Path: {Path.Combine(Application.StartupPath, "Help", "index.htm")}",
+                    $"Please ensure help documentation files are available:\n" +
+                    "  • USER_GUIDE.md\n" +
+                    "  • Help_Source\\FORMULA_REFERENCE.md\n" +
+                    "  • KNOWLEDGE_BASE_MANUAL.md",
                     "Help Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
