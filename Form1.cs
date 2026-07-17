@@ -917,7 +917,9 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
-                // Note: In-Situ strength calculations removed - will be reimplemented
+                // Trigger In-Situ strength calculations if all required inputs are available
+                TryCalculateInSituDynamicTensileStrength();
+                TryCalculateInSituDynamicCompressiveStrength();
 
                 // Calculate Lamé's first parameter (λ) (in GPa)
                 double lameFirstParameterGPa = youngsModulusGPa * poissonsRatio / ((1 + poissonsRatio) * (1 - 2 * poissonsRatio));
@@ -1121,7 +1123,9 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
-                // Note: In-Situ strength calculations removed - will be reimplemented
+                // Trigger In-Situ strength calculations if all required inputs are available
+                TryCalculateInSituDynamicTensileStrength();
+                TryCalculateInSituDynamicCompressiveStrength();
 
                 // Validate calculated properties
                 if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
