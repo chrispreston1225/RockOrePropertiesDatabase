@@ -3810,7 +3810,71 @@ namespace RockOrePropertiesDatabase
                 // Create and show Form2
                 using (Form2 form2 = new Form2(rockName))
                 {
-                    form2.ShowDialog(this);
+                    if (form2.ShowDialog(this) == DialogResult.OK)
+                    {
+                        // Get the selected rock and range
+                        RockPropertyData selectedRock = form2.SelectedRock;
+                        string selectedRange = form2.SelectedRange;
+
+                        if (selectedRock != null)
+                        {
+                            // Populate the rock name if it was empty
+                            if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                            {
+                                txtRockName.Text = selectedRock.RockName;
+                            }
+
+                            // Get values based on selected range
+                            double pWaveVel = GetValueByRange(selectedRock.PWaveVelocity, selectedRange);
+                            double sWaveVel = GetValueByRange(selectedRock.SWaveVelocity, selectedRange);
+                            double density = GetValueByRange(selectedRock.Density, selectedRange);
+                            double dynTensile = GetValueByRange(selectedRock.DynamicTensile, selectedRange);
+                            double dynCompressive = GetValueByRange(selectedRock.DynamicCompressive, selectedRange);
+
+                            // Calculate Young's Modulus and Poisson's Ratio from wave velocities
+                            // E = ρ * Vs² * (3Vp² - 4Vs²) / (Vp² - Vs²)
+                            // ν = (Vp² - 2Vs²) / (2(Vp² - Vs²))
+
+                            double vp2 = pWaveVel * pWaveVel;
+                            double vs2 = sWaveVel * sWaveVel;
+                            double rho = density;
+
+                            // Calculate Poisson's Ratio
+                            double poissonsRatio = (vp2 - 2 * vs2) / (2 * (vp2 - vs2));
+
+                            // Calculate Young's Modulus (in GPa)
+                            // Convert density from kg/m³ to kg/mm³ then result from MPa to GPa
+                            double youngsModulus = (rho * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000.0;
+
+                            // Populate the form fields
+                            txtGeologyDensity.Text = density.ToString("F2");
+                            txtDynamicPWaveVelocity.Text = pWaveVel.ToString("F2");
+                            txtDynamicSWaveVelocity.Text = sWaveVel.ToString("F2");
+                            txtDynamicTensile.Text = dynTensile.ToString("F2");
+                            txtDynamicCompressive.Text = dynCompressive.ToString("F2");
+
+                            // Populate the calculation inputs
+                            txtYoungsModulus.Text = youngsModulus.ToString("F2");
+                            txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                            txtDensity.Text = density.ToString("F2");
+
+                            // Also populate velocity-based calculation inputs
+                            txtPWaveVelocity.Text = pWaveVel.ToString("F2");
+                            txtSWaveVelocity.Text = sWaveVel.ToString("F2");
+                            txtVelocityDensity.Text = density.ToString("F2");
+
+                            // Show success message
+                            MessageBox.Show(
+                                $"Properties loaded for {selectedRock.RockName}\n\n" +
+                                $"Range: {selectedRange}\n" +
+                                $"Young's Modulus: {youngsModulus:F2} GPa\n" +
+                                $"Poisson's Ratio: {poissonsRatio:F4}\n" +
+                                $"Bulk Density: {density:F2} kg/m³",
+                                "Properties Loaded",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -3820,6 +3884,20 @@ namespace RockOrePropertiesDatabase
                     "Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+        }
+
+        private double GetValueByRange(Range range, string selectedRange)
+        {
+            switch (selectedRange)
+            {
+                case "MIN":
+                    return range.Min;
+                case "MAX":
+                    return range.Max;
+                case "TYPICAL":
+                default:
+                    return range.Typical;
             }
         }
     }

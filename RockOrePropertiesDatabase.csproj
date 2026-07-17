@@ -133,6 +133,7 @@
     <Compile Include="RockEstimateResults.Designer.cs">
       <DependentUpon>RockEstimateResults.cs</DependentUpon>
     </Compile>
+    <Compile Include="RockPropertiesDatabase.cs" />
     <Compile Include="RockPropertyAI.cs" />
     <Compile Include="RockTypeEstimator.cs" />
     <Compile Include="XtraUserControl1.cs">
@@ -233,6 +234,7 @@
     <None Include="QUICK_START_INSTALLER.md" />
     <None Include="RELEASE_v2.0.0_COMPLETE.md" />
     <None Include="RELEASE_v2.0_SUCCESS.md" />
+    <None Include="ROCK_PROPERTIES_DATABASE_GUIDE.md" />
     <None Include="START_MENU_GUIDE.md" />
     <None Include="TEMPLATE_DATABASE_INSTRUCTIONS.md" />
     <None Include="TEXTBOX_FIX_SUMMARY.md" />
