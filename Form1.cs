@@ -1593,6 +1593,45 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
+                // Validate that RMR, RQD, and JRC are provided
+                List<string> missingFields = new List<string>();
+
+                if (string.IsNullOrWhiteSpace(txtRMR.Text))
+                {
+                    missingFields.Add("RMR (Rock Mass Rating)");
+                }
+
+                if (string.IsNullOrWhiteSpace(txtRQD.Text))
+                {
+                    missingFields.Add("RQD (Rock Quality Designation)");
+                }
+
+                if (string.IsNullOrWhiteSpace(txtJRC.Text))
+                {
+                    missingFields.Add("JRC (Joint Roughness Coefficient)");
+                }
+
+                if (missingFields.Count > 0)
+                {
+                    string missingFieldsList = string.Join("\n• ", missingFields);
+                    MessageBox.Show(
+                        $"The following required fields must be filled in before adding a record:\n\n• {missingFieldsList}\n\n" +
+                        "These rock mass characterization parameters are required for in-situ strength calculations.",
+                        "Required Fields Missing",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+
+                    // Focus on the first missing field
+                    if (string.IsNullOrWhiteSpace(txtRMR.Text))
+                        txtRMR.Focus();
+                    else if (string.IsNullOrWhiteSpace(txtRQD.Text))
+                        txtRQD.Focus();
+                    else if (string.IsNullOrWhiteSpace(txtJRC.Text))
+                        txtJRC.Focus();
+
+                    return;
+                }
+
                 // Check for duplicate records
                 string rockName = txtRockName.Text.Trim();
                 string alias = txtAlias.Text.Trim();
