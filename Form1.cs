@@ -3874,10 +3874,19 @@ namespace RockOrePropertiesDatabase
                                 txtRockName.Text = selectedRock.RockName;
                             }
 
+                            // Populate rock type and alias
+                            txtRockType.Text = selectedRock.RockType;
+                            if (!string.IsNullOrWhiteSpace(selectedRock.Alias))
+                            {
+                                txtAlias.Text = selectedRock.Alias;
+                            }
+
                             // Get values based on selected range
                             double pWaveVel = GetValueByRange(selectedRock.PWaveVelocity, selectedRange);
                             double sWaveVel = GetValueByRange(selectedRock.SWaveVelocity, selectedRange);
                             double density = GetValueByRange(selectedRock.Density, selectedRange);
+                            double staticTensile = GetValueByRange(selectedRock.StaticTensile, selectedRange);
+                            double staticCompressive = GetValueByRange(selectedRock.StaticCompressive, selectedRange);
                             double dynTensile = GetValueByRange(selectedRock.DynamicTensile, selectedRange);
                             double dynCompressive = GetValueByRange(selectedRock.DynamicCompressive, selectedRange);
 
@@ -3902,6 +3911,8 @@ namespace RockOrePropertiesDatabase
                             txtGeologyDensity.Text = density.ToString("F2");
                             txtDynamicPWaveVelocity.Text = pWaveVel.ToString("F2");
                             txtDynamicSWaveVelocity.Text = sWaveVel.ToString("F2");
+                            txtStaticTensile.Text = staticTensile.ToString("F2");
+                            txtStaticCompressive.Text = staticCompressive.ToString("F2");
                             txtDynamicTensile.Text = dynTensile.ToString("F2");
                             txtDynamicCompressive.Text = dynCompressive.ToString("F2");
 
