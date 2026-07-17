@@ -694,6 +694,7 @@ namespace RockOrePropertiesDatabase
         {
             // Check if all required parameters are available
             bool hasStaticTensile = double.TryParse(txtStaticTensile.Text, out double staticTensile) && staticTensile > 0;
+            bool hasDynamicTensile = double.TryParse(txtDynamicTensile.Text, out double dynamicTensile) && dynamicTensile > 0;
             bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
             bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
             bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue >= 0;
@@ -702,8 +703,30 @@ namespace RockOrePropertiesDatabase
             bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
             bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double bulkModulus) && bulkModulus > 0;
 
-            if (hasStaticTensile && hasFractureIndex && hasPoissonsRatio &&
-                hasJRC && hasRMR && hasRQD && hasYoungsModulus && hasBulkModulus)
+            // Clear the field if we don't have the minimum required parameters
+            if (!hasFractureIndex || !hasPoissonsRatio || !hasYoungsModulus || !hasBulkModulus)
+            {
+                txtInSituTensile.Clear();
+                return;
+            }
+
+            // Use default values for optional rock mass parameters if not provided
+            if (!hasJRC) jrcValue = 10.0;  // Default medium joint roughness
+            if (!hasRMR) rmrValue = 50.0;  // Default fair rock mass
+            if (!hasRQD) rqdValue = 50.0;  // Default fair rock quality
+
+            // Use static tensile if available, otherwise estimate from dynamic tensile
+            double tensileStrength = staticTensile;
+            if (!hasStaticTensile && hasDynamicTensile)
+            {
+                // Approximate reverse calculation: Static ≈ Dynamic × √(DF_PP + DF_PT) / e^(1-ν)
+                double decayFactorPP = ComputeDecayFactorPP(poissonsRatio);
+                double decayFactorPT = ComputeDecayFactorPT(fractureIndex);
+                tensileStrength = dynamicTensile * Math.Sqrt(decayFactorPP + decayFactorPT) / Math.Pow(Math.E, 1.0 - poissonsRatio);
+            }
+
+            // If we have tensile strength (static or estimated from dynamic), calculate in-situ tensile
+            if (hasStaticTensile || hasDynamicTensile)
             {
                 try
                 {
@@ -712,7 +735,7 @@ namespace RockOrePropertiesDatabase
                     double elasticityIndex = ComputeElasticityIndex(youngsModulus, bulkModulus);
 
                     double inSituTensile = ComputeInSituDynamicTensileStrength(
-                        staticTensile,
+                        tensileStrength,
                         fractureIndex,
                         poissonsRatio,
                         jrcValue,
@@ -742,6 +765,7 @@ namespace RockOrePropertiesDatabase
         {
             // Check if all required parameters are available
             bool hasStaticCompressive = double.TryParse(txtStaticCompressive.Text, out double staticCompressive) && staticCompressive > 0;
+            bool hasDynamicCompressive = double.TryParse(txtDynamicCompressive.Text, out double dynamicCompressive) && dynamicCompressive > 0;
             bool hasFractureIndex = double.TryParse(txtFractureIndex.Text, out double fractureIndex) && fractureIndex > 0;
             bool hasPoissonsRatio = double.TryParse(txtDynamicPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0;
             bool hasJRC = double.TryParse(txtJRC.Text, out double jrcValue) && jrcValue >= 0;
@@ -750,8 +774,30 @@ namespace RockOrePropertiesDatabase
             bool hasYoungsModulus = double.TryParse(txtDynamicYoungsModulus.Text, out double youngsModulus) && youngsModulus > 0;
             bool hasBulkModulus = double.TryParse(txtDynamicBulkModulus.Text, out double bulkModulus) && bulkModulus > 0;
 
-            if (hasStaticCompressive && hasFractureIndex && hasPoissonsRatio &&
-                hasJRC && hasRMR && hasRQD && hasYoungsModulus && hasBulkModulus)
+            // Clear the field if we don't have the minimum required parameters
+            if (!hasFractureIndex || !hasPoissonsRatio || !hasYoungsModulus || !hasBulkModulus)
+            {
+                txtInSituCompressive.Clear();
+                return;
+            }
+
+            // Use default values for optional rock mass parameters if not provided
+            if (!hasJRC) jrcValue = 10.0;  // Default medium joint roughness
+            if (!hasRMR) rmrValue = 50.0;  // Default fair rock mass
+            if (!hasRQD) rqdValue = 50.0;  // Default fair rock quality
+
+            // Use static compressive if available, otherwise estimate from dynamic compressive
+            double compressiveStrength = staticCompressive;
+            if (!hasStaticCompressive && hasDynamicCompressive)
+            {
+                // Approximate reverse calculation: Static ≈ Dynamic × √(DF_PP + DF_PT) / e^(1-ν)
+                double decayFactorPP = ComputeDecayFactorPP(poissonsRatio);
+                double decayFactorPT = ComputeDecayFactorPT(fractureIndex);
+                compressiveStrength = dynamicCompressive * Math.Sqrt(decayFactorPP + decayFactorPT) / Math.Pow(Math.E, 1.0 - poissonsRatio);
+            }
+
+            // If we have compressive strength (static or estimated from dynamic), calculate in-situ compressive
+            if (hasStaticCompressive || hasDynamicCompressive)
             {
                 try
                 {
@@ -760,7 +806,7 @@ namespace RockOrePropertiesDatabase
                     double elasticityIndex = ComputeElasticityIndex(youngsModulus, bulkModulus);
 
                     double inSituCompressive = ComputeInSituDynamicCompressiveStrength(
-                        staticCompressive,
+                        compressiveStrength,
                         fractureIndex,
                         poissonsRatio,
                         jrcValue,
