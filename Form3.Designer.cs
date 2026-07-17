@@ -52,7 +52,7 @@ namespace RockOrePropertiesDatabase
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(760, 30);
             this.lblTitle.TabIndex = 0;
-            this.lblTitle.Text = "AEGIS Rock/Ore Properties Analyzer - Help Documentation";
+            this.lblTitle.Text = "Rock/Ore Properties Analyzer - Help Documentation";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblSelectTopic

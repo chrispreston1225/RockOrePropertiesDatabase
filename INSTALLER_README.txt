@@ -1,8 +1,8 @@
-# AEGIS Rock/Ore Properties Analyzer - Installation Guide
+# Rock/Ore Properties Analyzer - Installation Guide
 
 ## Welcome!
 
-Thank you for installing the AEGIS Rock/Ore Properties Analyzer.
+Thank you for installing the Rock/Ore Properties Analyzer.
 
 ## System Requirements
 
@@ -30,7 +30,7 @@ This application requires .NET Framework 4.7.2 or later. If you don't have it in
 Read and accept the license terms to continue.
 
 ### Step 2: Choose Installation Location
-- **Default**: `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`
+- **Default**: `C:\Program Files\Rock/Ore Properties Analyzer\`
 - You may choose a different location if desired
 
 ### Step 3: Select Additional Tasks
@@ -51,7 +51,7 @@ Choose whether to launch the application immediately after installation.
 ## What Gets Installed
 
 ### Application Files
-Location: `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`
+Location: `C:\Program Files\Rock/Ore Properties Analyzer\`
 
 - `RockOrePropertiesDatabase.exe` - Main application
 - `RockOrePropertiesDatabase.exe.config` - Configuration file
@@ -60,7 +60,7 @@ Location: `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`
 - `Documentation\` folder - User guides and references
 
 ### User Data
-Location: `C:\Users\[YourName]\AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\`
+Location: `C:\Users\[YourName]\AppData\Roaming\Rock/Ore Properties Analyzer\`
 
 - `Database\` folder - Your rock/ore property records (SQLite database)
 - This folder is created when you first save a record
@@ -69,7 +69,7 @@ Location: `C:\Users\[YourName]\AppData\Roaming\AEGIS Rock/Ore Properties Analyze
 
 ### 1. Launch the Application
 - Double-click the desktop icon, or
-- Start Menu → AEGIS Rock/Ore Properties Analyzer
+- Start Menu → Rock/Ore Properties Analyzer
 
 ### 2. Getting Started
 The application will open with an empty form. To begin:
@@ -84,11 +84,11 @@ The application will open with an empty form. To begin:
 ### 3. Access Help
 - Click the **Help** button on the main form
 - Opens comprehensive DrExplain help documentation
-- Or use Start Menu → AEGIS Rock/Ore Properties Analyzer → Help Documentation
+- Or use Start Menu → Rock/Ore Properties Analyzer → Help Documentation
 
 ### 4. Read User Guide
 - Comprehensive guide located in: `[Install Dir]\Documentation\USER_GUIDE.md`
-- Or Start Menu → AEGIS Rock/Ore Properties Analyzer → User Guide
+- Or Start Menu → Rock/Ore Properties Analyzer → User Guide
 - Contains detailed workflows, formulas, and best practices
 
 ## Features Overview
@@ -159,7 +159,7 @@ The application will open with an empty form. To begin:
 
 **Solutions**:
 1. Check user data folder permissions:
-   `C:\Users\[YourName]\AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\Database\`
+   `C:\Users\[YourName]\AppData\Roaming\Rock/Ore Properties Analyzer\Database\`
 2. Ensure folder is not read-only
 3. Close any other programs that might be accessing the database
 4. Restart the application
@@ -176,7 +176,7 @@ To update to a newer version:
 
 2. **Option B - Clean Install**:
    - Backup your database first:
-     Copy `C:\Users\[YourName]\AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\Database\`
+     Copy `C:\Users\[YourName]\AppData\Roaming\Rock/Ore Properties Analyzer\Database\`
    - Uninstall the old version
    - Install the new version
    - Your database is preserved automatically
@@ -186,11 +186,11 @@ To update to a newer version:
 To remove the application:
 
 1. **Start Menu Method**:
-   - Start Menu → AEGIS Rock/Ore Properties Analyzer → Uninstall
+   - Start Menu → Rock/Ore Properties Analyzer → Uninstall
 
 2. **Control Panel Method**:
    - Control Panel → Programs → Programs and Features
-   - Select "AEGIS Rock/Ore Properties Analyzer"
+   - Select "Rock/Ore Properties Analyzer"
    - Click Uninstall
 
 **Note**: Uninstallation will:
@@ -200,7 +200,7 @@ To remove the application:
 - ⚠️ **Preserve** your database in AppData (your records are safe)
 
 To completely remove all data including your database:
-- Manually delete: `C:\Users\[YourName]\AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\`
+- Manually delete: `C:\Users\[YourName]\AppData\Roaming\Rock/Ore Properties Analyzer\`
 
 ## Additional Resources
 
@@ -228,6 +228,6 @@ See LICENSE.txt in the installation directory for license terms and conditions.
 
 ---
 
-**Thank you for using AEGIS Rock/Ore Properties Analyzer!**
+**Thank you for using Rock/Ore Properties Analyzer!**
 
 Version 2.0 - May 2026

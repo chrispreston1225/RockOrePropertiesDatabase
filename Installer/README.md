@@ -61,7 +61,7 @@ This script will:
 
 ### What Gets Installed
 
-**Installation Location**: `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`
+**Installation Location**: `C:\Program Files\Rock/Ore Properties Analyzer\`
 
 **Files Included**:
 - `RockOrePropertiesDatabase.exe` - Main application
@@ -70,7 +70,7 @@ This script will:
 - `Help\` folder - Complete DrExplain help system (HTML)
 - `Documentation\` folder - User guides and formula references
 
-**User Data Location**: `C:\Users\[Username]\AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\`
+**User Data Location**: `C:\Users\[Username]\AppData\Roaming\Rock/Ore Properties Analyzer\`
 - Database folder (created on first save)
 - User-specific settings
 
@@ -195,7 +195,7 @@ After building the installer:
 
 4. **Distribute** - Installer will be in `Installer\Output\`:
    ```
-   AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+   RockOrePropertiesAnalyzer_v2.0_Setup.exe
    ```
 
 ---
@@ -209,7 +209,7 @@ For detailed instructions, see:
 
 ---
 
-**Application**: AEGIS Rock/Ore Properties Analyzer  
+**Application**: Rock/Ore Properties Analyzer  
 **Version**: 2.0  
 **Framework**: .NET Framework 4.7.2  
 **Installer Tool**: Inno Setup 6  

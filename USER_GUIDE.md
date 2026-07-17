@@ -1,11 +1,11 @@
-# AEGIS Rock/Ore Properties Analyzer - User Guide
+# Rock/Ore Properties Analyzer - User Guide
 **Version 2.0 - Updated May 2026**
 
 ---
 
 ## Overview
 
-The **AEGIS Rock/Ore Properties Analyzer** is a comprehensive Windows Forms application designed for geological engineers, mining professionals, and geotechnical researchers to analyze, calculate, and manage rock and ore mechanical properties with AI-powered rock type estimation.
+The **Rock/Ore Properties Analyzer** is a comprehensive Windows Forms application designed for geological engineers, mining professionals, and geotechnical researchers to analyze, calculate, and manage rock and ore mechanical properties with AI-powered rock type estimation.
 
 **Target Framework**: .NET Framework 4.7.2  
 **Platform**: Windows Desktop  
@@ -565,7 +565,7 @@ For technical support, feature requests, or bug reports:
 
 ## License and Credits
 
-**AEGIS Rock/Ore Properties Analyzer**  
+**Rock/Ore Properties Analyzer**  
 Copyright © 2026  
 
 Developed for geological engineering, mining operations, and geotechnical research.

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide provides complete instructions for building the AEGIS Rock/Ore Properties Analyzer installer using Inno Setup.
+This guide provides complete instructions for building the Rock/Ore Properties Analyzer installer using Inno Setup.
 
 **Installer Script**: `Installer\RockOrePropertiesDatabase.iss`  
 **Build Script**: `Installer\BuildInstaller.ps1`  
@@ -107,7 +107,7 @@ Ensure these files exist in the project root:
 
 Check `Installer\Output\` for:
 ```
-AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 **Typical Size**: 15-20 MB (includes Help system with images)
@@ -121,7 +121,7 @@ AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
 #### [Setup]
 - **AppId**: Unique identifier for the application
 - **AppVersion**: 2.0 (update this for new versions)
-- **DefaultDirName**: `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`
+- **DefaultDirName**: `C:\Program Files\Rock/Ore Properties Analyzer\`
 - **OutputDir**: `Installer\Output`
 - **Compression**: LZMA2 maximum compression
 - **PrivilegesRequired**: admin (for Program Files installation)
@@ -134,7 +134,7 @@ AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
 - **Documentation**: User guides, formulas, README files
 
 #### [Dirs]
-- Creates `AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\` for user database
+- Creates `AppData\Roaming\Rock/Ore Properties Analyzer\` for user database
 - Sets proper permissions for user-specific data
 
 #### [Icons]
@@ -361,7 +361,7 @@ Once testing is complete:
 
 1. **Rename Installer** (if desired):
    ```
-   AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+   RockOrePropertiesAnalyzer_v2.0_Setup.exe
    ```
 
 2. **Create ZIP Archive** (optional portable version):
@@ -371,7 +371,7 @@ Once testing is complete:
 
 3. **Calculate Checksums**:
    ```powershell
-   Get-FileHash -Algorithm SHA256 AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+   Get-FileHash -Algorithm SHA256 RockOrePropertiesAnalyzer_v2.0_Setup.exe
    ```
 
 4. **Create Release Notes**:
@@ -385,7 +385,7 @@ Once testing is complete:
 1. Go to GitHub repository
 2. Click "Releases" → "Draft a new release"
 3. Tag version: `v2.0`
-4. Release title: `AEGIS Rock/Ore Properties Analyzer v2.0`
+4. Release title: `Rock/Ore Properties Analyzer v2.0`
 5. Upload installer EXE
 6. Add release notes
 7. Publish release

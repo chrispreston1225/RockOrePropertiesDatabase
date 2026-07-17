@@ -108,7 +108,7 @@ Edit `setup.iss`, line 6:
 ### Changing Publisher/Company Name
 Edit `setup.iss`, line 7:
 ```pascal
-#define MyAppPublisher "AEGIS"
+#define MyAppPublisher ""
 ```
 
 ### Adding License File

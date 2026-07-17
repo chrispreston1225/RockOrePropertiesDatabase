@@ -1,4 +1,4 @@
-# AEGIS Rock/Ore Properties Database - Complete Solution Summary
+# Rock/Ore Properties Database - Complete Solution Summary
 
 **Version**: 2.1.0  
 **Last Updated**: January 2026  
@@ -26,7 +26,7 @@
 ## 📊 Executive Summary
 
 ### Purpose
-The AEGIS Rock/Ore Properties Database is a comprehensive desktop application designed for geological engineers, mining professionals, and geotechnical researchers to analyze, calculate, and manage rock and ore mechanical properties.
+The Rock/Ore Properties Database is a comprehensive desktop application designed for geological engineers, mining professionals, and geotechnical researchers to analyze, calculate, and manage rock and ore mechanical properties.
 
 ### Key Capabilities
 - **AI-Powered Rock Classification**: Intelligent rock type estimation with fuzzy matching
@@ -586,8 +586,8 @@ Populate all form fields:
 - Uninstaller
 
 **Installation Locations**:
-- **Program Files**: `C:\Program Files (x86)\AEGIS Rock Properties Database\`
-- **Start Menu**: `AEGIS Rock Properties Database`
+- **Program Files**: `C:\Program Files (x86)\Rock Properties Database\`
+- **Start Menu**: `Rock Properties Database`
 - **Desktop Icon**: Optional (user choice)
 
 **Registry Entries**:

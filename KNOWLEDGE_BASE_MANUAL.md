@@ -1,4 +1,4 @@
-# AEGIS Rock/Ore Properties Database - Knowledge-Based Manual
+# Rock/Ore Properties Database - Knowledge-Based Manual
 
 **Complete Technical & User Reference Guide**  
 **Version 2.1.0 - January 2026**
@@ -35,9 +35,9 @@
 ### First Launch
 
 1. **Locate Application**
-   - **Start Menu**: `AEGIS Rock Properties Database`
+   - **Start Menu**: `Rock Properties Database`
    - **Desktop**: Double-click icon (if created during installation)
-   - **Direct**: Navigate to `C:\Program Files (x86)\AEGIS Rock Properties Database\RockOrePropertiesDatabase.exe`
+   - **Direct**: Navigate to `C:\Program Files (x86)\Rock Properties Database\RockOrePropertiesDatabase.exe`
 
 2. **Initial Setup**
    - On first launch, a template database (`RockOreProperties.db`) is created
@@ -58,7 +58,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ AEGIS Rock/Ore Properties Database                              │
+│ Rock/Ore Properties Database                              │
 ├─────────────────────────────────────────────────────────────────┤
 │ ┌─ Rock/Ore Information ──────────────────────┐                │
 │ │ Name: [____________] [A]  Alias: [________] │                │
@@ -668,7 +668,7 @@ Solution:
 **A. Help folder missing**
 ```
 Expected Location:
-C:\Program Files (x86)\AEGIS Rock Properties Database\Help\index.htm
+C:\Program Files (x86)\Rock Properties Database\Help\index.htm
 
 Solution:
 1. Reinstall application
@@ -1318,7 +1318,7 @@ if (result == DialogResult.Yes)
 **Location**:
 ```
 Application Directory:
-  C:\Program Files (x86)\AEGIS Rock Properties Database\RockOreProperties.db
+  C:\Program Files (x86)\Rock Properties Database\RockOreProperties.db
 
 User may also store in:
   - Application Data folder
@@ -1680,8 +1680,8 @@ string detected3 = RockTypeEstimator.EstimateRockType(input3);
    ```
    Welcome Screen → Click [Next]
    License Agreement → Accept and [Next]
-   Install Location → Default: C:\Program Files (x86)\AEGIS Rock Properties Database\
-   Start Menu Folder → Default: AEGIS Rock Properties Database
+   Install Location → Default: C:\Program Files (x86)\Rock Properties Database\
+   Start Menu Folder → Default: Rock Properties Database
    Additional Tasks:
 	 ☑ Create desktop icon
 	 ☑ Launch application after installation
@@ -1691,7 +1691,7 @@ string detected3 = RockTypeEstimator.EstimateRockType(input3);
 4. **Completion**
    ```
    Installation complete!
-   ☑ Launch AEGIS Rock Properties Database
+   ☑ Launch Rock Properties Database
    Click [Finish]
    ```
 
@@ -1715,10 +1715,10 @@ RockOrePropertiesDatabase_Setup.exe /VERYSILENT /NORESTART
 **Method 4: Network Install**
 ```powershell
 # Copy installer to network share
-\\server\software\AEGIS\RockOrePropertiesDatabase_Setup.exe
+\\server\software\RockOreProperties\RockOrePropertiesDatabase_Setup.exe
 
 # Execute from network
-\\server\software\AEGIS\RockOrePropertiesDatabase_Setup.exe /SILENT /DIR="C:\Program Files (x86)\AEGIS"
+\\server\software\RockOreProperties\RockOrePropertiesDatabase_Setup.exe /SILENT /DIR="C:\Program Files (x86)\RockOreProperties"
 ```
 
 ### Uninstallation
@@ -1726,15 +1726,15 @@ RockOrePropertiesDatabase_Setup.exe /VERYSILENT /NORESTART
 #### Method 1: Windows Settings
 ```
 Settings → Apps → Apps & features
-Search: AEGIS
-Click: AEGIS Rock Properties Database
+Search: RockOreProperties
+Click: Rock Properties Database
 Click: Uninstall
 ```
 
 #### Method 2: Control Panel
 ```
 Control Panel → Programs → Programs and Features
-Select: AEGIS Rock Properties Database
+Select: Rock Properties Database
 Click: Uninstall
 ```
 
@@ -1742,7 +1742,7 @@ Click: Uninstall
 ```powershell
 # Find uninstall string in registry
 $uninstallPath = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" | 
-	Where-Object DisplayName -like "*AEGIS*" | 
+	Where-Object DisplayName -like "*RockOreProperties*" | 
 	Select-Object -ExpandProperty UninstallString
 
 # Execute silent uninstall
@@ -1888,7 +1888,7 @@ Move-Item "RockOreProperties_new.db" "RockOreProperties.db"
 
 **Planned Log Location**:
 ```
-%APPDATA%\AEGIS Rock Properties Database\Logs\
+%APPDATA%\Rock Properties Database\Logs\
 ```
 
 **Planned Log Files**:
@@ -1939,8 +1939,8 @@ Copy-Item $sourcePath $localPath
 ```powershell
 # DailyBackup.ps1
 
-$sourceDb = "C:\Program Files (x86)\AEGIS Rock Properties Database\RockOreProperties.db"
-$backupDir = "C:\Backups\AEGIS"
+$sourceDb = "C:\Program Files (x86)\Rock Properties Database\RockOreProperties.db"
+$backupDir = "C:\Backups\RockOreProperties"
 $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $backupFile = "$backupDir\RockOreProperties_$timestamp.db"
 
@@ -1971,7 +1971,7 @@ $trigger = New-ScheduledTaskTrigger -Daily -At 2am
 $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 
-Register-ScheduledTask -TaskName "AEGIS Database Backup" -Action $action -Trigger $trigger -Principal $principal -Settings $settings
+Register-ScheduledTask -TaskName "Database Backup" -Action $action -Trigger $trigger -Principal $principal -Settings $settings
 ```
 
 ### Automated Backup
@@ -1992,10 +1992,10 @@ Register-ScheduledTask -TaskName "AEGIS Database Backup" -Action $action -Trigge
 # 1. Close application
 
 # 2. Locate backup file
-$backupFile = "C:\Backups\AEGIS\RockOreProperties_20260115_140000.db"
+$backupFile = "C:\Backups\RockOreProperties\RockOreProperties_20260115_140000.db"
 
 # 3. Replace current database
-$currentDb = "C:\Program Files (x86)\AEGIS Rock Properties Database\RockOreProperties.db"
+$currentDb = "C:\Program Files (x86)\Rock Properties Database\RockOreProperties.db"
 Copy-Item $backupFile $currentDb -Force
 
 # 4. Restart application
@@ -2044,7 +2044,7 @@ SELECT * FROM RockData;
 
 | File/Folder | Location | Purpose |
 |-------------|----------|---------|
-| **Application** | `C:\Program Files (x86)\AEGIS Rock Properties Database\` | Installation directory |
+| **Application** | `C:\Program Files (x86)\Rock Properties Database\` | Installation directory |
 | **Executable** | `RockOrePropertiesDatabase.exe` | Main application |
 | **Database** | `RockOreProperties.db` | User data |
 | **Template DB** | `RockOreProperties_Template.db` | Empty database schema |

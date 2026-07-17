@@ -259,8 +259,8 @@ namespace RockOrePropertiesDatabase
             // Add a welcome/overview item
             cboTopics.Items.Add("=== WELCOME: Help System Overview ===");
             helpTopics["=== WELCOME: Help System Overview ==="] = 
-                "AEGIS ROCK/ORE PROPERTIES ANALYZER - HELP SYSTEM\n" +
-                "================================================\n\n" +
+                "ROCK/ORE PROPERTIES ANALYZER - HELP SYSTEM\n" +
+                "==========================================\n\n" +
                 "Welcome to the built-in help system!\n\n" +
                 "HOW TO USE THIS HELP:\n" +
                 "  • Select a topic from the dropdown above\n" +

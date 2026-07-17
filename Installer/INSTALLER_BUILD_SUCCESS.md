@@ -2,7 +2,7 @@
 
 ## Installation Package Details
 
-**Installer File**: `AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe`  
+**Installer File**: `RockOrePropertiesAnalyzer_v2.0_Setup.exe`  
 **Location**: `C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\`  
 **Size**: 14.13 MB  
 **Created**: May 4, 2026 at 9:46 AM  
@@ -53,20 +53,20 @@
 ✅ Shows download link for .NET Framework
 
 ### Installation Options
-✅ Default location: `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`  
+✅ Default location: `C:\Program Files\Rock/Ore Properties Analyzer\`  
 ✅ Optional desktop shortcut  
 ✅ Optional quick launch icon (Windows 7 and earlier)  
 ✅ Creates Start Menu program group
 
 ### Start Menu Shortcuts
-✅ AEGIS Rock/Ore Properties Analyzer (launches application)  
+✅ Rock/Ore Properties Analyzer (launches application)  
 ✅ User Guide (opens USER_GUIDE.md)  
 ✅ Help Documentation (opens DrExplain help system)  
 ✅ Formula Reference (opens FORMULA_REFERENCE.md)  
-✅ Uninstall AEGIS Rock/Ore Properties Analyzer
+✅ Uninstall Rock/Ore Properties Analyzer
 
 ### User Data
-✅ Creates `AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\` for database  
+✅ Creates `AppData\Roaming\Rock/Ore Properties Analyzer\` for database  
 ✅ Sets proper permissions for user-specific data  
 ✅ Database preserved on uninstall
 
@@ -95,7 +95,7 @@
 ```powershell
 # From current location
 cd Output
-.\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+.\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 **Testing Checklist**:
@@ -123,7 +123,7 @@ Create a Windows VM or use a clean test machine:
 
 **Current Location**:
 ```
-C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 **Distribution Options**:
@@ -132,14 +132,14 @@ C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\
 1. Go to: https://github.com/chrispreston1225/RockOrePropertiesDatabase_01032026
 2. Click "Releases" → "Draft a new release"
 3. Tag: `v2.0`
-4. Title: `AEGIS Rock/Ore Properties Analyzer v2.0`
-5. Upload `AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe`
+4. Title: `Rock/Ore Properties Analyzer v2.0`
+5. Upload `RockOrePropertiesAnalyzer_v2.0_Setup.exe`
 6. Add release notes (see template below)
 7. Publish release
 
 #### Calculate Checksum
 ```powershell
-Get-FileHash -Algorithm SHA256 "AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe" | Format-List
+Get-FileHash -Algorithm SHA256 "RockOrePropertiesAnalyzer_v2.0_Setup.exe" | Format-List
 ```
 
 Include checksum in release notes for security verification.
@@ -149,7 +149,7 @@ Include checksum in release notes for security verification.
 ## Release Notes Template
 
 ```markdown
-# AEGIS Rock/Ore Properties Analyzer v2.0
+# Rock/Ore Properties Analyzer v2.0
 
 ## New Features
 - 🤖 AI-powered rock type estimation with grid display (min/max/most-likely values)
@@ -178,7 +178,7 @@ Include checksum in release notes for security verification.
 - Microsoft Excel 2010+ (optional, for Excel export)
 
 ## Installation
-Download and run `AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe`
+Download and run `RockOrePropertiesAnalyzer_v2.0_Setup.exe`
 
 The installer will guide you through the installation process and check for required prerequisites.
 
@@ -191,7 +191,7 @@ The installer will guide you through the installation process and check for requ
 [Insert checksum here]
 
 ## Downloads
-- [AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe](link) - 14.13 MB
+- [RockOrePropertiesAnalyzer_v2.0_Setup.exe](link) - 14.13 MB
 ```
 
 ---
@@ -251,7 +251,7 @@ The installer will guide you through the installation process and check for requ
 
 ### File Breakdown
 ```
-Program Files\AEGIS Rock/Ore Properties Analyzer\
+Program Files\Rock/Ore Properties Analyzer\
 ├── RockOrePropertiesDatabase.exe
 ├── RockOrePropertiesDatabase.exe.config
 ├── System.Data.SQLite.dll
@@ -270,7 +270,7 @@ Program Files\AEGIS Rock/Ore Properties Analyzer\
     ├── FORMULA_REFERENCE.md
     └── HELP_SYSTEM_STATUS.md
 
-AppData\Roaming\AEGIS Rock/Ore Properties Analyzer\
+AppData\Roaming\Rock/Ore Properties Analyzer\
 └── Database\
     └── [Created on first save]
 ```
@@ -284,12 +284,12 @@ Your installer is ready for distribution.
 **Quick Test**:
 ```powershell
 cd C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output
-.\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+.\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 **Full Path**:
 ```
-C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 ---

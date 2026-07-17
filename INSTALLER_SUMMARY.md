@@ -102,7 +102,7 @@
 
 ✅ **Professional Installer UI**
    - Modern wizard style (INNO Setup 7)
-   - Custom branding with AEGIS icon
+   - Custom branding with icon
    - Clear installation progress
 
 ✅ **Complete Uninstaller**
@@ -259,7 +259,7 @@ The INNO Setup 7 installer for Rock Ore Properties Database has been successfull
 ✅ Handles automatic upgrades
 ✅ Includes comprehensive help documentation
 ✅ Uses modern wizard UI
-✅ Properly branded with AEGIS icon
+✅ Properly branded with icon
 
 The installer is ready for testing and distribution!
 

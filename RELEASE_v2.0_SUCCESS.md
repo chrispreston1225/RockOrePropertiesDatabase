@@ -90,11 +90,11 @@ https://github.com/chrispreston1225/RockOrePropertiesDatabase_01032026/commit/f3
 
 ### Installer Details
 
-**Filename**: `AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe`  
+**Filename**: `RockOrePropertiesAnalyzer_v2.0_Setup.exe`  
 **Size**: 14.13 MB  
 **Location**:
 ```
-C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 **Created**: May 4, 2026 at 9:53 AM
 
@@ -128,11 +128,11 @@ C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\
 ### Installer Features
 
 ✅ .NET Framework 4.7.2 prerequisite check  
-✅ Default installation to `C:\Program Files\AEGIS Rock/Ore Properties Analyzer\`  
+✅ Default installation to `C:\Program Files\Rock/Ore Properties Analyzer\`  
 ✅ Optional desktop shortcut  
 ✅ Optional quick launch icon (Windows 7 and earlier)  
 ✅ Start Menu program group with shortcuts:
-  - AEGIS Rock/Ore Properties Analyzer (launches app)
+  - Rock/Ore Properties Analyzer (launches app)
   - User Guide
   - Help Documentation
   - Formula Reference
@@ -183,7 +183,7 @@ C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\
 
 ```powershell
 cd C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output
-.\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+.\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 ### 2. Create GitHub Release
@@ -191,15 +191,15 @@ cd C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_150420
 1. Go to: https://github.com/chrispreston1225/RockOrePropertiesDatabase_01032026/releases
 2. Click "Draft a new release"
 3. Tag: `v2.0`
-4. Title: `AEGIS Rock/Ore Properties Analyzer v2.0`
-5. Upload installer: `AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe`
+4. Title: `Rock/Ore Properties Analyzer v2.0`
+5. Upload installer: `RockOrePropertiesAnalyzer_v2.0_Setup.exe`
 6. Add release notes (see template in INSTALLER_BUILD_SUCCESS.md)
 7. Publish release
 
 ### 3. Calculate SHA-256 Checksum (Optional)
 
 ```powershell
-Get-FileHash -Algorithm SHA256 "AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe" | Format-List
+Get-FileHash -Algorithm SHA256 "RockOrePropertiesAnalyzer_v2.0_Setup.exe" | Format-List
 ```
 
 Include checksum in GitHub release notes for security verification.
@@ -215,7 +215,7 @@ C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\
 
 ### Installer
 ```
-C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\AEGIS_RockOrePropertiesAnalyzer_v2.0_Setup.exe
+C:\Users\chris\source\repos\chrispreston1225\RockOrePropertiesDatabase_15042026\Installer\Output\RockOrePropertiesAnalyzer_v2.0_Setup.exe
 ```
 
 ### GitHub Repository
