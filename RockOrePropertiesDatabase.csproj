@@ -235,6 +235,7 @@
     <None Include="RELEASE_v2.0.0_COMPLETE.md" />
     <None Include="RELEASE_v2.0_SUCCESS.md" />
     <None Include="ROCK_PROPERTIES_DATABASE_GUIDE.md" />
+    <None Include="ROCK_PROPERTIES_DATABASE_SUMMARY.md" />
     <None Include="START_MENU_GUIDE.md" />
     <None Include="TEMPLATE_DATABASE_INSTRUCTIONS.md" />
     <None Include="TEXTBOX_FIX_SUMMARY.md" />

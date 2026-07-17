@@ -3843,8 +3843,10 @@ namespace RockOrePropertiesDatabase
                             double poissonsRatio = (vp2 - 2 * vs2) / (2 * (vp2 - vs2));
 
                             // Calculate Young's Modulus (in GPa)
-                            // Convert density from kg/m³ to kg/mm³ then result from MPa to GPa
-                            double youngsModulus = (rho * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000.0;
+                            // Formula gives Pa, convert to GPa by dividing by 10^9
+                            // E (Pa) = ρ (kg/m³) * Vs² (m²/s²) * (3Vp² - 4Vs²) / (Vp² - Vs²)
+                            // E (GPa) = E (Pa) / 1,000,000,000
+                            double youngsModulus = (rho * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000000000.0;
 
                             // Populate the form fields
                             txtGeologyDensity.Text = density.ToString("F2");
