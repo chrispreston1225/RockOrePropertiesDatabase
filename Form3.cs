@@ -76,9 +76,40 @@ namespace RockOrePropertiesDatabase
             {
                 // Try one level up (development environment)
                 filePath = Path.Combine(Application.StartupPath, "..", "..", relativePath);
+
                 if (!File.Exists(filePath))
                 {
-                    return; // Skip if file doesn't exist
+                    // Try two levels up
+                    filePath = Path.Combine(Application.StartupPath, "..", "..", "..", relativePath);
+
+                    if (!File.Exists(filePath))
+                    {
+                        // Try current directory
+                        string currentDir = Directory.GetCurrentDirectory();
+                        filePath = Path.Combine(currentDir, relativePath);
+
+                        if (!File.Exists(filePath))
+                        {
+                            // Try project root (most common in debug)
+                            string projectRoot = Path.GetFullPath(Path.Combine(Application.StartupPath, "..", ".."));
+                            filePath = Path.Combine(projectRoot, relativePath);
+
+                            if (!File.Exists(filePath))
+                            {
+                                MessageBox.Show(
+                                    $"Could not find help file: {relativePath}\n\n" +
+                                    $"Searched in:\n" +
+                                    $"  • {Path.Combine(Application.StartupPath, relativePath)}\n" +
+                                    $"  • {Path.Combine(currentDir, relativePath)}\n" +
+                                    $"  • {Path.Combine(projectRoot, relativePath)}\n\n" +
+                                    "Help content for this section will not be available.",
+                                    "Help File Not Found",
+                                    MessageBoxButtons.OK,
+                                    MessageBoxIcon.Warning);
+                                return; // Skip if file doesn't exist
+                            }
+                        }
+                    }
                 }
             }
 
@@ -86,11 +117,21 @@ namespace RockOrePropertiesDatabase
             {
                 string content = File.ReadAllText(filePath);
                 ParseMarkdownContent(content, sourcePrefix);
+
+                // Debug: Show successful load
+                System.Diagnostics.Debug.WriteLine($"✓ Loaded {sourcePrefix} from: {filePath}");
             }
             catch (Exception ex)
             {
-                // Log but don't stop loading other files
-                System.Diagnostics.Debug.WriteLine($"Error loading {relativePath}: {ex.Message}");
+                // Show error to user for critical help files
+                MessageBox.Show(
+                    $"Error loading help file: {relativePath}\n\n" +
+                    $"Error: {ex.Message}\n\n" +
+                    $"Path: {filePath}",
+                    "Help Loading Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                System.Diagnostics.Debug.WriteLine($"✗ Error loading {relativePath}: {ex.Message}");
             }
         }
 
@@ -244,6 +285,9 @@ namespace RockOrePropertiesDatabase
         /// </summary>
         private void PopulateTopics()
         {
+            // Debug: Show topic count
+            System.Diagnostics.Debug.WriteLine($"PopulateTopics called. Total topics loaded: {helpTopics?.Count ?? 0}");
+
             if (helpTopics == null || helpTopics.Count == 0)
             {
                 cboTopics.Items.Add("No help topics available");
@@ -252,7 +296,9 @@ namespace RockOrePropertiesDatabase
                     "Please ensure the following files exist:\n" +
                     "  • USER_GUIDE.md\n" +
                     "  • Help_Source\\FORMULA_REFERENCE.md\n" +
-                    "  • KNOWLEDGE_BASE_MANUAL.md";
+                    "  • KNOWLEDGE_BASE_MANUAL.md\n\n" +
+                    $"Application startup path: {Application.StartupPath}\n" +
+                    $"Current directory: {Directory.GetCurrentDirectory()}";
                 return;
             }
 
@@ -280,13 +326,21 @@ namespace RockOrePropertiesDatabase
 
             // Add all topics alphabetically
             var sortedTopics = helpTopics.Keys.Where(k => !k.StartsWith("===")).OrderBy(k => k).ToList();
+
+            System.Diagnostics.Debug.WriteLine($"Adding {sortedTopics.Count} topics to combobox:");
+
             foreach (string topic in sortedTopics)
             {
                 cboTopics.Items.Add(topic);
+                System.Diagnostics.Debug.WriteLine($"  • {topic}");
             }
 
             // Set default selection
-            cboTopics.SelectedIndex = 0;
+            if (cboTopics.Items.Count > 0)
+            {
+                cboTopics.SelectedIndex = 0;
+                System.Diagnostics.Debug.WriteLine($"Selected default topic: {cboTopics.SelectedItem}");
+            }
         }
 
         /// <summary>
