@@ -331,7 +331,7 @@ namespace RockOrePropertiesDatabase
             this.gridResults.AllowUserToAddRows = false;
             this.gridResults.AllowUserToDeleteRows = false;
             this.gridResults.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.ColumnHeader;
-            this.gridResults.BackgroundColor = System.Drawing.SystemColors.Control;
+            this.gridResults.BackgroundColor = System.Drawing.Color.White;
             this.gridResults.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridResults.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.gridResults.ColumnHeadersVisible = false;
@@ -367,7 +367,7 @@ namespace RockOrePropertiesDatabase
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Arial Rounded MT Bold", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitle.ForeColor = System.Drawing.Color.Black;
-            this.lblTitle.Location = new System.Drawing.Point(150, 9);
+            this.lblTitle.Location = new System.Drawing.Point(172, 12);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(374, 22);
             this.lblTitle.TabIndex = 400;
@@ -376,7 +376,9 @@ namespace RockOrePropertiesDatabase
             // 
             // pictureBox1
             // 
+            this.pictureBox1.ErrorImage = ((System.Drawing.Image)(resources.GetObject("pictureBox1.ErrorImage")));
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
+            this.pictureBox1.InitialImage = ((System.Drawing.Image)(resources.GetObject("pictureBox1.InitialImage")));
             this.pictureBox1.Location = new System.Drawing.Point(12, 4);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(128, 30);
@@ -677,7 +679,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtGeologyDensity.Location = new System.Drawing.Point(150, 26);
             this.txtGeologyDensity.Name = "txtGeologyDensity";
-            this.txtGeologyDensity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtGeologyDensity.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtGeologyDensity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtGeologyDensity.Properties.Appearance.Options.UseBackColor = true;
             this.txtGeologyDensity.Properties.Appearance.Options.UseFont = true;
@@ -691,7 +693,9 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtRMR.Location = new System.Drawing.Point(61, 108);
             this.txtRMR.Name = "txtRMR";
+            this.txtRMR.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
             this.txtRMR.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtRMR.Properties.Appearance.Options.UseBackColor = true;
             this.txtRMR.Properties.Appearance.Options.UseFont = true;
             this.txtRMR.Size = new System.Drawing.Size(55, 20);
             this.txtRMR.TabIndex = 18;
@@ -701,7 +705,9 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtRQD.Location = new System.Drawing.Point(181, 107);
             this.txtRQD.Name = "txtRQD";
+            this.txtRQD.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
             this.txtRQD.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtRQD.Properties.Appearance.Options.UseBackColor = true;
             this.txtRQD.Properties.Appearance.Options.UseFont = true;
             this.txtRQD.Size = new System.Drawing.Size(55, 20);
             this.txtRQD.TabIndex = 20;
@@ -711,7 +717,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtSpecificDensity.Location = new System.Drawing.Point(150, 52);
             this.txtSpecificDensity.Name = "txtSpecificDensity";
-            this.txtSpecificDensity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtSpecificDensity.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtSpecificDensity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtSpecificDensity.Properties.Appearance.Options.UseBackColor = true;
             this.txtSpecificDensity.Properties.Appearance.Options.UseFont = true;
@@ -723,7 +729,9 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtJRC.Location = new System.Drawing.Point(298, 107);
             this.txtJRC.Name = "txtJRC";
+            this.txtJRC.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
             this.txtJRC.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtJRC.Properties.Appearance.Options.UseBackColor = true;
             this.txtJRC.Properties.Appearance.Options.UseFont = true;
             this.txtJRC.Size = new System.Drawing.Size(55, 20);
             this.txtJRC.TabIndex = 22;
@@ -874,7 +882,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtStaticTensile.Location = new System.Drawing.Point(230, 26);
             this.txtStaticTensile.Name = "txtStaticTensile";
-            this.txtStaticTensile.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtStaticTensile.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtStaticTensile.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtStaticTensile.Properties.Appearance.Options.UseBackColor = true;
             this.txtStaticTensile.Properties.Appearance.Options.UseFont = true;
@@ -886,7 +894,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtStaticCompressive.Location = new System.Drawing.Point(230, 52);
             this.txtStaticCompressive.Name = "txtStaticCompressive";
-            this.txtStaticCompressive.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtStaticCompressive.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtStaticCompressive.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtStaticCompressive.Properties.Appearance.Options.UseBackColor = true;
             this.txtStaticCompressive.Properties.Appearance.Options.UseFont = true;
@@ -898,7 +906,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicTensile.Location = new System.Drawing.Point(230, 78);
             this.txtDynamicTensile.Name = "txtDynamicTensile";
-            this.txtDynamicTensile.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicTensile.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicTensile.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicTensile.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicTensile.Properties.Appearance.Options.UseFont = true;
@@ -910,7 +918,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicCompressive.Location = new System.Drawing.Point(230, 104);
             this.txtDynamicCompressive.Name = "txtDynamicCompressive";
-            this.txtDynamicCompressive.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicCompressive.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicCompressive.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicCompressive.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicCompressive.Properties.Appearance.Options.UseFont = true;
@@ -922,7 +930,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtInSituTensile.Location = new System.Drawing.Point(230, 130);
             this.txtInSituTensile.Name = "txtInSituTensile";
-            this.txtInSituTensile.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtInSituTensile.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtInSituTensile.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtInSituTensile.Properties.Appearance.Options.UseBackColor = true;
             this.txtInSituTensile.Properties.Appearance.Options.UseFont = true;
@@ -934,7 +942,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtInSituCompressive.Location = new System.Drawing.Point(230, 156);
             this.txtInSituCompressive.Name = "txtInSituCompressive";
-            this.txtInSituCompressive.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtInSituCompressive.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtInSituCompressive.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtInSituCompressive.Properties.Appearance.Options.UseBackColor = true;
             this.txtInSituCompressive.Properties.Appearance.Options.UseFont = true;
@@ -1036,7 +1044,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicYoungsModulus.Location = new System.Drawing.Point(230, 26);
             this.txtDynamicYoungsModulus.Name = "txtDynamicYoungsModulus";
-            this.txtDynamicYoungsModulus.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicYoungsModulus.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicYoungsModulus.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicYoungsModulus.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicYoungsModulus.Properties.Appearance.Options.UseFont = true;
@@ -1048,7 +1056,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicBulkModulus.Location = new System.Drawing.Point(230, 52);
             this.txtDynamicBulkModulus.Name = "txtDynamicBulkModulus";
-            this.txtDynamicBulkModulus.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicBulkModulus.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicBulkModulus.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicBulkModulus.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicBulkModulus.Properties.Appearance.Options.UseFont = true;
@@ -1060,7 +1068,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicShearModulus.Location = new System.Drawing.Point(230, 78);
             this.txtDynamicShearModulus.Name = "txtDynamicShearModulus";
-            this.txtDynamicShearModulus.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicShearModulus.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicShearModulus.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicShearModulus.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicShearModulus.Properties.Appearance.Options.UseFont = true;
@@ -1072,7 +1080,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicPoissonsRatio.Location = new System.Drawing.Point(230, 104);
             this.txtDynamicPoissonsRatio.Name = "txtDynamicPoissonsRatio";
-            this.txtDynamicPoissonsRatio.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicPoissonsRatio.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicPoissonsRatio.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicPoissonsRatio.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicPoissonsRatio.Properties.Appearance.Options.UseFont = true;
@@ -1084,7 +1092,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtFractureIndex.Location = new System.Drawing.Point(230, 130);
             this.txtFractureIndex.Name = "txtFractureIndex";
-            this.txtFractureIndex.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtFractureIndex.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtFractureIndex.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtFractureIndex.Properties.Appearance.Options.UseBackColor = true;
             this.txtFractureIndex.Properties.Appearance.Options.UseFont = true;
@@ -1096,7 +1104,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicPWaveVelocity.Location = new System.Drawing.Point(230, 156);
             this.txtDynamicPWaveVelocity.Name = "txtDynamicPWaveVelocity";
-            this.txtDynamicPWaveVelocity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicPWaveVelocity.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicPWaveVelocity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicPWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicPWaveVelocity.Properties.Appearance.Options.UseFont = true;
@@ -1109,7 +1117,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.txtDynamicSWaveVelocity.Location = new System.Drawing.Point(230, 182);
             this.txtDynamicSWaveVelocity.Name = "txtDynamicSWaveVelocity";
-            this.txtDynamicSWaveVelocity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicSWaveVelocity.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.txtDynamicSWaveVelocity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDynamicSWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
             this.txtDynamicSWaveVelocity.Properties.Appearance.Options.UseFont = true;
@@ -1192,7 +1200,7 @@ namespace RockOrePropertiesDatabase
             // 
             this.cboSavedRecords.Location = new System.Drawing.Point(8, 44);
             this.cboSavedRecords.Name = "cboSavedRecords";
-            this.cboSavedRecords.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.cboSavedRecords.Properties.Appearance.BackColor = System.Drawing.Color.White;
             this.cboSavedRecords.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboSavedRecords.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
             this.cboSavedRecords.Properties.Appearance.Options.UseBackColor = true;
