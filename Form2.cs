@@ -35,6 +35,9 @@ namespace RockOrePropertiesDatabase
                 lblRockName.Text = "Current Rock/Ore: (Not specified)";
             }
 
+            // Initialize DataGridView
+            InitializePropertiesGrid();
+
             // Load filters
             LoadFilters();
 
@@ -45,23 +48,67 @@ namespace RockOrePropertiesDatabase
             TrySelectCurrentRock();
         }
 
+        private void InitializePropertiesGrid()
+        {
+            dgvProperties.Columns.Clear();
+            dgvProperties.AutoGenerateColumns = false;
+
+            // Add columns
+            dgvProperties.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Property",
+                HeaderText = "Property",
+                Width = 200,
+                ReadOnly = true
+            });
+
+            dgvProperties.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Minimum",
+                HeaderText = "Minimum",
+                Width = 120,
+                ReadOnly = true
+            });
+
+            dgvProperties.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Typical",
+                HeaderText = "Typical",
+                Width = 120,
+                ReadOnly = true
+            });
+
+            dgvProperties.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Maximum",
+                HeaderText = "Maximum",
+                Width = 120,
+                ReadOnly = true
+            });
+
+            // Set column header style
+            dgvProperties.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            dgvProperties.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.LightBlue;
+            dgvProperties.DefaultCellStyle.Font = new System.Drawing.Font("Tahoma", 8.25F);
+        }
+
         private void LoadFilters()
         {
             // Load Rock Types
-            cmbRockType.Items.Clear();
-            cmbRockType.Items.Add("ALL");
+            cmbRockType.Properties.Items.Clear();
+            cmbRockType.Properties.Items.Add("ALL");
             foreach (var type in database.GetRockTypes())
             {
-                cmbRockType.Items.Add(type);
+                cmbRockType.Properties.Items.Add(type);
             }
             cmbRockType.SelectedIndex = 0;
 
             // Load Categories
-            cmbCategory.Items.Clear();
-            cmbCategory.Items.Add("ALL");
+            cmbCategory.Properties.Items.Clear();
+            cmbCategory.Properties.Items.Add("ALL");
             foreach (var category in database.GetCategories())
             {
-                cmbCategory.Items.Add(category);
+                cmbCategory.Properties.Items.Add(category);
             }
             cmbCategory.SelectedIndex = 0;
         }
@@ -86,9 +133,11 @@ namespace RockOrePropertiesDatabase
 
             // Update listbox
             lstRocks.Items.Clear();
+            int counter = 1;
             foreach (var rock in currentRocks)
             {
-                lstRocks.Items.Add($"{rock.RockName} ({rock.RockType} - {rock.Category})");
+                lstRocks.Items.Add($"{counter}.  {rock.RockName} ({rock.RockType} - {rock.Category})");
+                counter++;
             }
         }
 
@@ -101,10 +150,16 @@ namespace RockOrePropertiesDatabase
             for (int i = 0; i < lstRocks.Items.Count; i++)
             {
                 string item = lstRocks.Items[i].ToString();
-                if (item.StartsWith(rockName, StringComparison.OrdinalIgnoreCase))
+                // Skip the numbering (e.g., "1.  ") and check the rock name
+                int nameStartIndex = item.IndexOf("  ");
+                if (nameStartIndex > 0 && nameStartIndex + 2 < item.Length)
                 {
-                    lstRocks.SelectedIndex = i;
-                    break;
+                    string itemRockName = item.Substring(nameStartIndex + 2);
+                    if (itemRockName.StartsWith(rockName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        lstRocks.SelectedIndex = i;
+                        break;
+                    }
                 }
             }
         }
@@ -124,7 +179,101 @@ namespace RockOrePropertiesDatabase
             if (lstRocks.SelectedIndex >= 0 && lstRocks.SelectedIndex < currentRocks.Count)
             {
                 SelectedRock = currentRocks[lstRocks.SelectedIndex];
+                PopulatePropertiesGrid(SelectedRock);
             }
+        }
+
+        private void PopulatePropertiesGrid(RockPropertyData rock)
+        {
+            dgvProperties.Rows.Clear();
+
+            // Add P-wave velocity row
+            dgvProperties.Rows.Add(
+                "P-Wave Velocity (m/s)",
+                FormatValue(rock.PWaveVelocity?.Min),
+                FormatValue(rock.PWaveVelocity?.Typical),
+                FormatValue(rock.PWaveVelocity?.Max)
+            );
+
+            // Add S-wave velocity row
+            dgvProperties.Rows.Add(
+                "S-Wave Velocity (m/s)",
+                FormatValue(rock.SWaveVelocity?.Min),
+                FormatValue(rock.SWaveVelocity?.Typical),
+                FormatValue(rock.SWaveVelocity?.Max)
+            );
+
+            // Add Poisson's ratio row (calculated from wave velocities if available)
+            if (rock.PWaveVelocity != null && rock.SWaveVelocity != null)
+            {
+                double? poissonsMin = CalculatePoissonsRatio(rock.PWaveVelocity.Min, rock.SWaveVelocity.Max);
+                double? poissonsTypical = CalculatePoissonsRatio(rock.PWaveVelocity.Typical, rock.SWaveVelocity.Typical);
+                double? poissonsMax = CalculatePoissonsRatio(rock.PWaveVelocity.Max, rock.SWaveVelocity.Min);
+
+                dgvProperties.Rows.Add(
+                    "Poisson's Ratio",
+                    FormatValue(poissonsMin, 3),
+                    FormatValue(poissonsTypical, 3),
+                    FormatValue(poissonsMax, 3)
+                );
+            }
+            else
+            {
+                dgvProperties.Rows.Add(
+                    "Poisson's Ratio",
+                    "N/A",
+                    "N/A",
+                    "N/A"
+                );
+            }
+
+            // Add Density row
+            dgvProperties.Rows.Add(
+                "Density (kg/m³)",
+                FormatValue(rock.Density?.Min),
+                FormatValue(rock.Density?.Typical),
+                FormatValue(rock.Density?.Max)
+            );
+
+            // Highlight the Typical column
+            foreach (DataGridViewRow row in dgvProperties.Rows)
+            {
+                row.Cells["Typical"].Style.BackColor = System.Drawing.Color.LightYellow;
+                row.Cells["Typical"].Style.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            }
+        }
+
+        private double? CalculatePoissonsRatio(double vp, double vs)
+        {
+            if (vp <= 0 || vs <= 0)
+                return null;
+
+            // Poisson's ratio formula: ν = (Vp²/Vs² - 2) / (2 * (Vp²/Vs² - 1))
+            double vpVsRatio = vp / vs;
+            double vpVsRatioSquared = vpVsRatio * vpVsRatio;
+
+            double numerator = vpVsRatioSquared - 2.0;
+            double denominator = 2.0 * (vpVsRatioSquared - 1.0);
+
+            if (Math.Abs(denominator) < 0.0001)
+                return null;
+
+            double poissonsRatio = numerator / denominator;
+
+            // Clamp to physically realistic range for rocks (typically 0.1 to 0.45)
+            if (poissonsRatio < 0.0 || poissonsRatio > 0.5)
+                return null;
+
+            return poissonsRatio;
+        }
+
+        private string FormatValue(double? value, int decimals = 2)
+        {
+            if (value.HasValue && value.Value != 0)
+            {
+                return value.Value.ToString($"F{decimals}");
+            }
+            return "N/A";
         }
 
         private void btnOK_Click(object sender, EventArgs e)

@@ -35,7 +35,7 @@ namespace RockOrePropertiesDatabase
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSelectTopic = new System.Windows.Forms.Label();
             this.cboTopics = new System.Windows.Forms.ComboBox();
-            this.txtHelpContent = new System.Windows.Forms.TextBox();
+            this.txtHelpContent = new System.Windows.Forms.RichTextBox();
             this.btnClose = new System.Windows.Forms.Button();
             this.lblSearch = new System.Windows.Forms.Label();
             this.txtSearch = new System.Windows.Forms.TextBox();
@@ -68,7 +68,8 @@ namespace RockOrePropertiesDatabase
             // cboTopics
             // 
             this.cboTopics.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboTopics.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cboTopics.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cboTopics.ForeColor = System.Drawing.Color.Black;
             this.cboTopics.FormattingEnabled = true;
             this.cboTopics.Location = new System.Drawing.Point(104, 47);
             this.cboTopics.Name = "cboTopics";
@@ -78,13 +79,13 @@ namespace RockOrePropertiesDatabase
             // 
             // txtHelpContent
             // 
-            this.txtHelpContent.BackColor = System.Drawing.Color.White;
-            this.txtHelpContent.Font = new System.Drawing.Font("Consolas", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtHelpContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(250)))), ((int)(((byte)(250)))));
+            this.txtHelpContent.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtHelpContent.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtHelpContent.Location = new System.Drawing.Point(12, 110);
-            this.txtHelpContent.Multiline = true;
             this.txtHelpContent.Name = "txtHelpContent";
             this.txtHelpContent.ReadOnly = true;
-            this.txtHelpContent.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
+            this.txtHelpContent.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.Vertical;
             this.txtHelpContent.Size = new System.Drawing.Size(760, 480);
             this.txtHelpContent.TabIndex = 7;
             this.txtHelpContent.TabStop = false;
@@ -112,7 +113,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtSearch
             // 
-            this.txtSearch.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSearch.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearch.Location = new System.Drawing.Point(67, 79);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.Size = new System.Drawing.Size(400, 22);
@@ -170,7 +171,7 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSelectTopic;
         private System.Windows.Forms.ComboBox cboTopics;
-        private System.Windows.Forms.TextBox txtHelpContent;
+        private System.Windows.Forms.RichTextBox txtHelpContent;
         private System.Windows.Forms.Button btnClose;
         private System.Windows.Forms.Label lblSearch;
         private System.Windows.Forms.TextBox txtSearch;

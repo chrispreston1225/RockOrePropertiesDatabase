@@ -1,9 +1,10 @@
 using System.Windows.Forms;
 using System.Drawing;
+using DevExpress.XtraEditors;
 
 namespace RockOrePropertiesDatabase
 {
-    public partial class Form1 : System.Windows.Forms.Form
+    public partial class Form1 : DevExpress.XtraEditors.XtraForm
     {
         /// <summary>
         /// Required designer variable.
@@ -52,9 +53,9 @@ namespace RockOrePropertiesDatabase
             this.lblYoungsModulus = new System.Windows.Forms.Label();
             this.btnCalculate = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
-            this.grpResults = new System.Windows.Forms.GroupBox();
+            this.grpResults = new DevExpress.XtraEditors.GroupControl();
             this.gridResults = new System.Windows.Forms.DataGridView();
-            this.btnCopyToClipboard = new System.Windows.Forms.Button();
+            this.btnCopyToClipboard = new DevExpress.XtraEditors.SimpleButton();
             this.lblTitle = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.grpVelocityInput = new System.Windows.Forms.GroupBox();
@@ -68,80 +69,109 @@ namespace RockOrePropertiesDatabase
             this.lblSWaveVelocity = new System.Windows.Forms.Label();
             this.lblPWaveVelocity = new System.Windows.Forms.Label();
             this.lblDistanceToFace = new System.Windows.Forms.Label();
-            this.grpRockInfo = new System.Windows.Forms.GroupBox();
-            this.txtRockName = new System.Windows.Forms.TextBox();
-            this.txtAlias = new System.Windows.Forms.TextBox();
-            this.txtRockType = new System.Windows.Forms.TextBox();
-            this.txtInfoSource = new System.Windows.Forms.TextBox();
-            this.lblRockName = new System.Windows.Forms.Label();
-            this.lblAlias = new System.Windows.Forms.Label();
-            this.lblRockType = new System.Windows.Forms.Label();
-            this.lblInfoSource = new System.Windows.Forms.Label();
-            this.grpGeology = new System.Windows.Forms.GroupBox();
-            this.txtGeologyDensity = new System.Windows.Forms.TextBox();
-            this.txtRMR = new System.Windows.Forms.TextBox();
-            this.txtRQD = new System.Windows.Forms.TextBox();
-            this.txtSpecificDensity = new System.Windows.Forms.TextBox();
-            this.txtJRC = new System.Windows.Forms.TextBox();
-            this.btnRMR = new System.Windows.Forms.Button();
-            this.btnRQD = new System.Windows.Forms.Button();
-            this.btnJRC = new System.Windows.Forms.Button();
-            this.btnGraphicsValues = new System.Windows.Forms.Button();
-            this.btnEstimateValues = new System.Windows.Forms.Button();
-            this.lblGeologyDensity = new System.Windows.Forms.Label();
-            this.lblRMR = new System.Windows.Forms.Label();
-            this.lblRQD = new System.Windows.Forms.Label();
-            this.lblSpecificDensity = new System.Windows.Forms.Label();
-            this.lblJRC = new System.Windows.Forms.Label();
-            this.grpLocalStrengths = new System.Windows.Forms.GroupBox();
-            this.txtStaticTensile = new System.Windows.Forms.TextBox();
-            this.txtStaticCompressive = new System.Windows.Forms.TextBox();
-            this.txtDynamicTensile = new System.Windows.Forms.TextBox();
-            this.txtDynamicCompressive = new System.Windows.Forms.TextBox();
-            this.txtInSituTensile = new System.Windows.Forms.TextBox();
-            this.txtInSituCompressive = new System.Windows.Forms.TextBox();
-            this.lblStaticTensile = new System.Windows.Forms.Label();
-            this.lblStaticCompressive = new System.Windows.Forms.Label();
-            this.lblDynamicTensile = new System.Windows.Forms.Label();
-            this.lblDynamicCompressive = new System.Windows.Forms.Label();
-            this.lblInSituTensile = new System.Windows.Forms.Label();
-            this.lblInSituCompressive = new System.Windows.Forms.Label();
-            this.grpDynamicChar = new System.Windows.Forms.GroupBox();
-            this.txtDynamicYoungsModulus = new System.Windows.Forms.TextBox();
-            this.txtDynamicBulkModulus = new System.Windows.Forms.TextBox();
-            this.txtDynamicShearModulus = new System.Windows.Forms.TextBox();
-            this.txtDynamicPoissonsRatio = new System.Windows.Forms.TextBox();
-            this.txtFractureIndex = new System.Windows.Forms.TextBox();
-            this.txtDynamicPWaveVelocity = new System.Windows.Forms.TextBox();
-            this.txtDynamicSWaveVelocity = new System.Windows.Forms.TextBox();
-            this.lblDynamicYoungsModulus = new System.Windows.Forms.Label();
-            this.lblDynamicBulkModulus = new System.Windows.Forms.Label();
-            this.lblDynamicShearModulus = new System.Windows.Forms.Label();
-            this.lblDynamicPoissonsRatio = new System.Windows.Forms.Label();
-            this.lblFractureIndex = new System.Windows.Forms.Label();
-            this.lblDynamicPWaveVelocity = new System.Windows.Forms.Label();
-            this.lblDynamicSWaveVelocity = new System.Windows.Forms.Label();
-            this.cboSavedRecords = new System.Windows.Forms.ComboBox();
-            this.btnNewRecord = new System.Windows.Forms.Button();
-            this.btnAddRecord = new System.Windows.Forms.Button();
-            this.btnUpdateRecord = new System.Windows.Forms.Button();
-            this.btnDeleteRecord = new System.Windows.Forms.Button();
-            this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.btnExporttoExcel = new System.Windows.Forms.Button();
-            this.label1 = new System.Windows.Forms.Label();
+            this.grpRockInfo = new DevExpress.XtraEditors.GroupControl();
+            this.btnAIRockOreType = new DevExpress.XtraEditors.SimpleButton();
+            this.txtRockName = new DevExpress.XtraEditors.TextEdit();
+            this.txtAlias = new DevExpress.XtraEditors.TextEdit();
+            this.txtRockType = new DevExpress.XtraEditors.TextEdit();
+            this.txtInfoSource = new DevExpress.XtraEditors.TextEdit();
+            this.lblRockName = new DevExpress.XtraEditors.LabelControl();
+            this.lblAlias = new DevExpress.XtraEditors.LabelControl();
+            this.lblRockType = new DevExpress.XtraEditors.LabelControl();
+            this.lblInfoSource = new DevExpress.XtraEditors.LabelControl();
+            this.grpGeology = new DevExpress.XtraEditors.GroupControl();
+            this.txtGeologyDensity = new DevExpress.XtraEditors.TextEdit();
+            this.txtRMR = new DevExpress.XtraEditors.TextEdit();
+            this.txtRQD = new DevExpress.XtraEditors.TextEdit();
+            this.txtSpecificDensity = new DevExpress.XtraEditors.TextEdit();
+            this.txtJRC = new DevExpress.XtraEditors.TextEdit();
+            this.btnRMR = new DevExpress.XtraEditors.SimpleButton();
+            this.btnRQD = new DevExpress.XtraEditors.SimpleButton();
+            this.btnJRC = new DevExpress.XtraEditors.SimpleButton();
+            this.btnGraphicsValues = new DevExpress.XtraEditors.SimpleButton();
+            this.btnEstimateValues = new DevExpress.XtraEditors.SimpleButton();
+            this.lblGeologyDensity = new DevExpress.XtraEditors.LabelControl();
+            this.lblRMR = new DevExpress.XtraEditors.LabelControl();
+            this.lblRQD = new DevExpress.XtraEditors.LabelControl();
+            this.lblSpecificDensity = new DevExpress.XtraEditors.LabelControl();
+            this.lblJRC = new DevExpress.XtraEditors.LabelControl();
+            this.grpLocalStrengths = new DevExpress.XtraEditors.GroupControl();
+            this.txtStaticTensile = new DevExpress.XtraEditors.TextEdit();
+            this.txtStaticCompressive = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicTensile = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicCompressive = new DevExpress.XtraEditors.TextEdit();
+            this.txtInSituTensile = new DevExpress.XtraEditors.TextEdit();
+            this.txtInSituCompressive = new DevExpress.XtraEditors.TextEdit();
+            this.lblStaticTensile = new DevExpress.XtraEditors.LabelControl();
+            this.lblStaticCompressive = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicTensile = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicCompressive = new DevExpress.XtraEditors.LabelControl();
+            this.lblInSituTensile = new DevExpress.XtraEditors.LabelControl();
+            this.lblInSituCompressive = new DevExpress.XtraEditors.LabelControl();
+            this.grpDynamicChar = new DevExpress.XtraEditors.GroupControl();
+            this.txtDynamicYoungsModulus = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicBulkModulus = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicShearModulus = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicPoissonsRatio = new DevExpress.XtraEditors.TextEdit();
+            this.txtFractureIndex = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicPWaveVelocity = new DevExpress.XtraEditors.TextEdit();
+            this.txtDynamicSWaveVelocity = new DevExpress.XtraEditors.TextEdit();
+            this.lblDynamicYoungsModulus = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicBulkModulus = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicShearModulus = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicPoissonsRatio = new DevExpress.XtraEditors.LabelControl();
+            this.lblFractureIndex = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicPWaveVelocity = new DevExpress.XtraEditors.LabelControl();
+            this.lblDynamicSWaveVelocity = new DevExpress.XtraEditors.LabelControl();
+            this.cboSavedRecords = new DevExpress.XtraEditors.ComboBoxEdit();
+            this.btnNewRecord = new DevExpress.XtraEditors.SimpleButton();
+            this.btnAddRecord = new DevExpress.XtraEditors.SimpleButton();
+            this.btnUpdateRecord = new DevExpress.XtraEditors.SimpleButton();
+            this.btnDeleteRecord = new DevExpress.XtraEditors.SimpleButton();
+            this.grpSavedRecords = new DevExpress.XtraEditors.GroupControl();
+            this.btnExporttoExcel = new DevExpress.XtraEditors.SimpleButton();
+            this.label1 = new DevExpress.XtraEditors.LabelControl();
             this.btnHelp = new System.Windows.Forms.Button();
             this.progressBarSave = new RockOrePropertiesDatabase.CustomProgressBar();
-            this.btnAIRockOreType = new System.Windows.Forms.Button();
             this.grpInput.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grpResults)).BeginInit();
             this.grpResults.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridResults)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.grpVelocityInput.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grpRockInfo)).BeginInit();
             this.grpRockInfo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRockName.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtAlias.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRockType.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtInfoSource.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpGeology)).BeginInit();
             this.grpGeology.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtGeologyDensity.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRMR.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRQD.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtSpecificDensity.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtJRC.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpLocalStrengths)).BeginInit();
             this.grpLocalStrengths.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtStaticTensile.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtStaticCompressive.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicTensile.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicCompressive.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtInSituTensile.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtInSituCompressive.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpDynamicChar)).BeginInit();
             this.grpDynamicChar.SuspendLayout();
-            this.groupBox1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicYoungsModulus.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicBulkModulus.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicShearModulus.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicPoissonsRatio.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtFractureIndex.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicPWaveVelocity.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicSWaveVelocity.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboSavedRecords.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpSavedRecords)).BeginInit();
+            this.grpSavedRecords.SuspendLayout();
             this.SuspendLayout();
             // 
             // grpInput
@@ -158,7 +188,7 @@ namespace RockOrePropertiesDatabase
             this.grpInput.Controls.Add(this.btnClear);
             this.grpInput.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpInput.ForeColor = System.Drawing.Color.Black;
-            this.grpInput.Location = new System.Drawing.Point(12, 365);
+            this.grpInput.Location = new System.Drawing.Point(12, 341);
             this.grpInput.Name = "grpInput";
             this.grpInput.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.grpInput.Size = new System.Drawing.Size(400, 171);
@@ -168,6 +198,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtDistance
             // 
+            this.txtDistance.BackColor = System.Drawing.SystemColors.Info;
             this.txtDistance.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDistance.ForeColor = System.Drawing.Color.Black;
             this.txtDistance.Location = new System.Drawing.Point(181, 97);
@@ -179,6 +210,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtDensity
             // 
+            this.txtDensity.BackColor = System.Drawing.SystemColors.Info;
             this.txtDensity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDensity.ForeColor = System.Drawing.Color.Black;
             this.txtDensity.Location = new System.Drawing.Point(150, 71);
@@ -190,6 +222,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtPoissonsRatio
             // 
+            this.txtPoissonsRatio.BackColor = System.Drawing.SystemColors.Info;
             this.txtPoissonsRatio.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtPoissonsRatio.ForeColor = System.Drawing.Color.Black;
             this.txtPoissonsRatio.Location = new System.Drawing.Point(150, 45);
@@ -201,6 +234,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtYoungsModulus
             // 
+            this.txtYoungsModulus.BackColor = System.Drawing.SystemColors.Info;
             this.txtYoungsModulus.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtYoungsModulus.ForeColor = System.Drawing.Color.Black;
             this.txtYoungsModulus.Location = new System.Drawing.Point(150, 19);
@@ -280,14 +314,16 @@ namespace RockOrePropertiesDatabase
             // 
             // grpResults
             // 
+            this.grpResults.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grpResults.Appearance.Options.UseFont = true;
+            this.grpResults.AppearanceCaption.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpResults.AppearanceCaption.Options.UseBorderColor = true;
             this.grpResults.Controls.Add(this.gridResults);
             this.grpResults.Controls.Add(this.btnCopyToClipboard);
-            this.grpResults.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.grpResults.Location = new System.Drawing.Point(423, 564);
+            this.grpResults.Location = new System.Drawing.Point(422, 575);
             this.grpResults.Name = "grpResults";
-            this.grpResults.Size = new System.Drawing.Size(400, 191);
+            this.grpResults.Size = new System.Drawing.Size(400, 180);
             this.grpResults.TabIndex = 500;
-            this.grpResults.TabStop = false;
             this.grpResults.Text = "Calculated Parameters";
             // 
             // gridResults
@@ -295,7 +331,7 @@ namespace RockOrePropertiesDatabase
             this.gridResults.AllowUserToAddRows = false;
             this.gridResults.AllowUserToDeleteRows = false;
             this.gridResults.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.ColumnHeader;
-            this.gridResults.BackgroundColor = System.Drawing.Color.White;
+            this.gridResults.BackgroundColor = System.Drawing.SystemColors.Control;
             this.gridResults.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridResults.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.gridResults.ColumnHeadersVisible = false;
@@ -315,35 +351,36 @@ namespace RockOrePropertiesDatabase
             // 
             // btnCopyToClipboard
             // 
-            this.btnCopyToClipboard.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCopyToClipboard.ForeColor = System.Drawing.Color.Black;
-            this.btnCopyToClipboard.Location = new System.Drawing.Point(6, 157);
+            this.btnCopyToClipboard.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCopyToClipboard.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnCopyToClipboard.Appearance.Options.UseFont = true;
+            this.btnCopyToClipboard.Appearance.Options.UseForeColor = true;
+            this.btnCopyToClipboard.Location = new System.Drawing.Point(5, 152);
             this.btnCopyToClipboard.Name = "btnCopyToClipboard";
-            this.btnCopyToClipboard.Size = new System.Drawing.Size(128, 24);
+            this.btnCopyToClipboard.Size = new System.Drawing.Size(128, 20);
             this.btnCopyToClipboard.TabIndex = 504;
             this.btnCopyToClipboard.Text = "&Copy to Clipboard ...";
-            this.btnCopyToClipboard.UseVisualStyleBackColor = true;
             this.btnCopyToClipboard.Click += new System.EventHandler(this.btnCopyToClipboard_Click);
             // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Arial", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.ForeColor = System.Drawing.Color.DarkBlue;
-            this.lblTitle.Location = new System.Drawing.Point(81, 29);
+            this.lblTitle.Font = new System.Drawing.Font("Arial Rounded MT Bold", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitle.ForeColor = System.Drawing.Color.Black;
+            this.lblTitle.Location = new System.Drawing.Point(150, 9);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(283, 22);
+            this.lblTitle.Size = new System.Drawing.Size(374, 22);
             this.lblTitle.TabIndex = 400;
-            this.lblTitle.Text = "Rock/Ore Properties Analyzer";
+            this.lblTitle.Text = "Rock/Ore Properties Database Analyzer";
             this.lblTitle.Click += new System.EventHandler(this.lblTitle_Click);
             // 
             // pictureBox1
             // 
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
-            this.pictureBox1.Location = new System.Drawing.Point(27, 12);
+            this.pictureBox1.Location = new System.Drawing.Point(12, 4);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(48, 57);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.Size = new System.Drawing.Size(128, 30);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.AutoSize;
             this.pictureBox1.TabIndex = 5;
             this.pictureBox1.TabStop = false;
             // 
@@ -361,7 +398,7 @@ namespace RockOrePropertiesDatabase
             this.grpVelocityInput.Controls.Add(this.lblDistanceToFace);
             this.grpVelocityInput.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.grpVelocityInput.ForeColor = System.Drawing.Color.Black;
-            this.grpVelocityInput.Location = new System.Drawing.Point(12, 542);
+            this.grpVelocityInput.Location = new System.Drawing.Point(12, 518);
             this.grpVelocityInput.Name = "grpVelocityInput";
             this.grpVelocityInput.Size = new System.Drawing.Size(400, 173);
             this.grpVelocityInput.TabIndex = 300;
@@ -370,6 +407,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtVelocityDensity
             // 
+            this.txtVelocityDensity.BackColor = System.Drawing.SystemColors.Info;
             this.txtVelocityDensity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtVelocityDensity.ForeColor = System.Drawing.Color.Black;
             this.txtVelocityDensity.Location = new System.Drawing.Point(150, 71);
@@ -381,6 +419,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtSWaveVelocity
             // 
+            this.txtSWaveVelocity.BackColor = System.Drawing.SystemColors.Info;
             this.txtSWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtSWaveVelocity.ForeColor = System.Drawing.Color.Black;
             this.txtSWaveVelocity.Location = new System.Drawing.Point(150, 45);
@@ -391,6 +430,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtPWaveVelocity
             // 
+            this.txtPWaveVelocity.BackColor = System.Drawing.SystemColors.Info;
             this.txtPWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtPWaveVelocity.ForeColor = System.Drawing.Color.Black;
             this.txtPWaveVelocity.Location = new System.Drawing.Point(150, 19);
@@ -401,6 +441,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtDistanceToFace
             // 
+            this.txtDistanceToFace.BackColor = System.Drawing.SystemColors.Info;
             this.txtDistanceToFace.Font = new System.Drawing.Font("Tahoma", 8F);
             this.txtDistanceToFace.ForeColor = System.Drawing.Color.Black;
             this.txtDistanceToFace.Location = new System.Drawing.Point(181, 97);
@@ -479,6 +520,15 @@ namespace RockOrePropertiesDatabase
             // 
             // grpRockInfo
             // 
+            this.grpRockInfo.Appearance.BackColor = System.Drawing.SystemColors.Control;
+            this.grpRockInfo.Appearance.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpRockInfo.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grpRockInfo.Appearance.Options.UseBackColor = true;
+            this.grpRockInfo.Appearance.Options.UseBorderColor = true;
+            this.grpRockInfo.Appearance.Options.UseFont = true;
+            this.grpRockInfo.Appearance.Options.UseForeColor = true;
+            this.grpRockInfo.AppearanceCaption.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpRockInfo.AppearanceCaption.Options.UseBorderColor = true;
             this.grpRockInfo.Controls.Add(this.btnAIRockOreType);
             this.grpRockInfo.Controls.Add(this.txtRockName);
             this.grpRockInfo.Controls.Add(this.txtAlias);
@@ -488,93 +538,120 @@ namespace RockOrePropertiesDatabase
             this.grpRockInfo.Controls.Add(this.lblAlias);
             this.grpRockInfo.Controls.Add(this.lblRockType);
             this.grpRockInfo.Controls.Add(this.lblInfoSource);
-            this.grpRockInfo.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.grpRockInfo.Location = new System.Drawing.Point(12, 82);
+            this.grpRockInfo.Location = new System.Drawing.Point(12, 59);
             this.grpRockInfo.Name = "grpRockInfo";
             this.grpRockInfo.Size = new System.Drawing.Size(400, 133);
             this.grpRockInfo.TabIndex = 1;
-            this.grpRockInfo.TabStop = false;
             this.grpRockInfo.Text = "Rock/Ore Information";
+            // 
+            // btnAIRockOreType
+            // 
+            this.btnAIRockOreType.Appearance.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAIRockOreType.Appearance.ForeColor = System.Drawing.Color.DarkBlue;
+            this.btnAIRockOreType.Appearance.Options.UseFont = true;
+            this.btnAIRockOreType.Appearance.Options.UseForeColor = true;
+            this.btnAIRockOreType.Location = new System.Drawing.Point(362, 26);
+            this.btnAIRockOreType.Name = "btnAIRockOreType";
+            this.btnAIRockOreType.Size = new System.Drawing.Size(18, 20);
+            this.btnAIRockOreType.TabIndex = 24;
+            this.btnAIRockOreType.Text = "A";
+            this.btnAIRockOreType.Click += new System.EventHandler(this.btnAIRockOreType_Click);
             // 
             // txtRockName
             // 
-            this.txtRockName.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.txtRockName.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtRockName.Location = new System.Drawing.Point(150, 19);
+            this.txtRockName.Location = new System.Drawing.Point(150, 26);
             this.txtRockName.Name = "txtRockName";
+            this.txtRockName.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtRockName.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtRockName.Properties.Appearance.Options.UseBackColor = true;
+            this.txtRockName.Properties.Appearance.Options.UseFont = true;
+            this.txtRockName.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtRockName.Size = new System.Drawing.Size(206, 20);
             this.txtRockName.TabIndex = 3;
-            this.txtRockName.TextChanged += new System.EventHandler(this.txtRockName_TextChanged);
+            this.txtRockName.EditValueChanged += new System.EventHandler(this.txtRockName_TextChanged);
             // 
             // txtAlias
             // 
-            this.txtAlias.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.txtAlias.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtAlias.Location = new System.Drawing.Point(150, 45);
+            this.txtAlias.Location = new System.Drawing.Point(150, 52);
             this.txtAlias.Name = "txtAlias";
+            this.txtAlias.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtAlias.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtAlias.Properties.Appearance.Options.UseBackColor = true;
+            this.txtAlias.Properties.Appearance.Options.UseFont = true;
+            this.txtAlias.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtAlias.Size = new System.Drawing.Size(230, 20);
             this.txtAlias.TabIndex = 5;
             // 
             // txtRockType
             // 
-            this.txtRockType.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.txtRockType.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtRockType.Location = new System.Drawing.Point(150, 71);
+            this.txtRockType.Location = new System.Drawing.Point(150, 78);
             this.txtRockType.Name = "txtRockType";
+            this.txtRockType.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtRockType.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtRockType.Properties.Appearance.Options.UseBackColor = true;
+            this.txtRockType.Properties.Appearance.Options.UseFont = true;
+            this.txtRockType.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtRockType.Size = new System.Drawing.Size(230, 20);
             this.txtRockType.TabIndex = 7;
             // 
             // txtInfoSource
             // 
-            this.txtInfoSource.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.txtInfoSource.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtInfoSource.Location = new System.Drawing.Point(150, 97);
+            this.txtInfoSource.Location = new System.Drawing.Point(150, 104);
             this.txtInfoSource.Name = "txtInfoSource";
+            this.txtInfoSource.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtInfoSource.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtInfoSource.Properties.Appearance.Options.UseBackColor = true;
+            this.txtInfoSource.Properties.Appearance.Options.UseFont = true;
+            this.txtInfoSource.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtInfoSource.Size = new System.Drawing.Size(230, 20);
             this.txtInfoSource.TabIndex = 9;
             // 
             // lblRockName
             // 
-            this.lblRockName.AutoSize = true;
-            this.lblRockName.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblRockName.Location = new System.Drawing.Point(20, 22);
+            this.lblRockName.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblRockName.Appearance.Options.UseFont = true;
+            this.lblRockName.Location = new System.Drawing.Point(20, 29);
             this.lblRockName.Name = "lblRockName";
-            this.lblRockName.Size = new System.Drawing.Size(86, 13);
+            this.lblRockName.Size = new System.Drawing.Size(79, 13);
             this.lblRockName.TabIndex = 2;
             this.lblRockName.Text = "Rock/Ore Name:";
             // 
             // lblAlias
             // 
-            this.lblAlias.AutoSize = true;
-            this.lblAlias.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblAlias.Location = new System.Drawing.Point(20, 48);
+            this.lblAlias.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblAlias.Appearance.Options.UseFont = true;
+            this.lblAlias.Location = new System.Drawing.Point(20, 55);
             this.lblAlias.Name = "lblAlias";
-            this.lblAlias.Size = new System.Drawing.Size(64, 13);
+            this.lblAlias.Size = new System.Drawing.Size(57, 13);
             this.lblAlias.TabIndex = 4;
             this.lblAlias.Text = "Other Alias:";
             // 
             // lblRockType
             // 
-            this.lblRockType.AutoSize = true;
-            this.lblRockType.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblRockType.Location = new System.Drawing.Point(20, 74);
+            this.lblRockType.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblRockType.Appearance.Options.UseFont = true;
+            this.lblRockType.Location = new System.Drawing.Point(20, 81);
             this.lblRockType.Name = "lblRockType";
-            this.lblRockType.Size = new System.Drawing.Size(83, 13);
+            this.lblRockType.Size = new System.Drawing.Size(76, 13);
             this.lblRockType.TabIndex = 6;
             this.lblRockType.Text = "Rock/Ore Type:";
             // 
             // lblInfoSource
             // 
-            this.lblInfoSource.AutoSize = true;
-            this.lblInfoSource.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblInfoSource.Location = new System.Drawing.Point(20, 100);
+            this.lblInfoSource.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblInfoSource.Appearance.Options.UseFont = true;
+            this.lblInfoSource.Location = new System.Drawing.Point(20, 107);
             this.lblInfoSource.Name = "lblInfoSource";
-            this.lblInfoSource.Size = new System.Drawing.Size(103, 13);
+            this.lblInfoSource.Size = new System.Drawing.Size(96, 13);
             this.lblInfoSource.TabIndex = 8;
             this.lblInfoSource.Text = "Information Source:";
             // 
             // grpGeology
             // 
+            this.grpGeology.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grpGeology.Appearance.Options.UseFont = true;
+            this.grpGeology.AppearanceCaption.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpGeology.AppearanceCaption.Options.UseBorderColor = true;
             this.grpGeology.Controls.Add(this.txtGeologyDensity);
             this.grpGeology.Controls.Add(this.txtRMR);
             this.grpGeology.Controls.Add(this.txtRQD);
@@ -590,175 +667,191 @@ namespace RockOrePropertiesDatabase
             this.grpGeology.Controls.Add(this.lblRQD);
             this.grpGeology.Controls.Add(this.lblSpecificDensity);
             this.grpGeology.Controls.Add(this.lblJRC);
-            this.grpGeology.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.grpGeology.Location = new System.Drawing.Point(12, 221);
+            this.grpGeology.Location = new System.Drawing.Point(12, 198);
             this.grpGeology.Name = "grpGeology";
-            this.grpGeology.Size = new System.Drawing.Size(400, 138);
+            this.grpGeology.Size = new System.Drawing.Size(400, 137);
             this.grpGeology.TabIndex = 10;
-            this.grpGeology.TabStop = false;
             this.grpGeology.Text = "Geology and Structure";
             // 
             // txtGeologyDensity
             // 
-            this.txtGeologyDensity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtGeologyDensity.Location = new System.Drawing.Point(150, 20);
+            this.txtGeologyDensity.Location = new System.Drawing.Point(150, 26);
             this.txtGeologyDensity.Name = "txtGeologyDensity";
+            this.txtGeologyDensity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtGeologyDensity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtGeologyDensity.Properties.Appearance.Options.UseBackColor = true;
+            this.txtGeologyDensity.Properties.Appearance.Options.UseFont = true;
             this.txtGeologyDensity.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.txtGeologyDensity.Size = new System.Drawing.Size(230, 20);
             this.txtGeologyDensity.TabIndex = 12;
-            this.txtGeologyDensity.WordWrap = false;
-            this.txtGeologyDensity.TextChanged += new System.EventHandler(this.txtGeologyDensity_TextChanged);
+            this.txtGeologyDensity.EditValueChanged += new System.EventHandler(this.txtGeologyDensity_TextChanged);
             this.txtGeologyDensity.Validating += new System.ComponentModel.CancelEventHandler(this.txtGeologyDensity_Validating);
             // 
             // txtRMR
             // 
-            this.txtRMR.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtRMR.Location = new System.Drawing.Point(57, 105);
+            this.txtRMR.Location = new System.Drawing.Point(61, 108);
             this.txtRMR.Name = "txtRMR";
+            this.txtRMR.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtRMR.Properties.Appearance.Options.UseFont = true;
             this.txtRMR.Size = new System.Drawing.Size(55, 20);
             this.txtRMR.TabIndex = 18;
-            this.txtRMR.TextChanged += new System.EventHandler(this.txtRMR_TextChanged);
+            this.txtRMR.EditValueChanged += new System.EventHandler(this.txtRMR_TextChanged);
             // 
             // txtRQD
             // 
-            this.txtRQD.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtRQD.Location = new System.Drawing.Point(177, 104);
+            this.txtRQD.Location = new System.Drawing.Point(181, 107);
             this.txtRQD.Name = "txtRQD";
+            this.txtRQD.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtRQD.Properties.Appearance.Options.UseFont = true;
             this.txtRQD.Size = new System.Drawing.Size(55, 20);
             this.txtRQD.TabIndex = 20;
-            this.txtRQD.TextChanged += new System.EventHandler(this.txtRQD_TextChanged);
+            this.txtRQD.EditValueChanged += new System.EventHandler(this.txtRQD_TextChanged);
             // 
             // txtSpecificDensity
             // 
-            this.txtSpecificDensity.BackColor = System.Drawing.SystemColors.Control;
-            this.txtSpecificDensity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtSpecificDensity.Location = new System.Drawing.Point(150, 46);
+            this.txtSpecificDensity.Location = new System.Drawing.Point(150, 52);
             this.txtSpecificDensity.Name = "txtSpecificDensity";
-            this.txtSpecificDensity.ReadOnly = true;
+            this.txtSpecificDensity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtSpecificDensity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtSpecificDensity.Properties.Appearance.Options.UseBackColor = true;
+            this.txtSpecificDensity.Properties.Appearance.Options.UseFont = true;
+            this.txtSpecificDensity.Properties.ReadOnly = true;
             this.txtSpecificDensity.Size = new System.Drawing.Size(230, 20);
             this.txtSpecificDensity.TabIndex = 14;
             // 
             // txtJRC
             // 
-            this.txtJRC.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtJRC.Location = new System.Drawing.Point(294, 104);
+            this.txtJRC.Location = new System.Drawing.Point(298, 107);
             this.txtJRC.Name = "txtJRC";
+            this.txtJRC.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtJRC.Properties.Appearance.Options.UseFont = true;
             this.txtJRC.Size = new System.Drawing.Size(55, 20);
             this.txtJRC.TabIndex = 22;
-            this.txtJRC.TextChanged += new System.EventHandler(this.txtJRC_TextChanged);
+            this.txtJRC.EditValueChanged += new System.EventHandler(this.txtJRC_TextChanged);
             // 
             // btnRMR
             // 
-            this.btnRMR.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRMR.ForeColor = System.Drawing.Color.DarkBlue;
-            this.btnRMR.Location = new System.Drawing.Point(114, 105);
+            this.btnRMR.Appearance.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRMR.Appearance.ForeColor = System.Drawing.Color.DarkBlue;
+            this.btnRMR.Appearance.Options.UseFont = true;
+            this.btnRMR.Appearance.Options.UseForeColor = true;
+            this.btnRMR.Location = new System.Drawing.Point(118, 108);
             this.btnRMR.Name = "btnRMR";
             this.btnRMR.Size = new System.Drawing.Size(18, 20);
             this.btnRMR.TabIndex = 19;
             this.btnRMR.Text = "A";
-            this.btnRMR.UseVisualStyleBackColor = true;
             this.btnRMR.Click += new System.EventHandler(this.btnRMR_Click);
             // 
             // btnRQD
             // 
-            this.btnRQD.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRQD.ForeColor = System.Drawing.Color.DarkBlue;
-            this.btnRQD.Location = new System.Drawing.Point(234, 104);
+            this.btnRQD.Appearance.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnRQD.Appearance.ForeColor = System.Drawing.Color.DarkBlue;
+            this.btnRQD.Appearance.Options.UseFont = true;
+            this.btnRQD.Appearance.Options.UseForeColor = true;
+            this.btnRQD.Location = new System.Drawing.Point(238, 107);
             this.btnRQD.Name = "btnRQD";
             this.btnRQD.Size = new System.Drawing.Size(18, 20);
             this.btnRQD.TabIndex = 21;
             this.btnRQD.Text = "A";
-            this.btnRQD.UseVisualStyleBackColor = true;
             this.btnRQD.Click += new System.EventHandler(this.btnRQD_Click);
             // 
             // btnJRC
             // 
-            this.btnJRC.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnJRC.ForeColor = System.Drawing.Color.DarkBlue;
-            this.btnJRC.Location = new System.Drawing.Point(351, 104);
+            this.btnJRC.Appearance.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnJRC.Appearance.ForeColor = System.Drawing.Color.DarkBlue;
+            this.btnJRC.Appearance.Options.UseFont = true;
+            this.btnJRC.Appearance.Options.UseForeColor = true;
+            this.btnJRC.Location = new System.Drawing.Point(355, 107);
             this.btnJRC.Name = "btnJRC";
             this.btnJRC.Size = new System.Drawing.Size(18, 20);
             this.btnJRC.TabIndex = 23;
             this.btnJRC.Text = "A";
-            this.btnJRC.UseVisualStyleBackColor = true;
             this.btnJRC.Click += new System.EventHandler(this.btnJRC_Click);
             // 
             // btnGraphicsValues
             // 
-            this.btnGraphicsValues.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnGraphicsValues.ForeColor = System.Drawing.Color.Black;
-            this.btnGraphicsValues.Location = new System.Drawing.Point(21, 71);
+            this.btnGraphicsValues.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGraphicsValues.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnGraphicsValues.Appearance.Options.UseFont = true;
+            this.btnGraphicsValues.Appearance.Options.UseForeColor = true;
+            this.btnGraphicsValues.Location = new System.Drawing.Point(21, 78);
             this.btnGraphicsValues.Name = "btnGraphicsValues";
             this.btnGraphicsValues.Size = new System.Drawing.Size(123, 23);
             this.btnGraphicsValues.TabIndex = 15;
             this.btnGraphicsValues.Text = "&Fixed Values";
-            this.btnGraphicsValues.UseVisualStyleBackColor = true;
             this.btnGraphicsValues.Click += new System.EventHandler(this.btnGraphicsValues_Click);
             // 
             // btnEstimateValues
             // 
-            this.btnEstimateValues.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnEstimateValues.ForeColor = System.Drawing.Color.Black;
-            this.btnEstimateValues.Location = new System.Drawing.Point(150, 71);
+            this.btnEstimateValues.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnEstimateValues.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnEstimateValues.Appearance.Options.UseFont = true;
+            this.btnEstimateValues.Appearance.Options.UseForeColor = true;
+            this.btnEstimateValues.Location = new System.Drawing.Point(150, 78);
             this.btnEstimateValues.Name = "btnEstimateValues";
             this.btnEstimateValues.Size = new System.Drawing.Size(123, 23);
             this.btnEstimateValues.TabIndex = 16;
             this.btnEstimateValues.Text = "&Estimate Values";
-            this.btnEstimateValues.UseVisualStyleBackColor = true;
             this.btnEstimateValues.Click += new System.EventHandler(this.btnEstimateValues_Click);
             // 
             // lblGeologyDensity
             // 
-            this.lblGeologyDensity.AutoSize = true;
-            this.lblGeologyDensity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblGeologyDensity.Location = new System.Drawing.Point(20, 23);
+            this.lblGeologyDensity.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblGeologyDensity.Appearance.Options.UseFont = true;
+            this.lblGeologyDensity.Location = new System.Drawing.Point(20, 29);
             this.lblGeologyDensity.Name = "lblGeologyDensity";
-            this.lblGeologyDensity.Size = new System.Drawing.Size(108, 13);
+            this.lblGeologyDensity.Size = new System.Drawing.Size(101, 13);
             this.lblGeologyDensity.TabIndex = 11;
             this.lblGeologyDensity.Text = "Bulk Density (kg/m³):";
             // 
             // lblRMR
             // 
-            this.lblRMR.AutoSize = true;
-            this.lblRMR.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblRMR.Location = new System.Drawing.Point(18, 108);
+            this.lblRMR.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblRMR.Appearance.Options.UseFont = true;
+            this.lblRMR.Location = new System.Drawing.Point(22, 111);
             this.lblRMR.Name = "lblRMR";
-            this.lblRMR.Size = new System.Drawing.Size(33, 13);
+            this.lblRMR.Size = new System.Drawing.Size(26, 13);
             this.lblRMR.TabIndex = 17;
             this.lblRMR.Text = "RMR:";
             // 
             // lblRQD
             // 
-            this.lblRQD.AutoSize = true;
-            this.lblRQD.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblRQD.Location = new System.Drawing.Point(138, 108);
+            this.lblRQD.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblRQD.Appearance.Options.UseFont = true;
+            this.lblRQD.Location = new System.Drawing.Point(142, 111);
             this.lblRQD.Name = "lblRQD";
-            this.lblRQD.Size = new System.Drawing.Size(33, 13);
+            this.lblRQD.Size = new System.Drawing.Size(26, 13);
             this.lblRQD.TabIndex = 19;
             this.lblRQD.Text = "RQD:";
             // 
             // lblSpecificDensity
             // 
-            this.lblSpecificDensity.AutoSize = true;
-            this.lblSpecificDensity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblSpecificDensity.Location = new System.Drawing.Point(20, 49);
+            this.lblSpecificDensity.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblSpecificDensity.Appearance.Options.UseFont = true;
+            this.lblSpecificDensity.Location = new System.Drawing.Point(20, 55);
             this.lblSpecificDensity.Name = "lblSpecificDensity";
-            this.lblSpecificDensity.Size = new System.Drawing.Size(126, 13);
+            this.lblSpecificDensity.Size = new System.Drawing.Size(119, 13);
             this.lblSpecificDensity.TabIndex = 13;
             this.lblSpecificDensity.Text = "Specific Volume (mL/gm):";
             // 
             // lblJRC
             // 
-            this.lblJRC.AutoSize = true;
-            this.lblJRC.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblJRC.Location = new System.Drawing.Point(258, 107);
+            this.lblJRC.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblJRC.Appearance.Options.UseFont = true;
+            this.lblJRC.Location = new System.Drawing.Point(262, 110);
             this.lblJRC.Name = "lblJRC";
-            this.lblJRC.Size = new System.Drawing.Size(30, 13);
+            this.lblJRC.Size = new System.Drawing.Size(23, 13);
             this.lblJRC.TabIndex = 21;
             this.lblJRC.Text = "JRC:";
             // 
             // grpLocalStrengths
             // 
+            this.grpLocalStrengths.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grpLocalStrengths.Appearance.Options.UseFont = true;
+            this.grpLocalStrengths.AppearanceCaption.BackColor = System.Drawing.SystemColors.Control;
+            this.grpLocalStrengths.AppearanceCaption.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpLocalStrengths.AppearanceCaption.Options.UseBackColor = true;
+            this.grpLocalStrengths.AppearanceCaption.Options.UseBorderColor = true;
             this.grpLocalStrengths.Controls.Add(this.txtStaticTensile);
             this.grpLocalStrengths.Controls.Add(this.txtStaticCompressive);
             this.grpLocalStrengths.Controls.Add(this.txtDynamicTensile);
@@ -771,136 +864,154 @@ namespace RockOrePropertiesDatabase
             this.grpLocalStrengths.Controls.Add(this.lblDynamicCompressive);
             this.grpLocalStrengths.Controls.Add(this.lblInSituTensile);
             this.grpLocalStrengths.Controls.Add(this.lblInSituCompressive);
-            this.grpLocalStrengths.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.grpLocalStrengths.Location = new System.Drawing.Point(422, 277);
+            this.grpLocalStrengths.Location = new System.Drawing.Point(422, 275);
             this.grpLocalStrengths.Name = "grpLocalStrengths";
-            this.grpLocalStrengths.Size = new System.Drawing.Size(400, 180);
+            this.grpLocalStrengths.Size = new System.Drawing.Size(400, 185);
             this.grpLocalStrengths.TabIndex = 38;
-            this.grpLocalStrengths.TabStop = false;
             this.grpLocalStrengths.Text = "Local Strength Values";
             // 
             // txtStaticTensile
             // 
-            this.txtStaticTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtStaticTensile.Location = new System.Drawing.Point(230, 19);
+            this.txtStaticTensile.Location = new System.Drawing.Point(230, 26);
             this.txtStaticTensile.Name = "txtStaticTensile";
+            this.txtStaticTensile.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtStaticTensile.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtStaticTensile.Properties.Appearance.Options.UseBackColor = true;
+            this.txtStaticTensile.Properties.Appearance.Options.UseFont = true;
             this.txtStaticTensile.Size = new System.Drawing.Size(150, 20);
             this.txtStaticTensile.TabIndex = 40;
-            this.txtStaticTensile.TextChanged += new System.EventHandler(this.txtStaticTensile_TextChanged);
+            this.txtStaticTensile.EditValueChanged += new System.EventHandler(this.txtStaticTensile_TextChanged);
             // 
             // txtStaticCompressive
             // 
-            this.txtStaticCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtStaticCompressive.Location = new System.Drawing.Point(230, 45);
+            this.txtStaticCompressive.Location = new System.Drawing.Point(230, 52);
             this.txtStaticCompressive.Name = "txtStaticCompressive";
+            this.txtStaticCompressive.Properties.Appearance.BackColor = System.Drawing.SystemColors.Info;
+            this.txtStaticCompressive.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtStaticCompressive.Properties.Appearance.Options.UseBackColor = true;
+            this.txtStaticCompressive.Properties.Appearance.Options.UseFont = true;
             this.txtStaticCompressive.Size = new System.Drawing.Size(150, 20);
             this.txtStaticCompressive.TabIndex = 42;
-            this.txtStaticCompressive.TextChanged += new System.EventHandler(this.txtStaticCompressive_TextChanged);
+            this.txtStaticCompressive.EditValueChanged += new System.EventHandler(this.txtStaticCompressive_TextChanged);
             // 
             // txtDynamicTensile
             // 
-            this.txtDynamicTensile.BackColor = System.Drawing.SystemColors.Control;
-            this.txtDynamicTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicTensile.Location = new System.Drawing.Point(230, 71);
+            this.txtDynamicTensile.Location = new System.Drawing.Point(230, 78);
             this.txtDynamicTensile.Name = "txtDynamicTensile";
-            this.txtDynamicTensile.ReadOnly = true;
+            this.txtDynamicTensile.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicTensile.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicTensile.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicTensile.Properties.Appearance.Options.UseFont = true;
+            this.txtDynamicTensile.Properties.ReadOnly = true;
             this.txtDynamicTensile.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicTensile.TabIndex = 44;
             // 
             // txtDynamicCompressive
             // 
-            this.txtDynamicCompressive.BackColor = System.Drawing.SystemColors.Control;
-            this.txtDynamicCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicCompressive.Location = new System.Drawing.Point(230, 97);
+            this.txtDynamicCompressive.Location = new System.Drawing.Point(230, 104);
             this.txtDynamicCompressive.Name = "txtDynamicCompressive";
-            this.txtDynamicCompressive.ReadOnly = true;
+            this.txtDynamicCompressive.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicCompressive.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicCompressive.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicCompressive.Properties.Appearance.Options.UseFont = true;
+            this.txtDynamicCompressive.Properties.ReadOnly = true;
             this.txtDynamicCompressive.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicCompressive.TabIndex = 46;
             // 
             // txtInSituTensile
             // 
-            this.txtInSituTensile.BackColor = System.Drawing.SystemColors.Control;
-            this.txtInSituTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtInSituTensile.Location = new System.Drawing.Point(230, 123);
+            this.txtInSituTensile.Location = new System.Drawing.Point(230, 130);
             this.txtInSituTensile.Name = "txtInSituTensile";
+            this.txtInSituTensile.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtInSituTensile.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtInSituTensile.Properties.Appearance.Options.UseBackColor = true;
+            this.txtInSituTensile.Properties.Appearance.Options.UseFont = true;
             this.txtInSituTensile.Size = new System.Drawing.Size(150, 20);
             this.txtInSituTensile.TabIndex = 48;
-            this.txtInSituTensile.TextChanged += new System.EventHandler(this.txtInSituTensile_TextChanged);
+            this.txtInSituTensile.EditValueChanged += new System.EventHandler(this.txtInSituTensile_TextChanged);
             // 
             // txtInSituCompressive
             // 
-            this.txtInSituCompressive.BackColor = System.Drawing.SystemColors.Control;
-            this.txtInSituCompressive.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            this.txtInSituCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtInSituCompressive.Location = new System.Drawing.Point(230, 149);
+            this.txtInSituCompressive.Location = new System.Drawing.Point(230, 156);
             this.txtInSituCompressive.Name = "txtInSituCompressive";
+            this.txtInSituCompressive.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtInSituCompressive.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtInSituCompressive.Properties.Appearance.Options.UseBackColor = true;
+            this.txtInSituCompressive.Properties.Appearance.Options.UseFont = true;
+            this.txtInSituCompressive.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             this.txtInSituCompressive.Size = new System.Drawing.Size(150, 20);
             this.txtInSituCompressive.TabIndex = 50;
-            this.txtInSituCompressive.TextChanged += new System.EventHandler(this.txtInSituCompressive_TextChanged);
+            this.txtInSituCompressive.EditValueChanged += new System.EventHandler(this.txtInSituCompressive_TextChanged);
             // 
             // lblStaticTensile
             // 
-            this.lblStaticTensile.AutoSize = true;
-            this.lblStaticTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblStaticTensile.Location = new System.Drawing.Point(20, 22);
+            this.lblStaticTensile.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblStaticTensile.Appearance.Options.UseFont = true;
+            this.lblStaticTensile.Location = new System.Drawing.Point(20, 29);
             this.lblStaticTensile.Name = "lblStaticTensile";
-            this.lblStaticTensile.Size = new System.Drawing.Size(179, 13);
+            this.lblStaticTensile.Size = new System.Drawing.Size(172, 13);
             this.lblStaticTensile.TabIndex = 39;
             this.lblStaticTensile.Text = "Static Tensile Strength - UTS (MPa):";
             this.lblStaticTensile.Click += new System.EventHandler(this.lblStaticTensile_Click);
             // 
             // lblStaticCompressive
             // 
-            this.lblStaticCompressive.AutoSize = true;
-            this.lblStaticCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblStaticCompressive.Location = new System.Drawing.Point(20, 48);
+            this.lblStaticCompressive.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblStaticCompressive.Appearance.Options.UseFont = true;
+            this.lblStaticCompressive.Location = new System.Drawing.Point(20, 55);
             this.lblStaticCompressive.Name = "lblStaticCompressive";
-            this.lblStaticCompressive.Size = new System.Drawing.Size(208, 13);
+            this.lblStaticCompressive.Size = new System.Drawing.Size(201, 13);
             this.lblStaticCompressive.TabIndex = 41;
             this.lblStaticCompressive.Text = "Static Compressive Strength - UCS (MPa):";
             // 
             // lblDynamicTensile
             // 
-            this.lblDynamicTensile.AutoSize = true;
-            this.lblDynamicTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicTensile.Location = new System.Drawing.Point(20, 74);
+            this.lblDynamicTensile.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicTensile.Appearance.Options.UseFont = true;
+            this.lblDynamicTensile.Location = new System.Drawing.Point(20, 81);
             this.lblDynamicTensile.Name = "lblDynamicTensile";
-            this.lblDynamicTensile.Size = new System.Drawing.Size(163, 13);
+            this.lblDynamicTensile.Size = new System.Drawing.Size(156, 13);
             this.lblDynamicTensile.TabIndex = 43;
             this.lblDynamicTensile.Text = "Dynamic Tensile Strength (MPa):";
             // 
             // lblDynamicCompressive
             // 
-            this.lblDynamicCompressive.AutoSize = true;
-            this.lblDynamicCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicCompressive.Location = new System.Drawing.Point(20, 100);
+            this.lblDynamicCompressive.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicCompressive.Appearance.Options.UseFont = true;
+            this.lblDynamicCompressive.Location = new System.Drawing.Point(20, 107);
             this.lblDynamicCompressive.Name = "lblDynamicCompressive";
-            this.lblDynamicCompressive.Size = new System.Drawing.Size(191, 13);
+            this.lblDynamicCompressive.Size = new System.Drawing.Size(184, 13);
             this.lblDynamicCompressive.TabIndex = 45;
             this.lblDynamicCompressive.Text = "Dynamic Compressive Strength (MPa):";
             // 
             // lblInSituTensile
             // 
-            this.lblInSituTensile.AutoSize = true;
-            this.lblInSituTensile.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblInSituTensile.Location = new System.Drawing.Point(20, 126);
+            this.lblInSituTensile.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblInSituTensile.Appearance.Options.UseFont = true;
+            this.lblInSituTensile.Location = new System.Drawing.Point(20, 133);
             this.lblInSituTensile.Name = "lblInSituTensile";
-            this.lblInSituTensile.Size = new System.Drawing.Size(155, 13);
+            this.lblInSituTensile.Size = new System.Drawing.Size(148, 13);
             this.lblInSituTensile.TabIndex = 47;
             this.lblInSituTensile.Text = "In-Situ Tensile Strength (MPa):";
             // 
             // lblInSituCompressive
             // 
-            this.lblInSituCompressive.AutoSize = true;
-            this.lblInSituCompressive.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblInSituCompressive.Location = new System.Drawing.Point(20, 152);
+            this.lblInSituCompressive.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblInSituCompressive.Appearance.Options.UseFont = true;
+            this.lblInSituCompressive.Location = new System.Drawing.Point(20, 159);
             this.lblInSituCompressive.Name = "lblInSituCompressive";
-            this.lblInSituCompressive.Size = new System.Drawing.Size(183, 13);
+            this.lblInSituCompressive.Size = new System.Drawing.Size(176, 13);
             this.lblInSituCompressive.TabIndex = 49;
             this.lblInSituCompressive.Text = "In-Situ Compressive Strength (MPa):";
             // 
             // grpDynamicChar
             // 
+            this.grpDynamicChar.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grpDynamicChar.Appearance.Options.UseFont = true;
+            this.grpDynamicChar.AppearanceCaption.BackColor = System.Drawing.SystemColors.Control;
+            this.grpDynamicChar.AppearanceCaption.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpDynamicChar.AppearanceCaption.Options.UseBackColor = true;
+            this.grpDynamicChar.AppearanceCaption.Options.UseBorderColor = true;
             this.grpDynamicChar.Controls.Add(this.txtDynamicYoungsModulus);
             this.grpDynamicChar.Controls.Add(this.txtDynamicBulkModulus);
             this.grpDynamicChar.Controls.Add(this.txtDynamicShearModulus);
@@ -915,249 +1026,280 @@ namespace RockOrePropertiesDatabase
             this.grpDynamicChar.Controls.Add(this.lblFractureIndex);
             this.grpDynamicChar.Controls.Add(this.lblDynamicPWaveVelocity);
             this.grpDynamicChar.Controls.Add(this.lblDynamicSWaveVelocity);
-            this.grpDynamicChar.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.grpDynamicChar.Location = new System.Drawing.Point(422, 63);
+            this.grpDynamicChar.Location = new System.Drawing.Point(422, 59);
             this.grpDynamicChar.Name = "grpDynamicChar";
-            this.grpDynamicChar.Size = new System.Drawing.Size(400, 208);
+            this.grpDynamicChar.Size = new System.Drawing.Size(400, 210);
             this.grpDynamicChar.TabIndex = 23;
-            this.grpDynamicChar.TabStop = false;
             this.grpDynamicChar.Text = "Dynamic Characteristics";
             // 
             // txtDynamicYoungsModulus
             // 
-            this.txtDynamicYoungsModulus.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicYoungsModulus.Location = new System.Drawing.Point(230, 19);
+            this.txtDynamicYoungsModulus.Location = new System.Drawing.Point(230, 26);
             this.txtDynamicYoungsModulus.Name = "txtDynamicYoungsModulus";
+            this.txtDynamicYoungsModulus.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicYoungsModulus.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicYoungsModulus.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicYoungsModulus.Properties.Appearance.Options.UseFont = true;
             this.txtDynamicYoungsModulus.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicYoungsModulus.TabIndex = 25;
-            this.txtDynamicYoungsModulus.TextChanged += new System.EventHandler(this.txtDynamicYoungsModulus_TextChanged);
+            this.txtDynamicYoungsModulus.EditValueChanged += new System.EventHandler(this.txtDynamicYoungsModulus_TextChanged);
             // 
             // txtDynamicBulkModulus
             // 
-            this.txtDynamicBulkModulus.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicBulkModulus.Location = new System.Drawing.Point(230, 45);
+            this.txtDynamicBulkModulus.Location = new System.Drawing.Point(230, 52);
             this.txtDynamicBulkModulus.Name = "txtDynamicBulkModulus";
+            this.txtDynamicBulkModulus.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicBulkModulus.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicBulkModulus.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicBulkModulus.Properties.Appearance.Options.UseFont = true;
             this.txtDynamicBulkModulus.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicBulkModulus.TabIndex = 27;
-            this.txtDynamicBulkModulus.TextChanged += new System.EventHandler(this.txtDynamicBulkModulus_TextChanged);
+            this.txtDynamicBulkModulus.EditValueChanged += new System.EventHandler(this.txtDynamicBulkModulus_TextChanged);
             // 
             // txtDynamicShearModulus
             // 
-            this.txtDynamicShearModulus.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicShearModulus.Location = new System.Drawing.Point(230, 71);
+            this.txtDynamicShearModulus.Location = new System.Drawing.Point(230, 78);
             this.txtDynamicShearModulus.Name = "txtDynamicShearModulus";
+            this.txtDynamicShearModulus.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicShearModulus.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicShearModulus.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicShearModulus.Properties.Appearance.Options.UseFont = true;
             this.txtDynamicShearModulus.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicShearModulus.TabIndex = 29;
-            this.txtDynamicShearModulus.TextChanged += new System.EventHandler(this.txtDynamicShearModulus_TextChanged);
+            this.txtDynamicShearModulus.EditValueChanged += new System.EventHandler(this.txtDynamicShearModulus_TextChanged);
             // 
             // txtDynamicPoissonsRatio
             // 
-            this.txtDynamicPoissonsRatio.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicPoissonsRatio.Location = new System.Drawing.Point(230, 97);
+            this.txtDynamicPoissonsRatio.Location = new System.Drawing.Point(230, 104);
             this.txtDynamicPoissonsRatio.Name = "txtDynamicPoissonsRatio";
+            this.txtDynamicPoissonsRatio.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicPoissonsRatio.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicPoissonsRatio.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicPoissonsRatio.Properties.Appearance.Options.UseFont = true;
             this.txtDynamicPoissonsRatio.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicPoissonsRatio.TabIndex = 31;
-            this.txtDynamicPoissonsRatio.TextChanged += new System.EventHandler(this.txtDynamicPoissonsRatio_TextChanged);
+            this.txtDynamicPoissonsRatio.EditValueChanged += new System.EventHandler(this.txtDynamicPoissonsRatio_TextChanged);
             // 
             // txtFractureIndex
             // 
-            this.txtFractureIndex.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtFractureIndex.Location = new System.Drawing.Point(230, 125);
+            this.txtFractureIndex.Location = new System.Drawing.Point(230, 130);
             this.txtFractureIndex.Name = "txtFractureIndex";
+            this.txtFractureIndex.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtFractureIndex.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtFractureIndex.Properties.Appearance.Options.UseBackColor = true;
+            this.txtFractureIndex.Properties.Appearance.Options.UseFont = true;
             this.txtFractureIndex.Size = new System.Drawing.Size(150, 20);
             this.txtFractureIndex.TabIndex = 33;
-            this.txtFractureIndex.TextChanged += new System.EventHandler(this.txtFractureIndex_TextChanged);
+            this.txtFractureIndex.EditValueChanged += new System.EventHandler(this.txtFractureIndex_TextChanged);
             // 
             // txtDynamicPWaveVelocity
             // 
-            this.txtDynamicPWaveVelocity.BackColor = System.Drawing.SystemColors.Window;
-            this.txtDynamicPWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicPWaveVelocity.Location = new System.Drawing.Point(230, 151);
+            this.txtDynamicPWaveVelocity.Location = new System.Drawing.Point(230, 156);
             this.txtDynamicPWaveVelocity.Name = "txtDynamicPWaveVelocity";
-            this.txtDynamicPWaveVelocity.ReadOnly = true;
+            this.txtDynamicPWaveVelocity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicPWaveVelocity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicPWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicPWaveVelocity.Properties.Appearance.Options.UseFont = true;
+            this.txtDynamicPWaveVelocity.Properties.ReadOnly = true;
             this.txtDynamicPWaveVelocity.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicPWaveVelocity.TabIndex = 35;
             this.txtDynamicPWaveVelocity.TabStop = false;
             // 
             // txtDynamicSWaveVelocity
             // 
-            this.txtDynamicSWaveVelocity.BackColor = System.Drawing.SystemColors.Window;
-            this.txtDynamicSWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.txtDynamicSWaveVelocity.Location = new System.Drawing.Point(230, 177);
+            this.txtDynamicSWaveVelocity.Location = new System.Drawing.Point(230, 182);
             this.txtDynamicSWaveVelocity.Name = "txtDynamicSWaveVelocity";
-            this.txtDynamicSWaveVelocity.ReadOnly = true;
+            this.txtDynamicSWaveVelocity.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.txtDynamicSWaveVelocity.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.txtDynamicSWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
+            this.txtDynamicSWaveVelocity.Properties.Appearance.Options.UseFont = true;
+            this.txtDynamicSWaveVelocity.Properties.ReadOnly = true;
             this.txtDynamicSWaveVelocity.Size = new System.Drawing.Size(150, 20);
             this.txtDynamicSWaveVelocity.TabIndex = 37;
             this.txtDynamicSWaveVelocity.TabStop = false;
             // 
             // lblDynamicYoungsModulus
             // 
-            this.lblDynamicYoungsModulus.AutoSize = true;
-            this.lblDynamicYoungsModulus.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicYoungsModulus.Location = new System.Drawing.Point(20, 22);
+            this.lblDynamicYoungsModulus.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicYoungsModulus.Appearance.Options.UseFont = true;
+            this.lblDynamicYoungsModulus.Location = new System.Drawing.Point(20, 29);
             this.lblDynamicYoungsModulus.Name = "lblDynamicYoungsModulus";
-            this.lblDynamicYoungsModulus.Size = new System.Drawing.Size(120, 13);
+            this.lblDynamicYoungsModulus.Size = new System.Drawing.Size(113, 13);
             this.lblDynamicYoungsModulus.TabIndex = 24;
             this.lblDynamicYoungsModulus.Text = "Young\'s Modulus (GPa):";
             // 
             // lblDynamicBulkModulus
             // 
-            this.lblDynamicBulkModulus.AutoSize = true;
-            this.lblDynamicBulkModulus.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicBulkModulus.Location = new System.Drawing.Point(20, 48);
+            this.lblDynamicBulkModulus.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicBulkModulus.Appearance.Options.UseFont = true;
+            this.lblDynamicBulkModulus.Location = new System.Drawing.Point(20, 55);
             this.lblDynamicBulkModulus.Name = "lblDynamicBulkModulus";
-            this.lblDynamicBulkModulus.Size = new System.Drawing.Size(102, 13);
+            this.lblDynamicBulkModulus.Size = new System.Drawing.Size(95, 13);
             this.lblDynamicBulkModulus.TabIndex = 26;
             this.lblDynamicBulkModulus.Text = "Bulk Modulus (GPa):";
             // 
             // lblDynamicShearModulus
             // 
-            this.lblDynamicShearModulus.AutoSize = true;
-            this.lblDynamicShearModulus.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicShearModulus.Location = new System.Drawing.Point(20, 75);
+            this.lblDynamicShearModulus.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicShearModulus.Appearance.Options.UseFont = true;
+            this.lblDynamicShearModulus.Location = new System.Drawing.Point(20, 82);
             this.lblDynamicShearModulus.Name = "lblDynamicShearModulus";
-            this.lblDynamicShearModulus.Size = new System.Drawing.Size(111, 13);
+            this.lblDynamicShearModulus.Size = new System.Drawing.Size(104, 13);
             this.lblDynamicShearModulus.TabIndex = 28;
             this.lblDynamicShearModulus.Text = "Shear Modulus (GPa):";
             // 
             // lblDynamicPoissonsRatio
             // 
-            this.lblDynamicPoissonsRatio.AutoSize = true;
-            this.lblDynamicPoissonsRatio.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicPoissonsRatio.Location = new System.Drawing.Point(20, 100);
+            this.lblDynamicPoissonsRatio.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicPoissonsRatio.Appearance.Options.UseFont = true;
+            this.lblDynamicPoissonsRatio.Location = new System.Drawing.Point(20, 107);
             this.lblDynamicPoissonsRatio.Name = "lblDynamicPoissonsRatio";
-            this.lblDynamicPoissonsRatio.Size = new System.Drawing.Size(82, 13);
+            this.lblDynamicPoissonsRatio.Size = new System.Drawing.Size(75, 13);
             this.lblDynamicPoissonsRatio.TabIndex = 30;
             this.lblDynamicPoissonsRatio.Text = "Poisson\'s Ratio:";
             // 
             // lblFractureIndex
             // 
-            this.lblFractureIndex.AutoSize = true;
-            this.lblFractureIndex.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblFractureIndex.Location = new System.Drawing.Point(20, 128);
+            this.lblFractureIndex.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblFractureIndex.Appearance.Options.UseFont = true;
+            this.lblFractureIndex.Location = new System.Drawing.Point(20, 133);
             this.lblFractureIndex.Name = "lblFractureIndex";
-            this.lblFractureIndex.Size = new System.Drawing.Size(83, 13);
+            this.lblFractureIndex.Size = new System.Drawing.Size(76, 13);
             this.lblFractureIndex.TabIndex = 32;
             this.lblFractureIndex.Text = "Fracture Index:";
             // 
             // lblDynamicPWaveVelocity
             // 
-            this.lblDynamicPWaveVelocity.AutoSize = true;
-            this.lblDynamicPWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicPWaveVelocity.Location = new System.Drawing.Point(20, 154);
+            this.lblDynamicPWaveVelocity.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicPWaveVelocity.Appearance.Options.UseFont = true;
+            this.lblDynamicPWaveVelocity.Location = new System.Drawing.Point(20, 159);
             this.lblDynamicPWaveVelocity.Name = "lblDynamicPWaveVelocity";
-            this.lblDynamicPWaveVelocity.Size = new System.Drawing.Size(117, 13);
+            this.lblDynamicPWaveVelocity.Size = new System.Drawing.Size(110, 13);
             this.lblDynamicPWaveVelocity.TabIndex = 34;
             this.lblDynamicPWaveVelocity.Text = "P-Wave Velocity (m/s):";
             // 
             // lblDynamicSWaveVelocity
             // 
-            this.lblDynamicSWaveVelocity.AutoSize = true;
-            this.lblDynamicSWaveVelocity.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.lblDynamicSWaveVelocity.Location = new System.Drawing.Point(20, 180);
+            this.lblDynamicSWaveVelocity.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.lblDynamicSWaveVelocity.Appearance.Options.UseFont = true;
+            this.lblDynamicSWaveVelocity.Location = new System.Drawing.Point(20, 185);
             this.lblDynamicSWaveVelocity.Name = "lblDynamicSWaveVelocity";
-            this.lblDynamicSWaveVelocity.Size = new System.Drawing.Size(117, 13);
+            this.lblDynamicSWaveVelocity.Size = new System.Drawing.Size(110, 13);
             this.lblDynamicSWaveVelocity.TabIndex = 36;
             this.lblDynamicSWaveVelocity.Text = "S-Wave Velocity (m/s):";
             // 
             // cboSavedRecords
             // 
-            this.cboSavedRecords.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboSavedRecords.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.cboSavedRecords.ForeColor = System.Drawing.Color.Black;
-            this.cboSavedRecords.FormattingEnabled = true;
-            this.cboSavedRecords.Location = new System.Drawing.Point(10, 35);
+            this.cboSavedRecords.Location = new System.Drawing.Point(8, 44);
             this.cboSavedRecords.Name = "cboSavedRecords";
-            this.cboSavedRecords.Size = new System.Drawing.Size(304, 21);
+            this.cboSavedRecords.Properties.Appearance.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.cboSavedRecords.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cboSavedRecords.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.cboSavedRecords.Properties.Appearance.Options.UseBackColor = true;
+            this.cboSavedRecords.Properties.Appearance.Options.UseFont = true;
+            this.cboSavedRecords.Properties.Appearance.Options.UseForeColor = true;
+            this.cboSavedRecords.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.cboSavedRecords.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.cboSavedRecords.Size = new System.Drawing.Size(304, 20);
             this.cboSavedRecords.TabIndex = 54;
             this.cboSavedRecords.SelectedIndexChanged += new System.EventHandler(this.cboSavedRecords_SelectedIndexChanged);
             // 
             // btnNewRecord
             // 
-            this.btnNewRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNewRecord.ForeColor = System.Drawing.Color.Black;
-            this.btnNewRecord.Location = new System.Drawing.Point(10, 60);
+            this.btnNewRecord.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnNewRecord.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnNewRecord.Appearance.Options.UseFont = true;
+            this.btnNewRecord.Appearance.Options.UseForeColor = true;
+            this.btnNewRecord.Location = new System.Drawing.Point(8, 70);
             this.btnNewRecord.Name = "btnNewRecord";
-            this.btnNewRecord.Size = new System.Drawing.Size(68, 25);
+            this.btnNewRecord.Size = new System.Drawing.Size(68, 20);
             this.btnNewRecord.TabIndex = 3;
             this.btnNewRecord.Text = "&New";
-            this.btnNewRecord.UseVisualStyleBackColor = true;
             this.btnNewRecord.Click += new System.EventHandler(this.btnNewRecord_Click);
             // 
             // btnAddRecord
             // 
-            this.btnAddRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAddRecord.ForeColor = System.Drawing.Color.Black;
-            this.btnAddRecord.Location = new System.Drawing.Point(320, 33);
+            this.btnAddRecord.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAddRecord.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnAddRecord.Appearance.Options.UseFont = true;
+            this.btnAddRecord.Appearance.Options.UseForeColor = true;
+            this.btnAddRecord.Location = new System.Drawing.Point(318, 44);
             this.btnAddRecord.Name = "btnAddRecord";
-            this.btnAddRecord.Size = new System.Drawing.Size(68, 23);
+            this.btnAddRecord.Size = new System.Drawing.Size(68, 20);
             this.btnAddRecord.TabIndex = 4;
             this.btnAddRecord.Text = "&Add";
-            this.btnAddRecord.UseVisualStyleBackColor = true;
             this.btnAddRecord.Click += new System.EventHandler(this.btnAddRecord_Click);
             // 
             // btnUpdateRecord
             // 
-            this.btnUpdateRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnUpdateRecord.ForeColor = System.Drawing.Color.Black;
-            this.btnUpdateRecord.Location = new System.Drawing.Point(84, 62);
+            this.btnUpdateRecord.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnUpdateRecord.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnUpdateRecord.Appearance.Options.UseFont = true;
+            this.btnUpdateRecord.Appearance.Options.UseForeColor = true;
+            this.btnUpdateRecord.Location = new System.Drawing.Point(82, 70);
             this.btnUpdateRecord.Name = "btnUpdateRecord";
-            this.btnUpdateRecord.Size = new System.Drawing.Size(68, 23);
+            this.btnUpdateRecord.Size = new System.Drawing.Size(68, 20);
             this.btnUpdateRecord.TabIndex = 5;
             this.btnUpdateRecord.Text = "&Update";
-            this.btnUpdateRecord.UseVisualStyleBackColor = true;
             this.btnUpdateRecord.Click += new System.EventHandler(this.btnUpdateRecord_Click);
             // 
             // btnDeleteRecord
             // 
-            this.btnDeleteRecord.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDeleteRecord.ForeColor = System.Drawing.Color.Black;
-            this.btnDeleteRecord.Location = new System.Drawing.Point(158, 61);
+            this.btnDeleteRecord.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnDeleteRecord.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnDeleteRecord.Appearance.Options.UseFont = true;
+            this.btnDeleteRecord.Appearance.Options.UseForeColor = true;
+            this.btnDeleteRecord.Location = new System.Drawing.Point(156, 70);
             this.btnDeleteRecord.Name = "btnDeleteRecord";
-            this.btnDeleteRecord.Size = new System.Drawing.Size(68, 23);
+            this.btnDeleteRecord.Size = new System.Drawing.Size(68, 20);
             this.btnDeleteRecord.TabIndex = 5;
             this.btnDeleteRecord.Text = "&Delete";
-            this.btnDeleteRecord.UseVisualStyleBackColor = true;
             this.btnDeleteRecord.Click += new System.EventHandler(this.btnDeleteRecord_Click);
             // 
-            // groupBox1
+            // grpSavedRecords
             // 
-            this.groupBox1.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.groupBox1.Controls.Add(this.btnExporttoExcel);
-            this.groupBox1.Controls.Add(this.label1);
-            this.groupBox1.Controls.Add(this.cboSavedRecords);
-            this.groupBox1.Controls.Add(this.btnNewRecord);
-            this.groupBox1.Controls.Add(this.btnAddRecord);
-            this.groupBox1.Controls.Add(this.btnUpdateRecord);
-            this.groupBox1.Controls.Add(this.btnDeleteRecord);
-            this.groupBox1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.groupBox1.ForeColor = System.Drawing.Color.Black;
-            this.groupBox1.Location = new System.Drawing.Point(424, 463);
-            this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(399, 95);
-            this.groupBox1.TabIndex = 53;
-            this.groupBox1.TabStop = false;
-            this.groupBox1.Text = "Saved Records:";
+            this.grpSavedRecords.Appearance.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.grpSavedRecords.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grpSavedRecords.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.grpSavedRecords.Appearance.Options.UseBackColor = true;
+            this.grpSavedRecords.Appearance.Options.UseFont = true;
+            this.grpSavedRecords.Appearance.Options.UseForeColor = true;
+            this.grpSavedRecords.AppearanceCaption.BorderColor = System.Drawing.Color.PeachPuff;
+            this.grpSavedRecords.AppearanceCaption.Options.UseBorderColor = true;
+            this.grpSavedRecords.Controls.Add(this.btnExporttoExcel);
+            this.grpSavedRecords.Controls.Add(this.label1);
+            this.grpSavedRecords.Controls.Add(this.cboSavedRecords);
+            this.grpSavedRecords.Controls.Add(this.btnNewRecord);
+            this.grpSavedRecords.Controls.Add(this.btnAddRecord);
+            this.grpSavedRecords.Controls.Add(this.btnUpdateRecord);
+            this.grpSavedRecords.Controls.Add(this.btnDeleteRecord);
+            this.grpSavedRecords.Location = new System.Drawing.Point(422, 466);
+            this.grpSavedRecords.Name = "grpSavedRecords";
+            this.grpSavedRecords.Size = new System.Drawing.Size(399, 103);
+            this.grpSavedRecords.TabIndex = 53;
+            this.grpSavedRecords.Text = "Saved Records:";
             // 
             // btnExporttoExcel
             // 
-            this.btnExporttoExcel.Font = new System.Drawing.Font("Tahoma", 8F);
-            this.btnExporttoExcel.ForeColor = System.Drawing.Color.Black;
-            this.btnExporttoExcel.Location = new System.Drawing.Point(258, 61);
+            this.btnExporttoExcel.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            this.btnExporttoExcel.Appearance.ForeColor = System.Drawing.Color.Black;
+            this.btnExporttoExcel.Appearance.Options.UseFont = true;
+            this.btnExporttoExcel.Appearance.Options.UseForeColor = true;
+            this.btnExporttoExcel.Location = new System.Drawing.Point(256, 70);
             this.btnExporttoExcel.Name = "btnExporttoExcel";
-            this.btnExporttoExcel.Size = new System.Drawing.Size(130, 24);
+            this.btnExporttoExcel.Size = new System.Drawing.Size(130, 20);
             this.btnExporttoExcel.TabIndex = 505;
             this.btnExporttoExcel.Text = "&Export to Excel";
-            this.btnExporttoExcel.UseVisualStyleBackColor = true;
             this.btnExporttoExcel.Click += new System.EventHandler(this.button1_Click);
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(7, 17);
+            this.label1.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Appearance.Options.UseFont = true;
+            this.label1.Location = new System.Drawing.Point(5, 26);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(86, 13);
+            this.label1.Size = new System.Drawing.Size(79, 13);
             this.label1.TabIndex = 8;
             this.label1.Text = "Rock/Ore Name:";
             // 
@@ -1175,23 +1317,11 @@ namespace RockOrePropertiesDatabase
             // 
             // progressBarSave
             // 
-            this.progressBarSave.Location = new System.Drawing.Point(12, 721);
+            this.progressBarSave.Location = new System.Drawing.Point(12, 697);
             this.progressBarSave.Name = "progressBarSave";
-            this.progressBarSave.Size = new System.Drawing.Size(400, 24);
+            this.progressBarSave.Size = new System.Drawing.Size(400, 20);
             this.progressBarSave.TabIndex = 400;
             this.progressBarSave.Visible = false;
-            // 
-            // btnAIRockOreType
-            // 
-            this.btnAIRockOreType.Font = new System.Drawing.Font("Tahoma", 6.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAIRockOreType.ForeColor = System.Drawing.Color.DarkBlue;
-            this.btnAIRockOreType.Location = new System.Drawing.Point(362, 19);
-            this.btnAIRockOreType.Name = "btnAIRockOreType";
-            this.btnAIRockOreType.Size = new System.Drawing.Size(18, 20);
-            this.btnAIRockOreType.TabIndex = 24;
-            this.btnAIRockOreType.Text = "A";
-            this.btnAIRockOreType.UseVisualStyleBackColor = true;
-            this.btnAIRockOreType.Click += new System.EventHandler(this.btnAIRockOreType_Click);
             // 
             // Form1
             // 
@@ -1200,7 +1330,7 @@ namespace RockOrePropertiesDatabase
             this.ClientSize = new System.Drawing.Size(833, 767);
             this.Controls.Add(this.progressBarSave);
             this.Controls.Add(this.btnHelp);
-            this.Controls.Add(this.groupBox1);
+            this.Controls.Add(this.grpSavedRecords);
             this.Controls.Add(this.grpDynamicChar);
             this.Controls.Add(this.grpLocalStrengths);
             this.Controls.Add(this.grpGeology);
@@ -1211,27 +1341,55 @@ namespace RockOrePropertiesDatabase
             this.Controls.Add(this.grpResults);
             this.Controls.Add(this.grpInput);
             this.Name = "Form1";
-            this.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Rock/Ore Properties Database";
+            this.Text = "Rock/Ore Properties Database Analyzer";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.grpInput.ResumeLayout(false);
             this.grpInput.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grpResults)).EndInit();
             this.grpResults.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridResults)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.grpVelocityInput.ResumeLayout(false);
             this.grpVelocityInput.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grpRockInfo)).EndInit();
             this.grpRockInfo.ResumeLayout(false);
             this.grpRockInfo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRockName.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtAlias.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRockType.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtInfoSource.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpGeology)).EndInit();
             this.grpGeology.ResumeLayout(false);
             this.grpGeology.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtGeologyDensity.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRMR.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtRQD.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtSpecificDensity.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtJRC.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpLocalStrengths)).EndInit();
             this.grpLocalStrengths.ResumeLayout(false);
             this.grpLocalStrengths.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtStaticTensile.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtStaticCompressive.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicTensile.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicCompressive.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtInSituTensile.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtInSituCompressive.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpDynamicChar)).EndInit();
             this.grpDynamicChar.ResumeLayout(false);
             this.grpDynamicChar.PerformLayout();
-            this.groupBox1.ResumeLayout(false);
-            this.groupBox1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicYoungsModulus.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicBulkModulus.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicShearModulus.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicPoissonsRatio.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtFractureIndex.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicPWaveVelocity.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtDynamicSWaveVelocity.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboSavedRecords.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.grpSavedRecords)).EndInit();
+            this.grpSavedRecords.ResumeLayout(false);
+            this.grpSavedRecords.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1250,7 +1408,7 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Label lblYoungsModulus;
         private System.Windows.Forms.Button btnCalculate;
         private System.Windows.Forms.Button btnClear;
-        private System.Windows.Forms.GroupBox grpResults;
+        private DevExpress.XtraEditors.GroupControl grpResults;
         private System.Windows.Forms.DataGridView gridResults;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.PictureBox pictureBox1;
@@ -1265,70 +1423,70 @@ namespace RockOrePropertiesDatabase
         private System.Windows.Forms.Label lblSWaveVelocity;
         private System.Windows.Forms.Label lblPWaveVelocity;
         private System.Windows.Forms.Label lblDistanceToFace;
-        private System.Windows.Forms.Button btnCopyToClipboard;
-        private System.Windows.Forms.GroupBox grpRockInfo;
-        private System.Windows.Forms.TextBox txtRockName;
-        private System.Windows.Forms.TextBox txtAlias;
-        private System.Windows.Forms.TextBox txtRockType;
-        private System.Windows.Forms.TextBox txtInfoSource;
-        private System.Windows.Forms.Label lblRockName;
-        private System.Windows.Forms.Label lblAlias;
-        private System.Windows.Forms.Label lblRockType;
-        private System.Windows.Forms.Label lblInfoSource;
-        private System.Windows.Forms.GroupBox grpGeology;
-        private System.Windows.Forms.TextBox txtGeologyDensity;
-        private System.Windows.Forms.TextBox txtRMR;
-        private System.Windows.Forms.TextBox txtRQD;
-        private System.Windows.Forms.TextBox txtSpecificDensity;
-        private System.Windows.Forms.TextBox txtJRC;
-        private System.Windows.Forms.Button btnRMR;
-        private System.Windows.Forms.Button btnRQD;
-        private System.Windows.Forms.Button btnJRC;
-        private System.Windows.Forms.Label lblGeologyDensity;
-        private System.Windows.Forms.Label lblRMR;
-        private System.Windows.Forms.Label lblRQD;
-        private System.Windows.Forms.Label lblSpecificDensity;
-        private System.Windows.Forms.Label lblJRC;
-        private System.Windows.Forms.Button btnGraphicsValues;
-        private System.Windows.Forms.Button btnEstimateValues;
-        private System.Windows.Forms.GroupBox grpLocalStrengths;
-        private System.Windows.Forms.TextBox txtStaticTensile;
-        private System.Windows.Forms.TextBox txtStaticCompressive;
-        private System.Windows.Forms.TextBox txtDynamicTensile;
-        private System.Windows.Forms.TextBox txtDynamicCompressive;
-        private System.Windows.Forms.TextBox txtInSituTensile;
-        private System.Windows.Forms.TextBox txtInSituCompressive;
-        private System.Windows.Forms.Label lblStaticTensile;
-        private System.Windows.Forms.Label lblStaticCompressive;
-        private System.Windows.Forms.Label lblDynamicTensile;
-        private System.Windows.Forms.Label lblDynamicCompressive;
-        private System.Windows.Forms.Label lblInSituTensile;
-        private System.Windows.Forms.Label lblInSituCompressive;
-        private System.Windows.Forms.GroupBox grpDynamicChar;
-        private System.Windows.Forms.TextBox txtDynamicYoungsModulus;
-        private System.Windows.Forms.TextBox txtDynamicBulkModulus;
-        private System.Windows.Forms.TextBox txtDynamicShearModulus;
-        private System.Windows.Forms.TextBox txtDynamicPoissonsRatio;
-        private System.Windows.Forms.TextBox txtFractureIndex;
-        private System.Windows.Forms.TextBox txtDynamicPWaveVelocity;
-        private System.Windows.Forms.TextBox txtDynamicSWaveVelocity;
-        private System.Windows.Forms.Label lblDynamicYoungsModulus;
-        private System.Windows.Forms.Label lblDynamicBulkModulus;
-        private System.Windows.Forms.Label lblDynamicShearModulus;
-        private System.Windows.Forms.Label lblDynamicPoissonsRatio;
-        private System.Windows.Forms.Label lblFractureIndex;
-        private System.Windows.Forms.Label lblDynamicPWaveVelocity;
-        private System.Windows.Forms.Label lblDynamicSWaveVelocity;
-        private System.Windows.Forms.ComboBox cboSavedRecords;
-        private System.Windows.Forms.Button btnNewRecord;
-        private System.Windows.Forms.Button btnAddRecord;
-        private System.Windows.Forms.Button btnUpdateRecord;
-        private System.Windows.Forms.Button btnDeleteRecord;
-        private System.Windows.Forms.GroupBox groupBox1;
+        private DevExpress.XtraEditors.SimpleButton btnCopyToClipboard;
+        private DevExpress.XtraEditors.GroupControl grpRockInfo;
+        private DevExpress.XtraEditors.TextEdit txtRockName;
+        private DevExpress.XtraEditors.TextEdit txtAlias;
+        private DevExpress.XtraEditors.TextEdit txtRockType;
+        private DevExpress.XtraEditors.TextEdit txtInfoSource;
+        private DevExpress.XtraEditors.LabelControl lblRockName;
+        private DevExpress.XtraEditors.LabelControl lblAlias;
+        private DevExpress.XtraEditors.LabelControl lblRockType;
+        private DevExpress.XtraEditors.LabelControl lblInfoSource;
+        private DevExpress.XtraEditors.GroupControl grpGeology;
+        private DevExpress.XtraEditors.TextEdit txtGeologyDensity;
+        private DevExpress.XtraEditors.TextEdit txtRMR;
+        private DevExpress.XtraEditors.TextEdit txtRQD;
+        private DevExpress.XtraEditors.TextEdit txtSpecificDensity;
+        private DevExpress.XtraEditors.TextEdit txtJRC;
+        private DevExpress.XtraEditors.SimpleButton btnRMR;
+        private DevExpress.XtraEditors.SimpleButton btnRQD;
+        private DevExpress.XtraEditors.SimpleButton btnJRC;
+        private DevExpress.XtraEditors.LabelControl lblGeologyDensity;
+        private DevExpress.XtraEditors.LabelControl lblRMR;
+        private DevExpress.XtraEditors.LabelControl lblRQD;
+        private DevExpress.XtraEditors.LabelControl lblSpecificDensity;
+        private DevExpress.XtraEditors.LabelControl lblJRC;
+        private DevExpress.XtraEditors.SimpleButton btnGraphicsValues;
+        private DevExpress.XtraEditors.SimpleButton btnEstimateValues;
+        private DevExpress.XtraEditors.GroupControl grpLocalStrengths;
+        private DevExpress.XtraEditors.TextEdit txtStaticTensile;
+        private DevExpress.XtraEditors.TextEdit txtStaticCompressive;
+        private DevExpress.XtraEditors.TextEdit txtDynamicTensile;
+        private DevExpress.XtraEditors.TextEdit txtDynamicCompressive;
+        private DevExpress.XtraEditors.TextEdit txtInSituTensile;
+        private DevExpress.XtraEditors.TextEdit txtInSituCompressive;
+        private DevExpress.XtraEditors.LabelControl lblStaticTensile;
+        private DevExpress.XtraEditors.LabelControl lblStaticCompressive;
+        private DevExpress.XtraEditors.LabelControl lblDynamicTensile;
+        private DevExpress.XtraEditors.LabelControl lblDynamicCompressive;
+        private DevExpress.XtraEditors.LabelControl lblInSituTensile;
+        private DevExpress.XtraEditors.LabelControl lblInSituCompressive;
+        private DevExpress.XtraEditors.GroupControl grpDynamicChar;
+        private DevExpress.XtraEditors.TextEdit txtDynamicYoungsModulus;
+        private DevExpress.XtraEditors.TextEdit txtDynamicBulkModulus;
+        private DevExpress.XtraEditors.TextEdit txtDynamicShearModulus;
+        private DevExpress.XtraEditors.TextEdit txtDynamicPoissonsRatio;
+        private DevExpress.XtraEditors.TextEdit txtFractureIndex;
+        private DevExpress.XtraEditors.TextEdit txtDynamicPWaveVelocity;
+        private DevExpress.XtraEditors.TextEdit txtDynamicSWaveVelocity;
+        private DevExpress.XtraEditors.LabelControl lblDynamicYoungsModulus;
+        private DevExpress.XtraEditors.LabelControl lblDynamicBulkModulus;
+        private DevExpress.XtraEditors.LabelControl lblDynamicShearModulus;
+        private DevExpress.XtraEditors.LabelControl lblDynamicPoissonsRatio;
+        private DevExpress.XtraEditors.LabelControl lblFractureIndex;
+        private DevExpress.XtraEditors.LabelControl lblDynamicPWaveVelocity;
+        private DevExpress.XtraEditors.LabelControl lblDynamicSWaveVelocity;
+        private DevExpress.XtraEditors.ComboBoxEdit cboSavedRecords;
+        private DevExpress.XtraEditors.SimpleButton btnNewRecord;
+        private DevExpress.XtraEditors.SimpleButton btnAddRecord;
+        private DevExpress.XtraEditors.SimpleButton btnUpdateRecord;
+        private DevExpress.XtraEditors.SimpleButton btnDeleteRecord;
+        private DevExpress.XtraEditors.GroupControl grpSavedRecords;
         private System.Windows.Forms.Button btnHelp;
         private RockOrePropertiesDatabase.CustomProgressBar progressBarSave;
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Button btnExporttoExcel;
-        private Button btnAIRockOreType;
+        private DevExpress.XtraEditors.LabelControl label1;
+        private DevExpress.XtraEditors.SimpleButton btnExporttoExcel;
+        private DevExpress.XtraEditors.SimpleButton btnAIRockOreType;
     }
 }

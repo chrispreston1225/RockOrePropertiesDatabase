@@ -77,6 +77,22 @@
     <ApplicationIcon>AEGIS.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="DevExpress.Data.Desktop.v26.1, Version=26.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files\DevExpress 26.1\Components\Bin\Framework\DevExpress.Data.Desktop.v26.1.dll</HintPath>
+    </Reference>
+    <Reference Include="DevExpress.Data.v26.1, Version=26.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files\DevExpress 26.1\Components\Bin\Framework\DevExpress.Data.v26.1.dll</HintPath>
+    </Reference>
+    <Reference Include="DevExpress.Utils.v26.1, Version=26.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files\DevExpress 26.1\Components\Bin\Framework\DevExpress.Utils.v26.1.dll</HintPath>
+    </Reference>
+    <Reference Include="DevExpress.XtraEditors.v26.1, Version=26.1.3.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files\DevExpress 26.1\Components\Bin\Framework\DevExpress.XtraEditors.v26.1.dll</HintPath>
+    </Reference>
     <Reference Include="System">
       <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
     </Reference>
@@ -178,8 +194,15 @@
     <EmbeddedResource Include="RMRCorrelationResults.resx">
       <DependentUpon>RMRCorrelationResults.cs</DependentUpon>
     </EmbeddedResource>
+    <None Include="Add-DevExpressReferences-Instructions.ps1" />
+    <None Include="Add-DevExpressReferences.ps1" />
     <None Include="AddDatabaseToProject.ps1" />
+    <None Include="ADD_DEVEXPRESS_LOCAL_REFERENCES.md" />
+    <None Include="ADD_DEVEXPRESS_REFERENCES_GUIDE.md" />
+    <None Include="ADD_DEVEXPRESS_REFERENCES_NOW.md" />
+    <None Include="ADD_ONE_MORE_DEVEXPRESS_REFERENCE.md" />
     <None Include="AI_RECOMMENDATION_GUIDE.md" />
+    <None Include="ALPHABETICAL_ORDER_UPDATE.md" />
     <None Include="AUTO_UNINSTALL_FEATURE_v2.1.0.md" />
     <None Include="AUTO_UNINSTALL_TROUBLESHOOTING_v2.1.1.md" />
     <None Include="BuildCompleteInstaller.bat" />
@@ -199,6 +222,11 @@
     <None Include="DATABASE_FILES_DOCUMENTATION.md" />
     <None Include="DATABASE_INCLUSION_COMPLETE.md" />
     <None Include="DATABASE_INCLUSION_FIXED_v2.0.5.md" />
+    <None Include="DEVEXPRESS_CODE_CHANGES.md" />
+    <None Include="DEVEXPRESS_NEXT_STEPS.md" />
+    <None Include="DEVEXPRESS_RESTORATION_COMPLETE.md" />
+    <None Include="DEVEXPRESS_SETUP_INSTRUCTIONS.md" />
+    <None Include="DEVEXPRESS_SETUP_NOW.md" />
     <None Include="DYNAMIC_COMPRESSIVE_EQUATION_UPDATE.md" />
     <None Include="EXCEL_AUTO_DETECT_FEATURE.md" />
     <None Include="EXCEL_EXPORT_IMPROVEMENTS.md" />
@@ -208,29 +236,48 @@
     <None Include="FINAL_FIX_SUMMARY.md" />
     <None Include="FIX_EXCEL_TYPE_MISMATCH.md" />
     <None Include="FIX_MULTIPLE_EXPORTS.md" />
+    <None Include="FORM2_DATAGRIDVIEW_UPDATE.md" />
+    <None Include="FORM2_DEVEXPRESS_FIX_SUMMARY.md" />
+    <None Include="FORM2_DEVEXPRESS_RESTORATION_PLAN.md" />
+    <None Include="FORM2_DEVEXPRESS_UPGRADE.md" />
+    <None Include="FORM2_REVERT_COMPLETE.md" />
     <None Include="GIT_COMMIT_GUIDE.md" />
     <None Include="Help\README.md" />
     <None Include="HELP_BUTTON_IMPLEMENTATION.md" />
+    <None Include="HELP_COLOR_SCHEME.md" />
+    <None Include="HELP_CONNECTION_STATUS.md" />
     <None Include="HELP_FILES_FIX.md" />
     <None Include="HELP_FILES_IN_INSTALLER_COMPLETE.md" />
     <None Include="HELP_FIX_SUMMARY.md" />
+    <None Include="HELP_SIMPLIFICATION_TEST_GUIDE.md" />
     <None Include="Help_Source\FORMULA_REFERENCE.md" />
     <None Include="Help_Source\NEW_CONTENT_SUMMARY.md" />
     <None Include="Help_Source\README.md" />
     <None Include="Help_Source\UPDATE_GUIDE.md" />
+    <None Include="HELP_STYLING_COMPLETE.md" />
+    <None Include="HELP_STYLING_GUIDE.md" />
+    <None Include="HELP_STYLING_IMPLEMENTATION_SUMMARY.md" />
+    <None Include="HELP_STYLING_PREVIEW.md" />
     <None Include="HELP_SYSTEM_COMPLETE.md" />
     <None Include="HELP_SYSTEM_STATUS.md" />
     <None Include="HELP_SYSTEM_VERIFIED.md" />
+    <None Include="HELP_VISUAL_EXAMPLE.md" />
     <None Include="Installer\BuildInstaller.ps1" />
     <None Include="Installer\INNO_SETUP_GUIDE.md" />
     <None Include="Installer\INSTALLER_BUILD_SUCCESS.md" />
     <None Include="Installer\README.md" />
     <None Include="INSTALLER_BUILD_COMPLETE.md" />
+    <None Include="INSTALLER_COMPLETE.md" />
     <None Include="INSTALLER_COMPLETE_GUIDE.md" />
     <None Include="INSTALLER_CREATION_SUMMARY.md" />
     <None Include="INSTALLER_README.md" />
     <None Include="INSTALLER_SUMMARY.md" />
+    <None Include="INSTALL_DEVEXPRESS_NOW.md" />
     <None Include="KNOWLEDGE_BASE_MANUAL.md" />
+    <None Include="MICROSOFT_FLUENT_COMPLETE.md" />
+    <None Include="MICROSOFT_QUICK_REFERENCE.md" />
+    <None Include="MICROSOFT_STYLE_GUIDE.md" />
+    <None Include="MICROSOFT_VISUAL_EXAMPLES.md" />
     <None Include="MULTI_TAB_EXPORT_GUIDE.md" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -245,6 +292,7 @@
     <None Include="QUICK_START_INSTALLER.md" />
     <None Include="RELEASE_v2.0.0_COMPLETE.md" />
     <None Include="RELEASE_v2.0_SUCCESS.md" />
+    <None Include="ROCK_MECHANICS_TERMS.md" />
     <None Include="ROCK_PROPERTIES_DATABASE_GUIDE.md" />
     <None Include="ROCK_PROPERTIES_DATABASE_SUMMARY.md" />
     <None Include="START_MENU_GUIDE.md" />

@@ -13,7 +13,7 @@ using System.Reflection;
 
 namespace RockOrePropertiesDatabase
 {
-    public partial class Form1 : System.Windows.Forms.Form
+    public partial class Form1 : DevExpress.XtraEditors.XtraForm
     {
         private DatabaseHelper dbHelper;
         private RockData currentRecord;
@@ -881,9 +881,9 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Validate ranges
-                if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
+                if (youngsModulusGPa < 10 || youngsModulusGPa > 500)
                 {
-                    MessageBox.Show("Young's Modulus must be between 10 and 120 GPa.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Young's Modulus must be between 10 and 500 GPa.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtYoungsModulus.Clear();
                     txtPoissonsRatio.Clear();
                     txtDensity.Clear();
@@ -901,9 +901,9 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                if (density < 1500 || density > 4800)
+                if (density < 1500 || density > 10500)
                 {
-                    MessageBox.Show("Density must be between 1500 and 4800 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Density must be between 1500 and 10500 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtYoungsModulus.Clear();
                     txtPoissonsRatio.Clear();
                     txtDensity.Clear();
@@ -1111,9 +1111,9 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                if (density < 1500 || density > 4800)
+                if (density < 1500 || density > 10500)
                 {
-                    MessageBox.Show("Density must be between 1500 and 4800 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Density must be between 1500 and 10500 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     txtVelocityDensity.Focus();
                     return;
                 }
@@ -1174,9 +1174,9 @@ namespace RockOrePropertiesDatabase
                 TryCalculateInSituDynamicCompressiveStrength();
 
                 // Validate calculated properties
-                if (youngsModulusGPa < 10 || youngsModulusGPa > 120)
+                if (youngsModulusGPa < 10 || youngsModulusGPa > 500)
                 {
-                    MessageBox.Show($"Calculated Young's Modulus ({youngsModulusGPa:F2} GPa) is outside the expected range (10-120 GPa).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Calculated Young's Modulus ({youngsModulusGPa:F2} GPa) is outside the expected range (10-500 GPa).\n\nPlease check your input values.", "Validation Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
 
                 if (poissonsRatio < 0.04 || poissonsRatio > 0.50)
@@ -1454,9 +1454,11 @@ namespace RockOrePropertiesDatabase
                     // Temporarily disable the event handler to prevent triggering during binding
                     cboSavedRecords.SelectedIndexChanged -= cboSavedRecords_SelectedIndexChanged;
 
-                    cboSavedRecords.DataSource = items;
-                    cboSavedRecords.DisplayMember = "Text";
-                    cboSavedRecords.ValueMember = "Value";
+                    cboSavedRecords.Properties.Items.Clear();
+                    foreach (var item in items)
+                    {
+                        cboSavedRecords.Properties.Items.Add(item);
+                    }
                     cboSavedRecords.SelectedIndex = -1;
 
                     // Re-enable the event handler
@@ -1479,15 +1481,19 @@ namespace RockOrePropertiesDatabase
                 return;
 
             // Check if there's a valid selection
-            if (cboSavedRecords.SelectedIndex >= 0 && cboSavedRecords.SelectedValue != null)
+            if (cboSavedRecords.SelectedIndex >= 0 && cboSavedRecords.SelectedItem != null)
             {
                 try
                 {
-                    int id = Convert.ToInt32(cboSavedRecords.SelectedValue);
-                    LoadRecord(id);
+                    ComboBoxItem selectedItem = cboSavedRecords.SelectedItem as ComboBoxItem;
+                    if (selectedItem != null)
+                    {
+                        int id = selectedItem.Value;
+                        LoadRecord(id);
 
-                    // Trigger calculations to populate gridview after loading record
-                    TriggerCalculationsFromLoadedRecord();
+                        // Trigger calculations to populate gridview after loading record
+                        TriggerCalculationsFromLoadedRecord();
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -1697,7 +1703,17 @@ namespace RockOrePropertiesDatabase
 
                 // Select the newly added record
                 if (cboSavedRecords != null)
-                    cboSavedRecords.SelectedValue = newId;
+                {
+                    for (int i = 0; i < cboSavedRecords.Properties.Items.Count; i++)
+                    {
+                        ComboBoxItem item = cboSavedRecords.Properties.Items[i] as ComboBoxItem;
+                        if (item != null && item.Value == newId)
+                        {
+                            cboSavedRecords.SelectedIndex = i;
+                            break;
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -1830,7 +1846,17 @@ namespace RockOrePropertiesDatabase
 
                     // Re-select the current record to keep it active
                     if (cboSavedRecords != null)
-                        cboSavedRecords.SelectedValue = currentRecord.Id;
+                    {
+                        for (int i = 0; i < cboSavedRecords.Properties.Items.Count; i++)
+                        {
+                            ComboBoxItem item = cboSavedRecords.Properties.Items[i] as ComboBoxItem;
+                            if (item != null && item.Value == currentRecord.Id)
+                            {
+                                cboSavedRecords.SelectedIndex = i;
+                                break;
+                            }
+                        }
+                    }
                 }
                 else
                 {
@@ -2310,17 +2336,17 @@ namespace RockOrePropertiesDatabase
             // Note: This calculation should happen regardless of isUpdatingDensity flag
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
-                // Validate bulk density range: 1500-4800 kg/m³
-                if (bulkDensity < 1500 || bulkDensity > 4800)
-                {
-                    txtGeologyDensity.BackColor = Color.LightPink;
-                    txtSpecificDensity.Clear();
-                    return;
-                }
-                else
-                {
-                    txtGeologyDensity.BackColor = SystemColors.Window;
-                }
+                // Validate bulk density range: 1500-10500 kg/m³
+                    if (bulkDensity < 1500 || bulkDensity > 10500)
+                    {
+                        txtGeologyDensity.Properties.Appearance.BackColor = Color.LightPink;
+                        txtSpecificDensity.EditValue = null;
+                        return;
+                    }
+                    else
+                    {
+                        txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
+                    }
 
                 try
                 {
@@ -2340,8 +2366,8 @@ namespace RockOrePropertiesDatabase
             }
             else
             {
-                txtGeologyDensity.BackColor = SystemColors.Window;
-                txtSpecificDensity.Clear();
+                txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
+                txtSpecificDensity.EditValue = null;
 
                 // Clear the Velocity Density field as well
                 if (!isUpdatingDensity)
@@ -2361,10 +2387,10 @@ namespace RockOrePropertiesDatabase
             {
                 if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity))
                 {
-                    if (bulkDensity < 1500 || bulkDensity > 4800)
+                    if (bulkDensity < 1500 || bulkDensity > 10500)
                     {
                         MessageBox.Show(
-                            $"Bulk Density must be between 1500 and 4800 kg/m³.\n\n" +
+                            $"Bulk Density must be between 1500 and 10500 kg/m³.\n\n" +
                             $"Current value: {bulkDensity:F2} kg/m³\n\n" +
                             "Typical ranges:\n" +
                             "• Coal: 1200-1500 kg/m³\n" +
@@ -2372,23 +2398,23 @@ namespace RockOrePropertiesDatabase
                             "• Granite: 2600-2700 kg/m³\n" +
                             "• Basalt: 2800-3000 kg/m³\n" +
                             "• Iron Ore (Hematite): 3500-4000 kg/m³\n" +
-                            "• High-density Ores: 4000-4800 kg/m³",
+                            "• High-density Ores: 4000-10500 kg/m³",
                             "Bulk Density Out of Range",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
 
-                        txtGeologyDensity.BackColor = Color.LightPink;
+                        txtGeologyDensity.Properties.Appearance.BackColor = Color.LightPink;
                         e.Cancel = true; // Keep focus on the field
                     }
                     else
                     {
-                        txtGeologyDensity.BackColor = SystemColors.Window;
+                        txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
                     }
                 }
             }
             else
             {
-                txtGeologyDensity.BackColor = SystemColors.Window;
+                txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
             }
         }
 
@@ -2398,10 +2424,10 @@ namespace RockOrePropertiesDatabase
             if (isUpdatingDensity || isLoadingRecord)
                 return;
 
-            // Validate velocity density range: 1500-4800 kg/m³
+            // Validate velocity density range: 1500-10500 kg/m³
             if (double.TryParse(txtVelocityDensity.Text, out double density) && density > 0)
             {
-                if (density < 1500 || density > 4800)
+                if (density < 1500 || density > 10500)
                 {
                     txtVelocityDensity.BackColor = Color.LightPink;
                 }
@@ -2438,10 +2464,10 @@ namespace RockOrePropertiesDatabase
             {
                 if (double.TryParse(txtVelocityDensity.Text, out double density))
                 {
-                    if (density < 1500 || density > 4800)
+                    if (density < 1500 || density > 10500)
                     {
                         MessageBox.Show(
-                            $"Density must be between 1500 and 4800 kg/m³.\n\n" +
+                            $"Density must be between 1500 and 10500 kg/m³.\n\n" +
                             $"Current value: {density:F2} kg/m³\n\n" +
                             "Typical ranges:\n" +
                             "• Coal: 1200-1500 kg/m³\n" +
@@ -2449,7 +2475,7 @@ namespace RockOrePropertiesDatabase
                             "• Granite: 2600-2700 kg/m³\n" +
                             "• Basalt: 2800-3000 kg/m³\n" +
                             "• Iron Ore (Hematite): 3500-4000 kg/m³\n" +
-                            "• High-density Ores: 4000-4800 kg/m³",
+                            "• High-density Ores: 4000-10500 kg/m³",
                             "Density Out of Range",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
