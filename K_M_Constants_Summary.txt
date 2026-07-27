@@ -1,0 +1,65 @@
+﻿===============================================
+ROCK DATABASE K/M ATTENUATION CONSTANTS SUMMARY
+===============================================
+
+All 58 rock and ore types now have explicit KIntercept and MSlope values.
+
+DECAY CONSTANT RANGES BY STRENGTH CATEGORY:
+
+HARD ROCKS (High Strength):
+---------------------------
+K Intercept: 250 - 550
+  - IGNEOUS:     300 - 500 (Typical: 400)
+  - METAMORPHIC: 280 - 480 (Typical: 380)
+  - ORE:         320 - 550 (Typical: 435)
+  - SEDIMENTARY: 250 - 450 (Typical: 350)
+
+m Slope: 1.3 - 1.8 (Lower = slower attenuation, waves travel farther)
+  - IGNEOUS:     1.3 - 1.7  (Typical: 1.5)
+  - METAMORPHIC: 1.35 - 1.75 (Typical: 1.55)
+  - ORE:         1.3 - 1.65 (Typical: 1.48)
+  - SEDIMENTARY: 1.4 - 1.8  (Typical: 1.6)
+
+MEDIUM ROCKS (Medium Strength):
+--------------------------------
+K Intercept: 150 - 380
+  - IGNEOUS:     200 - 350 (Typical: 275)
+  - METAMORPHIC: 180 - 330 (Typical: 255)
+  - ORE:         210 - 380 (Typical: 295)
+  - SEDIMENTARY: 150 - 300 (Typical: 225)
+
+m Slope: 1.5 - 2.0 (Moderate attenuation)
+  - IGNEOUS:     1.5 - 1.9  (Typical: 1.7)
+  - METAMORPHIC: 1.55 - 1.95 (Typical: 1.75)
+  - ORE:         1.5 - 1.85 (Typical: 1.68)
+  - SEDIMENTARY: 1.6 - 2.0  (Typical: 1.8)
+
+SOFT ROCKS (Low Strength):
+---------------------------
+K Intercept: 70 - 200
+  - IGNEOUS:     100 - 200 (Typical: 150)
+  - METAMORPHIC: 90 - 180  (Typical: 135)
+  - ORE:         80 - 150  (Typical: 115)
+  - SEDIMENTARY: 70 - 150  (Typical: 110)
+
+m Slope: 1.7 - 2.3 (Higher = faster attenuation, waves die quickly)
+  - IGNEOUS:     1.7 - 2.1  (Typical: 1.9)
+  - METAMORPHIC: 1.75 - 2.15 (Typical: 1.95)
+  - ORE:         1.8 - 2.2  (Typical: 2.0)
+  - SEDIMENTARY: 1.8 - 2.3  (Typical: 2.05)
+
+INTERPRETATION:
+---------------
+- K (Intercept): Site constant for seismic attenuation (PPV = K * SD^-m)
+  Higher K = better wave transmission through competent rock
+  
+- m (Slope): Attenuation exponent
+  Lower m = waves travel farther (hard, crystalline rock)
+  Higher m = waves attenuate faster (soft, fractured rock)
+
+The decay constants properly align with rock strength:
+HARD rocks have HIGH K and LOW m (good transmission, slow decay)
+SOFT rocks have LOW K and HIGH m (poor transmission, fast decay)
+
+BUILD STATUS: ✓ SUCCESSFUL
+All 58 rocks verified with explicit K/m values.

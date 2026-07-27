@@ -25,6 +25,11 @@ namespace RockOrePropertiesDatabase
 
         private void Form2_Load(object sender, EventArgs e)
         {
+            // Add spacing between listbox items
+            lstRocks.DrawMode = DrawMode.OwnerDrawFixed;
+            lstRocks.ItemHeight = 20; // Increase from default ~13 to 20 for more spacing
+            lstRocks.DrawItem += LstRocks_DrawItem;
+
             // Display the rock name in the label
             if (!string.IsNullOrWhiteSpace(rockName))
             {
@@ -298,6 +303,26 @@ namespace RockOrePropertiesDatabase
                 SelectedRange = "TYPICAL";
 
             this.DialogResult = DialogResult.OK;
+        }
+
+        private void LstRocks_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+
+            e.DrawBackground();
+
+            // Get the item text
+            string text = lstRocks.Items[e.Index].ToString();
+
+            // Use the default foreground color, or selection color if selected
+            System.Drawing.Brush brush = ((e.State & DrawItemState.Selected) == DrawItemState.Selected) ?
+                System.Drawing.SystemBrushes.HighlightText :
+                System.Drawing.SystemBrushes.ControlText;
+
+            // Draw the text with a small vertical offset for centering
+            e.Graphics.DrawString(text, e.Font, brush, e.Bounds.Left + 2, e.Bounds.Top + 2);
+
+            e.DrawFocusRectangle();
         }
     }
 }

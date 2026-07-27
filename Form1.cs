@@ -21,6 +21,7 @@ namespace RockOrePropertiesDatabase
         private bool isUpdatingDensity = false;
         private bool isLoadingRecord = false;
         private BindingList<ResultRow> resultsData;
+        private RockPropertiesDatabase rockPropsDb;
 
         // Cached fonts to avoid creating new font objects on every cell formatting
         private Font normalFont;
@@ -38,10 +39,14 @@ namespace RockOrePropertiesDatabase
 
             InitializeGridView();
             dbHelper = new DatabaseHelper();
+            rockPropsDb = new RockPropertiesDatabase();
             LoadSavedRecords();
 
             // Wire up FormClosing event
             this.FormClosing += Form1_FormClosing;
+
+            // Wire up rock name field event
+            this.txtRockName.EditValueChanged += TxtRockName_EditValueChanged;
         }
 
         private void InitializeGridView()
@@ -1038,32 +1043,66 @@ namespace RockOrePropertiesDatabase
         private void btnClear_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
-                "Do you want to clear all fields in the Calculate Wave Velocities section?",
+                "Do you want to clear all calculation and geology fields?\n\n" +
+                "This will clear:\n" +
+                "• Geology and Structure (Density, RMR, RQD, JRC, etc.)\n" +
+                "• Calculate Wave Velocities section\n" +
+                "• Calculate Modulus from Wave Velocities section\n" +
+                "• Dynamic Characteristics\n" +
+                "• Local Strengths\n" +
+                "• Results\n\n" +
+                "Rock/Ore Information will be preserved.",
                 "Confirm Clear",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
             if (result == DialogResult.Yes)
             {
-                // User clicked Yes - clear all textboxes
+                System.Diagnostics.Debug.WriteLine("=== btnClear - Clearing specified groupboxes ===");
+
+                // Geology and Structure (grpGeology)
+                txtGeologyDensity.Clear();
+                txtRMR.Clear();
+                txtRQD.Clear();
+                txtSpecificVolume.Clear();
+                txtJRC.Clear();
+
+                // Calculate Wave Velocities (grpInput)
                 txtYoungsModulus.Clear();
                 txtPoissonsRatio.Clear();
                 txtDensity.Clear();
-                txtDistance.Clear();
+                txtDistance.Text = "1.0";
+
+                // Calculate Modulus from Wave Velocities (grpVelocityInput)
+                txtPWaveVelocity.Clear();
+                txtSWaveVelocity.Clear();
+                txtVelocityDensity.Clear();
+                txtDistanceToFace.Text = "1.0";
+
+                // Dynamic Characteristics (grpDynamicChar)
+                txtDynamicYoungsModulus.Clear();
+                txtDynamicBulkModulus.Clear();
+                txtDynamicShearModulus.Clear();
+                txtDynamicPoissonsRatio.Clear();
+                txtFractureIndex.Clear();
+                txtDynamicPWaveVelocity.Clear();
+                txtDynamicSWaveVelocity.Clear();
+
+                // Local Strengths (grpLocalStrengths)
+                txtStaticTensile.Clear();
+                txtStaticCompressive.Clear();
+                txtDynamicTensile.Clear();
+                txtDynamicCompressive.Clear();
+                txtInSituTensile.Clear();
+                txtInSituCompressive.Clear();
+
+                // Results (grpResults)
                 resultsData.Clear();
-                txtYoungsModulus.Focus();
-            }
-            else
-            {
-                // User clicked No - set to default values with 3 decimal places
-                txtYoungsModulus.Text = "60.000";
-                txtPoissonsRatio.Text = "0.350";
-                isUpdatingDensity = true;
-                txtDensity.Text = "2700.000";
-                txtGeologyDensity.Text = "2700.00";
-                isUpdatingDensity = false;
-                txtDistance.Text = "1.000";
-                txtYoungsModulus.Focus();
+
+                System.Diagnostics.Debug.WriteLine("=== btnClear - Clear complete, Rock/Ore Info preserved ===");
+
+                // Focus on first geology field
+                txtGeologyDensity.Focus();
             }
         }
 
@@ -1157,6 +1196,17 @@ namespace RockOrePropertiesDatabase
                 txtGeologyDensity.Text = density.ToString("F2");
                 isUpdatingDensity = false;
 
+                // Calculate Specific Volume since isUpdatingDensity flag blocks the TextChanged handler
+                try
+                {
+                    double specificVolume = CalculateSpecificVolume(density);
+                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                }
+                catch (ArgumentException)
+                {
+                    txtSpecificVolume.Clear();
+                }
+
                 // Propagate values to Dynamic Characteristics groupbox
                 txtDynamicYoungsModulus.Text = youngsModulusGPa.ToString("F2");
                 txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
@@ -1243,21 +1293,67 @@ namespace RockOrePropertiesDatabase
         private void btnClearVelocity_Click(object sender, EventArgs e)
         {
             DialogResult result = MessageBox.Show(
-                "Do you want to clear all fields in the Calculate Modulus from Wave Velocities section?",
+                "Do you want to clear all calculation and geology fields?\n\n" +
+                "This will clear:\n" +
+                "• Geology and Structure (Density, RMR, RQD, JRC, etc.)\n" +
+                "• Calculate Wave Velocities section\n" +
+                "• Calculate Modulus from Wave Velocities section\n" +
+                "• Dynamic Characteristics\n" +
+                "• Local Strengths\n" +
+                "• Results\n\n" +
+                "Rock/Ore Information will be preserved.",
                 "Confirm Clear",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
             if (result == DialogResult.Yes)
             {
-                // User clicked Yes - clear all textboxes
+                System.Diagnostics.Debug.WriteLine("=== btnClearVelocity - Clearing specified groupboxes ===");
+
+                // Geology and Structure (grpGeology)
+                txtGeologyDensity.Clear();
+                txtRMR.Clear();
+                txtRQD.Clear();
+                txtSpecificVolume.Clear();
+                txtJRC.Clear();
+
+                // Calculate Wave Velocities (grpInput)
+                txtYoungsModulus.Clear();
+                txtPoissonsRatio.Clear();
+                txtDensity.Clear();
+                txtDistance.Text = "1.0";
+
+                // Calculate Modulus from Wave Velocities (grpVelocityInput)
                 txtPWaveVelocity.Clear();
                 txtSWaveVelocity.Clear();
                 txtVelocityDensity.Clear();
+                txtDistanceToFace.Text = "1.0";
+
+                // Dynamic Characteristics (grpDynamicChar)
+                txtDynamicYoungsModulus.Clear();
+                txtDynamicBulkModulus.Clear();
+                txtDynamicShearModulus.Clear();
+                txtDynamicPoissonsRatio.Clear();
+                txtFractureIndex.Clear();
+                txtDynamicPWaveVelocity.Clear();
+                txtDynamicSWaveVelocity.Clear();
+
+                // Local Strengths (grpLocalStrengths)
+                txtStaticTensile.Clear();
+                txtStaticCompressive.Clear();
+                txtDynamicTensile.Clear();
+                txtDynamicCompressive.Clear();
+                txtInSituTensile.Clear();
+                txtInSituCompressive.Clear();
+
+                // Results (grpResults)
                 resultsData.Clear();
+
+                System.Diagnostics.Debug.WriteLine("=== btnClearVelocity - Clear complete, Rock/Ore Info preserved ===");
+
+                // Focus on first velocity input field
                 txtPWaveVelocity.Focus();
             }
-            // If No, do nothing and return without clearing
         }
 
         private void btnCopyToClipboard_Click(object sender, EventArgs e)
@@ -1364,7 +1460,7 @@ namespace RockOrePropertiesDatabase
             txtGeologyDensity.RightToLeft = RightToLeft.No;
             txtRMR.RightToLeft = RightToLeft.No;
             txtRQD.RightToLeft = RightToLeft.No;
-            txtSpecificDensity.RightToLeft = RightToLeft.No;
+            txtSpecificVolume.RightToLeft = RightToLeft.No;
             txtJRC.RightToLeft = RightToLeft.No;
 
             // Calculate Modulus from Wave Velocities groupbox
@@ -1683,11 +1779,15 @@ namespace RockOrePropertiesDatabase
                     Application.DoEvents();
                 }
 
+                System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Starting Add Record for '{rockName}' ===");
+
                 RockData newRecord = GetRockDataFromForm();
                 newRecord.DateCreated = DateTime.Now;
                 newRecord.DateModified = DateTime.Now;
 
+                System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Calling dbHelper.AddRockData() ===");
                 int newId = dbHelper.AddRockData(newRecord);
+                System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Record Added Successfully! New ID: {newId} ===");
 
                 // Hide progress bar
                 if (progressBarSave != null)
@@ -1695,13 +1795,15 @@ namespace RockOrePropertiesDatabase
 
                 MessageBox.Show($"Record added successfully!\nRecord ID: {newId}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Set default values for distance fields
-                txtDistance.Text = "1.0";
-                txtDistanceToFace.Text = "1.0";
+                System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Clearing all fields for new record entry ===");
 
+                // Clear all fields to prepare for next record entry
+                ClearAllFields();
+
+                // Reload saved records to include the newly added record
                 LoadSavedRecords();
 
-                // Select the newly added record
+                // Select the newly added record in the dropdown
                 if (cboSavedRecords != null)
                 {
                     for (int i = 0; i < cboSavedRecords.Properties.Items.Count; i++)
@@ -1710,10 +1812,13 @@ namespace RockOrePropertiesDatabase
                         if (item != null && item.Value == newId)
                         {
                             cboSavedRecords.SelectedIndex = i;
+                            System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Selected newly added record in dropdown (ID: {newId}) ===");
                             break;
                         }
                     }
                 }
+
+                System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Add Record Complete ===");
             }
             catch (Exception ex)
             {
@@ -1946,11 +2051,11 @@ namespace RockOrePropertiesDatabase
                 txtRQD.Font = new Font(txtRQD.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtSpecificDensity.Text, currentRecord.SpecificDensity, "F3"))
+            if (IsFieldChanged(txtSpecificVolume.Text, currentRecord.SpecificDensity, "F3"))
             {
                 changedFields.Add("Specific Density");
-                txtSpecificDensity.ForeColor = Color.Red;
-                txtSpecificDensity.Font = new Font(txtSpecificDensity.Font, FontStyle.Bold);
+                txtSpecificVolume.ForeColor = Color.Red;
+                txtSpecificVolume.Font = new Font(txtSpecificVolume.Font, FontStyle.Bold);
             }
 
             if (IsFieldChanged(txtJRC.Text, currentRecord.JRC, "F2"))
@@ -2076,8 +2181,8 @@ namespace RockOrePropertiesDatabase
             txtRMR.Font = regularFont;
             txtRQD.ForeColor = Color.Black;
             txtRQD.Font = regularFont;
-            txtSpecificDensity.ForeColor = Color.Black;
-            txtSpecificDensity.Font = regularFont;
+            txtSpecificVolume.ForeColor = Color.Black;
+            txtSpecificVolume.Font = regularFont;
             txtJRC.ForeColor = Color.Black;
             txtJRC.Font = regularFont;
 
@@ -2202,7 +2307,7 @@ namespace RockOrePropertiesDatabase
                     txtGeologyDensity.Text = currentRecord.GeologyDensity?.ToString("F2") ?? "";
                     txtRMR.Text = currentRecord.RMR?.ToString("F2") ?? "";
                     txtRQD.Text = currentRecord.RQD?.ToString("F2") ?? "";
-                    txtSpecificDensity.Text = currentRecord.SpecificDensity?.ToString("F3") ?? "";
+                    txtSpecificVolume.Text = currentRecord.SpecificDensity?.ToString("F3") ?? "";
                     txtJRC.Text = currentRecord.JRC?.ToString("F2") ?? "";
 
                     // Dynamic Characteristics
@@ -2239,7 +2344,7 @@ namespace RockOrePropertiesDatabase
 
         private RockData GetRockDataFromForm()
         {
-            return new RockData
+            var rockData = new RockData
             {
                 // Rock/Ore Information
                 RockName = string.IsNullOrWhiteSpace(txtRockName.Text) ? null : txtRockName.Text,
@@ -2251,7 +2356,7 @@ namespace RockOrePropertiesDatabase
                 GeologyDensity = double.TryParse(txtGeologyDensity.Text, out double gd) ? gd : (double?)null,
                 RMR = double.TryParse(txtRMR.Text, out double rmr) ? rmr : (double?)null,
                 RQD = double.TryParse(txtRQD.Text, out double rqd) ? rqd : (double?)null,
-                SpecificDensity = double.TryParse(txtSpecificDensity.Text, out double sd) ? sd : (double?)null,
+                SpecificDensity = double.TryParse(txtSpecificVolume.Text, out double sd) ? sd : (double?)null,
                 JRC = double.TryParse(txtJRC.Text, out double jrc) ? jrc : (double?)null,
 
                 // Dynamic Characteristics
@@ -2271,6 +2376,17 @@ namespace RockOrePropertiesDatabase
                 InSituTensile = double.TryParse(txtInSituTensile.Text, out double ist) ? ist : (double?)null,
                 InSituCompressive = double.TryParse(txtInSituCompressive.Text, out double isc) ? isc : (double?)null
             };
+
+            // Debug logging to verify all fields are captured
+            System.Diagnostics.Debug.WriteLine("=== GetRockDataFromForm - Capturing Data ===");
+            System.Diagnostics.Debug.WriteLine($"Rock/Ore Info: Name={rockData.RockName}, Alias={rockData.Alias}, Type={rockData.RockType}, Source={rockData.InfoSource}");
+            System.Diagnostics.Debug.WriteLine($"Geology: Density={rockData.GeologyDensity}, RMR={rockData.RMR}, RQD={rockData.RQD}, SpecDensity={rockData.SpecificDensity}, JRC={rockData.JRC}");
+            System.Diagnostics.Debug.WriteLine($"Dynamic: YM={rockData.DynamicYoungsModulus}, BM={rockData.DynamicBulkModulus}, SM={rockData.DynamicShearModulus}, PR={rockData.DynamicPoissonsRatio}");
+            System.Diagnostics.Debug.WriteLine($"Wave Velocities: Vp={rockData.DynamicPWaveVelocity}, Vs={rockData.DynamicSWaveVelocity}, FI={rockData.FractureIndex}");
+            System.Diagnostics.Debug.WriteLine($"Strengths: StaticT={rockData.StaticTensile}, StaticC={rockData.StaticCompressive}, DynT={rockData.DynamicTensile}, DynC={rockData.DynamicCompressive}");
+            System.Diagnostics.Debug.WriteLine($"In-Situ: InSituT={rockData.InSituTensile}, InSituC={rockData.InSituCompressive}");
+
+            return rockData;
         }
 
         private void ClearAllFields()
@@ -2287,7 +2403,7 @@ namespace RockOrePropertiesDatabase
             txtGeologyDensity.Clear();
             txtRMR.Clear();
             txtRQD.Clear();
-            txtSpecificDensity.Clear();
+            txtSpecificVolume.Clear();
             txtJRC.Clear();
 
             // Dynamic Characteristics
@@ -2340,7 +2456,7 @@ namespace RockOrePropertiesDatabase
                     if (bulkDensity < 1500 || bulkDensity > 10500)
                     {
                         txtGeologyDensity.Properties.Appearance.BackColor = Color.LightPink;
-                        txtSpecificDensity.EditValue = null;
+                        txtSpecificVolume.EditValue = null;
                         return;
                     }
                     else
@@ -2351,11 +2467,11 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(bulkDensity);
-                    txtSpecificDensity.Text = specificVolume.ToString("F6");
+                    txtSpecificVolume.Text = specificVolume.ToString("F6");
                 }
                 catch (ArgumentException)
                 {
-                    txtSpecificDensity.Clear();
+                    txtSpecificVolume.Clear();
                 }
 
                 // Propagate to Velocity Density field
@@ -2367,7 +2483,7 @@ namespace RockOrePropertiesDatabase
             else
             {
                 txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
-                txtSpecificDensity.EditValue = null;
+                txtSpecificVolume.EditValue = null;
 
                 // Clear the Velocity Density field as well
                 if (!isUpdatingDensity)
@@ -2441,6 +2557,17 @@ namespace RockOrePropertiesDatabase
                 txtGeologyDensity.Text = density.ToString("F2");
                 txtDensity.Text = density.ToString("F2");
                 isUpdatingDensity = false;
+
+                // Calculate Specific Volume since isUpdatingDensity flag blocks the TextChanged handler
+                try
+                {
+                    double specificVolume = CalculateSpecificVolume(density);
+                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                }
+                catch (ArgumentException)
+                {
+                    txtSpecificVolume.Clear();
+                }
             }
             else
             {
@@ -2602,6 +2729,17 @@ namespace RockOrePropertiesDatabase
                 txtGeologyDensity.Text = density.ToString("F2");
                 txtVelocityDensity.Text = density.ToString("F2");
                 isUpdatingDensity = false;
+
+                // Calculate Specific Volume since isUpdatingDensity flag blocks the TextChanged handler
+                try
+                {
+                    double specificVolume = CalculateSpecificVolume(density);
+                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                }
+                catch (ArgumentException)
+                {
+                    txtSpecificVolume.Clear();
+                }
             }
             else
             {
@@ -2695,143 +2833,9 @@ namespace RockOrePropertiesDatabase
             TryCalculateInSituDynamicCompressiveStrength();
         }
 
-        private void btnGraphicsValues_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                // Validate that Rock Name is not blank
-                if (string.IsNullOrWhiteSpace(txtRockName.Text))
-                {
-                    MessageBox.Show(
-                        "Rock Name field is blank!\n\n" +
-                        "Please enter a rock or ore name before opening Graphics Values.\n\n" +
-                        "The rock name is required to display correlation results.",
-                        "Rock Name Required",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
 
-                    // Set focus to the Rock Name field
-                    txtRockName.Focus();
-                    return;
-                }
 
-                // Open the Graphics Values form as a dialog, passing reference to this form
-                using (GraphicsValues graphicsForm = new GraphicsValues(this))
-                {
-                    graphicsForm.ShowDialog(this);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error opening Graphics Values form: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
 
-        private void btnEstimateValues_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                // Validate that Rock Name is not blank
-                if (string.IsNullOrWhiteSpace(txtRockName.Text))
-                {
-                    MessageBox.Show(
-                        "Rock Name field is blank!\n\n" +
-                        "Please enter a rock or ore name (e.g., 'weathered granite', 'fresh basalt', 'fractured limestone') " +
-                        "to estimate RMR, RQD, and JRC values.",
-                        "Rock Name Required",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-
-                    // Set focus to the Rock Name field
-                    txtRockName.Focus();
-                    return;
-                }
-
-                // Create estimator and get estimates
-                RockTypeEstimator estimator = new RockTypeEstimator();
-                RMREstimate estimate = estimator.EstimateFromRockName(txtRockName.Text);
-
-                // Check if rock type is AI-matched
-                if (estimate.RockType.Contains("(AI Match"))
-                {
-                    // Show brief AI match notification
-                    string matchPercentage = estimate.RockType.Substring(estimate.RockType.IndexOf(":") + 1).Replace(")", "").Trim();
-                    string actualRockType = estimate.RockType.Substring(0, estimate.RockType.IndexOf("(")).Trim();
-
-                    MessageBox.Show(
-                        $"🤖 AI Rock Type Detection\n\n" +
-                        $"Input: '{txtRockName.Text}'\n" +
-                        $"AI Matched To: {actualRockType}\n" +
-                        $"Confidence: {matchPercentage}\n\n" +
-                        $"Estimated values will be displayed in grid format.",
-                        "AI Rock Type Match Found",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                }
-                // Check if rock type is unknown
-                else if (estimate.RockType == "Unknown")
-                {
-                    // Show warning dialog for unknown rock type
-                    DialogResult unknownResult = MessageBox.Show(
-                        $"❌ Unknown Rock Type: '{txtRockName.Text}'\n\n" +
-                        "The rock type could not be identified, and the AI system\n" +
-                        "could not find a similar match in the database.\n\n" +
-                        "Conservative estimates will be provided:\n" +
-                        $"• RMR Range: {estimate.RMRMin}-{estimate.RMRMax}\n" +
-                        $"• Rock Quality: {estimate.RockQualityDescription}\n\n" +
-                        "Supported rock types include:\n" +
-                        "• Igneous: Granite, Basalt, Diorite, Gabbro, Rhyolite, Andesite\n" +
-                        "• Metamorphic: Gneiss, Schist, Slate, Marble, Quartzite\n" +
-                        "• Sedimentary: Limestone, Sandstone, Shale, Mudstone, Conglomerate\n" +
-                        "• Ores: Iron Ore, Hematite, Magnetite, Coal, Bauxite\n\n" +
-                        "💡 TIP: Try using a more common rock name or check spelling.\n\n" +
-                        "Would you like to view the conservative estimates?",
-                        "Unknown Rock Type - No AI Match",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Warning);
-
-                    if (unknownResult == DialogResult.No)
-                    {
-                        // User chose not to continue, set focus back to rock name
-                        txtRockName.Focus();
-                        txtRockName.SelectAll();
-                        return;
-                    }
-                }
-
-                // Show results in grid format using RockEstimateResults form
-                using (RockEstimateResults resultsForm = new RockEstimateResults())
-                {
-                    resultsForm.ShowEstimate(estimate, txtRockName.Text);
-                    DialogResult result = resultsForm.ShowDialog(this);
-
-                    // Automatically apply the "Most Likely" estimated values after user reviews the grid
-                    if (result == DialogResult.OK && resultsForm.ApplyValues)
-                    {
-                        // User clicked Apply button
-                        txtRMR.Text = estimate.MostLikelyRMR.ToString();
-                        txtRQD.Text = estimate.MostLikelyRQD.ToString("F1");
-                        txtJRC.Text = estimate.MostLikelyJRC.ToString("F1");
-                    }
-                    else if (result == DialogResult.OK)
-                    {
-                        // User closed without clicking Apply - still auto-apply the values
-                        txtRMR.Text = estimate.MostLikelyRMR.ToString();
-                        txtRQD.Text = estimate.MostLikelyRQD.ToString("F1");
-                        txtJRC.Text = estimate.MostLikelyJRC.ToString("F1");
-                    }
-                    // If Cancel was clicked, don't apply values
-                }
-            }
-            catch (ArgumentException argEx)
-            {
-                MessageBox.Show(argEx.Message, "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error estimating values: {ex.Message}", "Estimation Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
 
         /// <summary>
         /// Sets the RMR value in the txtRMR textbox
@@ -3466,16 +3470,25 @@ namespace RockOrePropertiesDatabase
                 // Tuple<Parameter Name, Value, Units>
                 var parameters = new List<Tuple<string, string, string>>
                 {
+                    // Rock/Ore Information
                     new Tuple<string, string, string>("Id", currentRecord.Id.ToString(), ""),
                     new Tuple<string, string, string>("Rock Name", currentRecord.RockName ?? "", ""),
                     new Tuple<string, string, string>("Alias", currentRecord.Alias ?? "", ""),
                     new Tuple<string, string, string>("Rock Type", currentRecord.RockType ?? "", ""),
                     new Tuple<string, string, string>("Info Source", currentRecord.InfoSource ?? "", ""),
+
+                    // Geology and Structure
                     new Tuple<string, string, string>("Geology Density", FormatValue(currentRecord.GeologyDensity), "kg/m³"),
                     new Tuple<string, string, string>("RMR", FormatValue(currentRecord.RMR), ""),
                     new Tuple<string, string, string>("RQD", FormatValue(currentRecord.RQD), "%"),
                     new Tuple<string, string, string>("Specific Density", FormatValue(currentRecord.SpecificDensity), "mL/gm"),
                     new Tuple<string, string, string>("JRC", FormatValue(currentRecord.JRC), ""),
+
+                    // Seismic Attenuation Parameters (from form, not in database)
+                    new Tuple<string, string, string>("K Intercept", txtKIntercept.Text ?? "", ""),
+                    new Tuple<string, string, string>("m Slope", txtmSlope.Text ?? "", ""),
+
+                    // Dynamic Characteristics
                     new Tuple<string, string, string>("Dynamic Young's Modulus", FormatValue(currentRecord.DynamicYoungsModulus), "GPa"),
                     new Tuple<string, string, string>("Dynamic Bulk Modulus", FormatValue(currentRecord.DynamicBulkModulus), "GPa"),
                     new Tuple<string, string, string>("Dynamic Shear Modulus", FormatValue(currentRecord.DynamicShearModulus), "GPa"),
@@ -3483,12 +3496,28 @@ namespace RockOrePropertiesDatabase
                     new Tuple<string, string, string>("Dynamic P-Wave Velocity", FormatValue(currentRecord.DynamicPWaveVelocity), "m/s"),
                     new Tuple<string, string, string>("Dynamic S-Wave Velocity", FormatValue(currentRecord.DynamicSWaveVelocity), "m/s"),
                     new Tuple<string, string, string>("Fracture Index", FormatValue(currentRecord.FractureIndex), ""),
+
+                    // Local Strengths
                     new Tuple<string, string, string>("Static Tensile", FormatValue(currentRecord.StaticTensile), "MPa"),
                     new Tuple<string, string, string>("Static Compressive", FormatValue(currentRecord.StaticCompressive), "MPa"),
                     new Tuple<string, string, string>("Dynamic Tensile", FormatValue(currentRecord.DynamicTensile), "MPa"),
                     new Tuple<string, string, string>("Dynamic Compressive", FormatValue(currentRecord.DynamicCompressive), "MPa"),
                     new Tuple<string, string, string>("In-Situ Tensile", FormatValue(currentRecord.InSituTensile), "MPa"),
                     new Tuple<string, string, string>("In-Situ Compressive", FormatValue(currentRecord.InSituCompressive), "MPa"),
+
+                    // Calculate Wave Velocities Section (from form, not in database)
+                    new Tuple<string, string, string>("Young's Modulus (Calc)", txtYoungsModulus.Text ?? "", "GPa"),
+                    new Tuple<string, string, string>("Poisson's Ratio (Calc)", txtPoissonsRatio.Text ?? "", ""),
+                    new Tuple<string, string, string>("Density (Calc)", txtDensity.Text ?? "", "kg/m³"),
+                    new Tuple<string, string, string>("Distance", txtDistance.Text ?? "", "m"),
+
+                    // Calculate Modulus from Wave Velocities Section (from form, not in database)
+                    new Tuple<string, string, string>("P-Wave Velocity (Calc)", txtPWaveVelocity.Text ?? "", "m/s"),
+                    new Tuple<string, string, string>("S-Wave Velocity (Calc)", txtSWaveVelocity.Text ?? "", "m/s"),
+                    new Tuple<string, string, string>("Velocity Density (Calc)", txtVelocityDensity.Text ?? "", "kg/m³"),
+                    new Tuple<string, string, string>("Distance to Face", txtDistanceToFace.Text ?? "", "m"),
+
+                    // Timestamps
                     new Tuple<string, string, string>("Date Created", currentRecord.DateCreated.ToString("yyyy-MM-dd HH:mm:ss"), ""),
                     new Tuple<string, string, string>("Date Modified", currentRecord.DateModified.ToString("yyyy-MM-dd HH:mm:ss"), "")
                 };
@@ -3931,8 +3960,29 @@ namespace RockOrePropertiesDatabase
                             // E (GPa) = E (Pa) / 1,000,000,000
                             double youngsModulus = (rho * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000000000.0;
 
-                            // Populate the form fields
+                            System.Diagnostics.Debug.WriteLine($"=== btnAIRockOreType - Populating fields for {selectedRock.RockName} ===");
+                            System.Diagnostics.Debug.WriteLine($"Range: {selectedRange}, Density: {density:F2} kg/m³");
+
+                            // Populate the form fields - Use isUpdatingDensity flag to prevent circular updates
+                            isUpdatingDensity = true;
                             txtGeologyDensity.Text = density.ToString("F2");
+                            txtDensity.Text = density.ToString("F2");
+                            txtVelocityDensity.Text = density.ToString("F2");
+                            isUpdatingDensity = false;
+
+                            // Manually calculate Specific Volume since isUpdatingDensity flag blocks the TextChanged handler
+                            try
+                            {
+                                double specificVolume = CalculateSpecificVolume(density);
+                                txtSpecificVolume.Text = specificVolume.ToString("F6");
+                                System.Diagnostics.Debug.WriteLine($"Specific Volume calculated: {specificVolume:F6} mL/g");
+                            }
+                            catch (ArgumentException ex)
+                            {
+                                txtSpecificVolume.Clear();
+                                System.Diagnostics.Debug.WriteLine($"Failed to calculate Specific Volume: {ex.Message}");
+                            }
+
                             txtDynamicPWaveVelocity.Text = pWaveVel.ToString("F2");
                             txtDynamicSWaveVelocity.Text = sWaveVel.ToString("F2");
                             txtStaticTensile.Text = staticTensile.ToString("F2");
@@ -3943,20 +3993,45 @@ namespace RockOrePropertiesDatabase
                             // Populate the calculation inputs
                             txtYoungsModulus.Text = youngsModulus.ToString("F2");
                             txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
-                            txtDensity.Text = density.ToString("F2");
 
                             // Also populate velocity-based calculation inputs
                             txtPWaveVelocity.Text = pWaveVel.ToString("F2");
                             txtSWaveVelocity.Text = sWaveVel.ToString("F2");
-                            txtVelocityDensity.Text = density.ToString("F2");
+
+                            // Populate RMR, RQD, and JRC with values from the rock database
+                            double rmr = GetValueByRange(selectedRock.RMR, selectedRange);
+                            double rqd = GetValueByRange(selectedRock.RQD, selectedRange);
+                            double jrc = GetValueByRange(selectedRock.JRC, selectedRange);
+
+                            txtRMR.Text = rmr.ToString("F0");
+                            txtRQD.Text = rqd.ToString("F0");
+                            txtJRC.Text = jrc.ToString("F0");
+
+                            // Populate seismic attenuation constants K and m
+                            double kIntercept = GetValueByRange(selectedRock.KIntercept, selectedRange);
+                            double mSlope = GetValueByRange(selectedRock.MSlope, selectedRange);
+
+                            txtKIntercept.Text = kIntercept.ToString("F1");
+                            txtmSlope.Text = mSlope.ToString("F2");
+
+                            System.Diagnostics.Debug.WriteLine($"=== btnAIRockOreType - txtGeologyDensity populated: {txtGeologyDensity.Text} ===");
+                            System.Diagnostics.Debug.WriteLine($"=== btnAIRockOreType - RMR: {rmr:F0}, RQD: {rqd:F0}, JRC: {jrc:F0} ===");
+                            System.Diagnostics.Debug.WriteLine($"=== btnAIRockOreType - K: {kIntercept:F1}, m: {mSlope:F2} ===");
 
                             // Show success message
                             MessageBox.Show(
                                 $"Properties loaded for {selectedRock.RockName}\n\n" +
                                 $"Range: {selectedRange}\n" +
+                                $"Bulk Density: {density:F2} kg/m³\n" +
                                 $"Young's Modulus: {youngsModulus:F2} GPa\n" +
                                 $"Poisson's Ratio: {poissonsRatio:F4}\n" +
-                                $"Bulk Density: {density:F2} kg/m³",
+                                $"P-Wave Velocity: {pWaveVel:F2} m/s\n" +
+                                $"S-Wave Velocity: {sWaveVel:F2} m/s\n" +
+                                $"RMR: {rmr:F0}\n" +
+                                $"RQD: {rqd:F0}\n" +
+                                $"JRC: {jrc:F0}\n" +
+                                $"K Intercept: {kIntercept:F1}\n" +
+                                $"m Slope: {mSlope:F2}",
                                 "Properties Loaded",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Information);
@@ -3976,6 +4051,9 @@ namespace RockOrePropertiesDatabase
 
         private double GetValueByRange(Range range, string selectedRange)
         {
+            if (range == null)
+                return 0.0;
+
             switch (selectedRange)
             {
                 case "MIN":
@@ -3985,6 +4063,185 @@ namespace RockOrePropertiesDatabase
                 case "TYPICAL":
                 default:
                     return range.Typical;
+            }
+        }
+
+        /// <summary>
+        /// Event handler for when rock name is entered - populates RMR, RQD, and JRC from database
+        /// </summary>
+        private void TxtRockName_EditValueChanged(object sender, EventArgs e)
+        {
+            // Skip if loading a record or if field is empty
+            if (isLoadingRecord || string.IsNullOrWhiteSpace(txtRockName.Text))
+            {
+                return;
+            }
+
+            try
+            {
+                string rockName = txtRockName.Text.Trim().ToUpper();
+
+                // Search for the rock in the database
+                var rockData = rockPropsDb.GetByName(rockName);
+
+                if (rockData != null)
+                {
+                    // Populate RMR, RQD, and JRC with typical values if they exist
+                    if (rockData.RMR != null)
+                    {
+                        txtRMR.Text = rockData.RMR.Typical.ToString("F0");
+                    }
+                    else
+                    {
+                        // Generate default values based on category if not in database
+                        txtRMR.Text = GetDefaultRMR(rockData.Category).ToString("F0");
+                    }
+
+                    if (rockData.RQD != null)
+                    {
+                        txtRQD.Text = rockData.RQD.Typical.ToString("F0");
+                    }
+                    else
+                    {
+                        txtRQD.Text = GetDefaultRQD(rockData.Category).ToString("F0");
+                    }
+
+                    if (rockData.JRC != null)
+                    {
+                        txtJRC.Text = rockData.JRC.Typical.ToString("F0");
+                    }
+                    else
+                    {
+                        txtJRC.Text = GetDefaultJRC(rockData.Category).ToString("F0");
+                    }
+
+                    // Populate seismic attenuation constants K and m
+                    if (rockData.KIntercept != null)
+                    {
+                        txtKIntercept.Text = rockData.KIntercept.Typical.ToString("F1");
+                    }
+                    else
+                    {
+                        txtKIntercept.Text = GetDefaultKIntercept(rockData.Category).ToString("F1");
+                    }
+
+                    if (rockData.MSlope != null)
+                    {
+                        txtmSlope.Text = rockData.MSlope.Typical.ToString("F2");
+                    }
+                    else
+                    {
+                        txtmSlope.Text = GetDefaultMSlope(rockData.Category).ToString("F2");
+                    }
+
+                    // Optionally populate other fields like rock type and alias
+                    if (string.IsNullOrWhiteSpace(txtRockType.Text))
+                    {
+                        txtRockType.Text = rockData.RockType;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(txtAlias.Text) && !string.IsNullOrEmpty(rockData.Alias))
+                    {
+                        txtAlias.Text = rockData.Alias;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Silently handle errors to avoid interrupting user input
+                System.Diagnostics.Debug.WriteLine($"Error populating geological data: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Get default RMR value based on rock category
+        /// </summary>
+        private double GetDefaultRMR(string category)
+        {
+            switch (category?.ToUpper())
+            {
+                case "HARD":
+                    return 75; // Good rock quality
+                case "MEDIUM":
+                    return 55; // Fair rock quality
+                case "SOFT":
+                    return 35; // Poor rock quality
+                default:
+                    return 50; // Average
+            }
+        }
+
+        /// <summary>
+        /// Get default RQD value based on rock category
+        /// </summary>
+        private double GetDefaultRQD(string category)
+        {
+            switch (category?.ToUpper())
+            {
+                case "HARD":
+                    return 85; // Excellent quality
+                case "MEDIUM":
+                    return 62; // Good quality
+                case "SOFT":
+                    return 38; // Fair quality
+                default:
+                    return 60; // Average
+            }
+        }
+
+        /// <summary>
+        /// Get default JRC value based on rock category
+        /// </summary>
+        private double GetDefaultJRC(string category)
+        {
+            switch (category?.ToUpper())
+            {
+                case "HARD":
+                    return 11; // Rough, undulating joints
+                case "MEDIUM":
+                    return 9; // Smooth, undulating joints
+                case "SOFT":
+                    return 7; // Smooth, nearly planar joints
+                default:
+                    return 9; // Average
+            }
+        }
+
+        /// <summary>
+        /// Get default K intercept value based on rock category
+        /// K represents the site constant for seismic attenuation
+        /// </summary>
+        private double GetDefaultKIntercept(string category)
+        {
+            switch (category?.ToUpper())
+            {
+                case "HARD":
+                    return 350; // Higher K - better wave transmission
+                case "MEDIUM":
+                    return 225; // Moderate K
+                case "SOFT":
+                    return 110; // Lower K - poor wave transmission
+                default:
+                    return 250; // Average
+            }
+        }
+
+        /// <summary>
+        /// Get default m slope value based on rock category
+        /// m represents the attenuation exponent (higher m = faster attenuation)
+        /// </summary>
+        private double GetDefaultMSlope(string category)
+        {
+            switch (category?.ToUpper())
+            {
+                case "HARD":
+                    return 1.6; // Lower m - slower attenuation
+                case "MEDIUM":
+                    return 1.8; // Moderate m
+                case "SOFT":
+                    return 2.05; // Higher m - faster attenuation
+                default:
+                    return 1.7; // Average
             }
         }
     }

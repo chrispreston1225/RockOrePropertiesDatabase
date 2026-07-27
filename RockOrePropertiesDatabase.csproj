@@ -96,7 +96,9 @@
     <Reference Include="System">
       <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
     </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data.Linq" />
     <Reference Include="System.Data.SQLite, Version=1.0.119.0, Culture=neutral, PublicKeyToken=db937bc2d44ff139, processorArchitecture=MSIL">
       <HintPath>packages\Stub.System.Data.SQLite.Core.NetFramework.1.0.119.0\lib\net46\System.Data.SQLite.dll</HintPath>
     </Reference>
@@ -112,9 +114,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CreateTemplateDb.cs" />
-    <Compile Include="CustomProgressBar.cs">
-      <SubType>Component</SubType>
-    </Compile>
+    <Compile Include="CustomProgressBar.cs" />
     <Compile Include="DatabaseHelper.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
@@ -202,9 +202,14 @@
     <None Include="ADD_DEVEXPRESS_REFERENCES_NOW.md" />
     <None Include="ADD_ONE_MORE_DEVEXPRESS_REFERENCE.md" />
     <None Include="AI_RECOMMENDATION_GUIDE.md" />
+    <None Include="AI_ROCKTYPE_DENSITY_POPULATION_ENHANCEMENT.md" />
     <None Include="ALPHABETICAL_ORDER_UPDATE.md" />
     <None Include="AUTO_UNINSTALL_FEATURE_v2.1.0.md" />
     <None Include="AUTO_UNINSTALL_TROUBLESHOOTING_v2.1.1.md" />
+    <None Include="BTNADDREC_COMPLETE_IMPLEMENTATION.md" />
+    <None Include="BTNADDREC_FIELD_SAVING_VERIFICATION.md" />
+    <None Include="BTNCLEAR_BEFORE_AFTER_COMPARISON.md" />
+    <None Include="BTNCLEAR_SELECTIVE_CLEAR_IMPLEMENTATION.md" />
     <None Include="BuildCompleteInstaller.bat" />
     <None Include="BuildInstaller.bat" />
     <None Include="BuildInstaller.ps1" />
@@ -214,14 +219,18 @@
     <None Include="BUILD_DEPLOYMENT_SUMMARY.md" />
     <None Include="Build_Installer.bat" />
     <None Include="Build_Installer.ps1" />
+    <None Include="CLEAR_ALL_FIELDS_AFTER_ADD_RECORD.md" />
     <None Include="COMMIT_SUCCESS_SUMMARY.md" />
     <None Include="COMPLETE_SOLUTION_SUMMARY.md" />
     <None Include="CopyHelpFiles.bat" />
     <None Include="CreateTemplateDatabase.ps1" />
+    <None Include="CUSTOMPROGRESSBAR_DESIGNER_FIX.md" />
     <None Include="DATABASE_DEPLOYMENT_GUIDE_v2.0.6.md" />
     <None Include="DATABASE_FILES_DOCUMENTATION.md" />
     <None Include="DATABASE_INCLUSION_COMPLETE.md" />
     <None Include="DATABASE_INCLUSION_FIXED_v2.0.5.md" />
+    <None Include="DECAY_PARAMETERS_ADDITION.md" />
+    <None Include="DECAY_PARAMETERS_IMPLEMENTATION_SUMMARY.md" />
     <None Include="DEVEXPRESS_CODE_CHANGES.md" />
     <None Include="DEVEXPRESS_NEXT_STEPS.md" />
     <None Include="DEVEXPRESS_RESTORATION_COMPLETE.md" />
@@ -234,6 +243,9 @@
     <None Include="EXCEL_UNITS_COLUMN_ADDED.md" />
     <None Include="ExportToExcel.ps1" />
     <None Include="FINAL_FIX_SUMMARY.md" />
+    <None Include="Fix-DesignerError.ps1" />
+    <None Include="Fix-DevExpressVersions.ps1" />
+    <None Include="FIX_DEVEXPRESS_VERSION_CONFLICT.md" />
     <None Include="FIX_EXCEL_TYPE_MISMATCH.md" />
     <None Include="FIX_MULTIPLE_EXPORTS.md" />
     <None Include="FORM2_DATAGRIDVIEW_UPDATE.md" />
@@ -241,6 +253,8 @@
     <None Include="FORM2_DEVEXPRESS_RESTORATION_PLAN.md" />
     <None Include="FORM2_DEVEXPRESS_UPGRADE.md" />
     <None Include="FORM2_REVERT_COMPLETE.md" />
+    <None Include="GEOLOGICAL_PROPERTIES_AUTO_POPULATION.md" />
+    <None Include="GEOLOGICAL_PROPERTIES_REFERENCE.md" />
     <None Include="GIT_COMMIT_GUIDE.md" />
     <None Include="Help\README.md" />
     <None Include="HELP_BUTTON_IMPLEMENTATION.md" />
@@ -249,6 +263,12 @@
     <None Include="HELP_FILES_FIX.md" />
     <None Include="HELP_FILES_IN_INSTALLER_COMPLETE.md" />
     <None Include="HELP_FIX_SUMMARY.md" />
+    <None Include="HELP_MANUAL.md" />
+    <None Include="HELP_MANUAL_INTEGRATION_SUMMARY.md" />
+    <None Include="HELP_PLOTANGLE_STYLE_REFERENCE.md" />
+    <None Include="HELP_PLOTANGLE_STYLING_APPLIED.md" />
+    <None Include="HELP_PLOTANGLE_SUMMARY.md" />
+    <None Include="HELP_PLOTANGLE_VISUAL_PREVIEW.md" />
     <None Include="HELP_SIMPLIFICATION_TEST_GUIDE.md" />
     <None Include="Help_Source\FORMULA_REFERENCE.md" />
     <None Include="Help_Source\NEW_CONTENT_SUMMARY.md" />
@@ -262,6 +282,7 @@
     <None Include="HELP_SYSTEM_STATUS.md" />
     <None Include="HELP_SYSTEM_VERIFIED.md" />
     <None Include="HELP_VISUAL_EXAMPLE.md" />
+    <None Include="IMPLEMENTATION_COMPLETE_SUMMARY.md" />
     <None Include="Installer\BuildInstaller.ps1" />
     <None Include="Installer\INNO_SETUP_GUIDE.md" />
     <None Include="Installer\INSTALLER_BUILD_SUCCESS.md" />
@@ -279,6 +300,10 @@
     <None Include="MICROSOFT_STYLE_GUIDE.md" />
     <None Include="MICROSOFT_VISUAL_EXAMPLES.md" />
     <None Include="MULTI_TAB_EXPORT_GUIDE.md" />
+    <None Include="NEW_IGNEOUS_ROCKS_ADDED.md" />
+    <None Include="NEW_IGNEOUS_ROCKS_QUICK_REFERENCE.md" />
+    <None Include="NEW_ORES_QUICK_REFERENCE.md" />
+    <None Include="NEW_ORE_TYPES_WITH_ATTENUATION.md" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -289,27 +314,37 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
+    <None Include="QUICK_REFERENCE_CLEAR_BUTTONS.md" />
     <None Include="QUICK_START_INSTALLER.md" />
     <None Include="RELEASE_v2.0.0_COMPLETE.md" />
     <None Include="RELEASE_v2.0_SUCCESS.md" />
     <None Include="ROCK_MECHANICS_TERMS.md" />
     <None Include="ROCK_PROPERTIES_DATABASE_GUIDE.md" />
     <None Include="ROCK_PROPERTIES_DATABASE_SUMMARY.md" />
+    <None Include="SEISMIC_ATTENUATION_CONSTANTS_IMPLEMENTATION.md" />
+    <None Include="SPECIFIC_VOLUME_CALCULATION_FIX.md" />
     <None Include="START_MENU_GUIDE.md" />
     <None Include="TEMPLATE_DATABASE_INSTRUCTIONS.md" />
     <None Include="TEXTBOX_FIX_SUMMARY.md" />
     <None Include="UNSAVED_CHANGES_BEHAVIOR.md" />
     <None Include="UPDATE_BUTTON_DOCUMENTATION.md" />
+    <None Include="URGENT_FIX_STEPS.md" />
     <None Include="USER_GUIDE.md" />
+    <None Include="Verify-BtnAddRecord.ps1" />
+    <None Include="Verify-ClearButtons.ps1" />
+    <None Include="VISUAL_GUIDE_AUTO_POPULATION.md" />
+    <None Include="VISUAL_LAYOUT_DECAY_PARAMETERS.md" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="AEGIS.ico" />
+    <Content Include="Help_Source\help_manual.htm" />
     <Content Include="Installer\RockOrePropertiesDatabase.iss" />
     <Content Include="INSTALLER_README.txt" />
     <Content Include="LICENSE.txt" />
+    <Content Include="README_FIX_ERRORS.txt" />
     <Content Include="RockOrePropertiesDatabase_Setup.iss" />
     <Content Include="setup.iss" />
   </ItemGroup>

@@ -1,0 +1,303 @@
+/* ============================================
+   AEGIS Rock/Ore Properties Analyzer Help
+   Custom Styling - PlotAngle Style
+   ============================================ */
+
+/* Override default color scheme with professional blue theme */
+
+/* Main body and background */
+body {
+    background-color: #f8f9fa;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #2c3e50;
+}
+
+/* Header styling with gradient background */
+.m-pageContent__side__header {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    border-bottom: 3px solid #3498db;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.m-pageContent__side__header__wrapper {
+    padding: 15px 20px;
+}
+
+/* Page content area */
+.b-pageContent__side.m-pageContent__side__middle {
+    background-color: #ffffff;
+    padding: 30px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Headings with blue color scheme */
+h1 {
+    color: #1e3c72 !important;
+    font-size: 24pt !important;
+    font-weight: 600 !important;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 10px;
+    margin-bottom: 20px !important;
+}
+
+h2 {
+    color: #2a5298 !important;
+    font-size: 18pt !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #5dade2;
+    padding-bottom: 8px;
+    margin-top: 30px !important;
+    margin-bottom: 15px !important;
+}
+
+h3 {
+    color: #34495e !important;
+    font-size: 14pt !important;
+    font-weight: 600 !important;
+    margin-top: 20px !important;
+    margin-bottom: 12px !important;
+    border-left: 4px solid #3498db;
+    padding-left: 12px;
+}
+
+/* Paragraph and text styling */
+div.p, div.p a, span.normal {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif !important;
+    font-size: 11pt !important;
+    color: #2c3e50 !important;
+    line-height: 1.6 !important;
+}
+
+/* Links */
+a {
+    color: #3498db;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #2874a6;
+    text-decoration: underline;
+}
+
+/* Tables */
+table.detbl {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+table.detbl th {
+    background: linear-gradient(to bottom, #3498db 0%, #2874a6 100%);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #2874a6;
+}
+
+table.detbl td {
+    padding: 10px 12px;
+    border: 1px solid #d5dbdb;
+    background-color: #ffffff;
+}
+
+table.detbl tr:nth-child(even) td {
+    background-color: #f8f9fa;
+}
+
+table.detbl tr:hover td {
+    background-color: #ebf5fb;
+    transition: background-color 0.2s ease;
+}
+
+/* Code blocks */
+span.code, code, pre {
+    font-family: "Consolas", "Courier New", monospace !important;
+    font-size: 10pt !important;
+    background-color: #f4f6f7;
+    color: #2c3e50 !important;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #d5dbdb;
+}
+
+pre {
+    padding: 15px;
+    overflow-x: auto;
+    line-height: 1.4;
+}
+
+/* Lists */
+ul, ol {
+    margin: 10px 0;
+    padding-left: 25px;
+}
+
+li {
+    margin: 6px 0;
+    line-height: 1.6;
+}
+
+/* Info boxes and callouts */
+.info-box {
+    background-color: #ebf5fb;
+    border-left: 4px solid #3498db;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+
+.warning-box {
+    background-color: #fef5e7;
+    border-left: 4px solid #f39c12;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+
+.tip-box {
+    background-color: #eafaf1;
+    border-left: 4px solid #27ae60;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+
+/* Navigation and breadcrumbs */
+.b-breadcrumbs {
+    background-color: #ecf0f1;
+    padding: 10px 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.b-breadcrumbs a {
+    color: #2874a6;
+}
+
+/* Search box */
+input[type="search"], input[type="text"] {
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 11pt;
+    transition: border-color 0.2s ease;
+}
+
+input[type="search"]:focus, input[type="text"]:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+/* Buttons */
+button, .button, input[type="button"], input[type="submit"] {
+    background: linear-gradient(to bottom, #3498db 0%, #2874a6 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 20px;
+    font-size: 11pt;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+button:hover, .button:hover, input[type="button"]:hover, input[type="submit"]:hover {
+    background: linear-gradient(to bottom, #2874a6 0%, #1e5a87 100%);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+}
+
+/* Images */
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin: 10px 0;
+}
+
+/* Horizontal rules */
+hr {
+    border: none;
+    border-top: 2px solid #d5dbdb;
+    margin: 25px 0;
+}
+
+/* Footer */
+.m-pageContent__side__footer {
+    background-color: #34495e;
+    color: #ecf0f1;
+    padding: 20px;
+    text-align: center;
+    margin-top: 40px;
+    border-top: 3px solid #3498db;
+}
+
+.m-pageContent__side__footer a {
+    color: #5dade2;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .b-pageContent__side.m-pageContent__side__middle {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 20pt !important;
+    }
+
+    h2 {
+        font-size: 16pt !important;
+    }
+
+    h3 {
+        font-size: 13pt !important;
+    }
+}
+
+/* Print styles */
+@media print {
+    body {
+        background-color: #ffffff;
+    }
+
+    .b-pageContent__side.m-pageContent__side__middle {
+        box-shadow: none;
+    }
+
+    a {
+        color: #000000;
+        text-decoration: underline;
+    }
+
+    button, .button {
+        display: none;
+    }
+}
+
+/* Scrollbar styling for webkit browsers */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3498db;
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #2874a6;
+}

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -7,6 +8,8 @@ namespace RockOrePropertiesDatabase
     /// <summary>
     /// Custom ProgressBar that supports navy blue color
     /// </summary>
+    [ToolboxItem(true)]
+    [DesignerCategory("Code")]
     public class CustomProgressBar : ProgressBar
     {
         public CustomProgressBar()
