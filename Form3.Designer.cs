@@ -31,7 +31,6 @@ namespace RockOrePropertiesDatabase
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form3));
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblSelectTopic = new System.Windows.Forms.Label();
             this.cboTopics = new System.Windows.Forms.ComboBox();
@@ -45,7 +44,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblTitle
             // 
-            this.lblTitle.AutoSize = false;
             this.lblTitle.Font = new System.Drawing.Font("Tahoma", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitle.ForeColor = System.Drawing.Color.DarkBlue;
             this.lblTitle.Location = new System.Drawing.Point(12, 9);
@@ -61,19 +59,19 @@ namespace RockOrePropertiesDatabase
             this.lblSelectTopic.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSelectTopic.Location = new System.Drawing.Point(12, 50);
             this.lblSelectTopic.Name = "lblSelectTopic";
-            this.lblSelectTopic.Size = new System.Drawing.Size(86, 14);
+            this.lblSelectTopic.Size = new System.Drawing.Size(84, 14);
             this.lblSelectTopic.TabIndex = 1;
             this.lblSelectTopic.Text = "Select Topic:";
             // 
             // cboTopics
             // 
             this.cboTopics.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboTopics.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cboTopics.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cboTopics.ForeColor = System.Drawing.Color.Black;
             this.cboTopics.FormattingEnabled = true;
             this.cboTopics.Location = new System.Drawing.Point(104, 47);
             this.cboTopics.Name = "cboTopics";
-            this.cboTopics.Size = new System.Drawing.Size(668, 22);
+            this.cboTopics.Size = new System.Drawing.Size(668, 21);
             this.cboTopics.TabIndex = 2;
             this.cboTopics.SelectedIndexChanged += new System.EventHandler(this.cboTopics_SelectedIndexChanged);
             // 
@@ -89,6 +87,7 @@ namespace RockOrePropertiesDatabase
             this.txtHelpContent.Size = new System.Drawing.Size(760, 480);
             this.txtHelpContent.TabIndex = 7;
             this.txtHelpContent.TabStop = false;
+            this.txtHelpContent.Text = "";
             // 
             // btnClose
             // 
@@ -107,16 +106,17 @@ namespace RockOrePropertiesDatabase
             this.lblSearch.Font = new System.Drawing.Font("Tahoma", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSearch.Location = new System.Drawing.Point(12, 82);
             this.lblSearch.Name = "lblSearch";
-            this.lblSearch.Size = new System.Drawing.Size(49, 14);
+            this.lblSearch.Size = new System.Drawing.Size(48, 14);
             this.lblSearch.TabIndex = 3;
             this.lblSearch.Text = "Search:";
             // 
             // txtSearch
             // 
-            this.txtSearch.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSearch.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            this.txtSearch.Font = new System.Drawing.Font("Tahoma", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.txtSearch.Location = new System.Drawing.Point(67, 79);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.Size = new System.Drawing.Size(400, 22);
+            this.txtSearch.Size = new System.Drawing.Size(400, 20);
             this.txtSearch.TabIndex = 4;
             this.txtSearch.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtSearch_KeyPress);
             // 
@@ -164,6 +164,7 @@ namespace RockOrePropertiesDatabase
             this.Text = "Help Documentation";
             this.ResumeLayout(false);
             this.PerformLayout();
+
         }
 
         #endregion

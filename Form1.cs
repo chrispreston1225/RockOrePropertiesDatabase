@@ -23,6 +23,9 @@ namespace RockOrePropertiesDatabase
         private BindingList<ResultRow> resultsData;
         private RockPropertiesDatabase rockPropsDb;
 
+        // OpenAI API key used to fetch rock/ore types for the Rock/Ore Name combobox.
+        private const string OpenAIApiKey = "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";
+
         // Cached fonts to avoid creating new font objects on every cell formatting
         private Font normalFont;
         private Font boldFont9;
@@ -40,6 +43,7 @@ namespace RockOrePropertiesDatabase
             InitializeGridView();
             dbHelper = new DatabaseHelper();
             rockPropsDb = new RockPropertiesDatabase();
+            PopulateRockNameComboBox();
             LoadSavedRecords();
 
             // Wire up FormClosing event
@@ -47,6 +51,84 @@ namespace RockOrePropertiesDatabase
 
             // Wire up rock name field event
             this.txtRockName.EditValueChanged += TxtRockName_EditValueChanged;
+
+            // When a rock/ore type is selected from the combobox, complete its properties
+            // from the local database or OpenAI.
+            this.txtRockName.Properties.SelectedIndexChanged += txtRockName_SelectedValueChanged;
+        }
+
+        /// <summary>
+        /// Populates the Rock/Ore Name combobox with all rock and ore types.
+        /// The list is retrieved from the OpenAI API; if the call fails, it falls
+        /// back to the local properties database. The combobox remains editable so
+        /// users can still type custom names.
+        /// </summary>
+        private async void PopulateRockNameComboBox()
+        {
+            // Keep the combobox editable regardless of the data source.
+            txtRockName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
+
+            // Start with the local database so the control is immediately usable.
+            var rockNames = GetLocalRockNames();
+            SetRockNameItems(rockNames);
+
+            // Then try to enrich the list from OpenAI without blocking the UI thread.
+            try
+            {
+                var service = new OpenAIRockService(OpenAIApiKey);
+                List<string> aiNames = await service.GetRockAndOreTypesAsync().ConfigureAwait(true);
+
+                if (aiNames != null && aiNames.Count > 0)
+                {
+                    var merged = rockNames
+                        .Concat(aiNames)
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+
+                    SetRockNameItems(merged);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Non-fatal: the local database list is already loaded.
+                System.Diagnostics.Debug.WriteLine($"=== OpenAI rock type fetch failed: {ex.Message} ===");
+            }
+        }
+
+        /// <summary>
+        /// Returns the distinct, alphabetically sorted rock/ore names from the local database.
+        /// </summary>
+        private string[] GetLocalRockNames()
+        {
+            return rockPropsDb.RockProperties
+                .Select(r => r.RockName)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// Replaces the combobox items while preserving any text the user has typed.
+        /// </summary>
+        private void SetRockNameItems(IEnumerable<string> names)
+        {
+            string current = txtRockName.Text;
+
+            txtRockName.Properties.BeginUpdate();
+            try
+            {
+                txtRockName.Properties.Items.Clear();
+                txtRockName.Properties.Items.AddRange(names.ToArray());
+            }
+            finally
+            {
+                txtRockName.Properties.EndUpdate();
+            }
+
+            txtRockName.Text = current;
         }
 
         private void InitializeGridView()
@@ -968,6 +1050,11 @@ namespace RockOrePropertiesDatabase
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
 
+                // Trigger Local Strength calculations (grpLocalStrengths) now that the
+                // Dynamic Characteristics (Fracture Index, Poisson's Ratio, moduli) are known
+                TryCalculateDynamicTensileStrength();
+                TryCalculateDynamicCompressiveStrength();
+
                 // Trigger In-Situ strength calculations if all required inputs are available
                 TryCalculateInSituDynamicTensileStrength();
                 TryCalculateInSituDynamicCompressiveStrength();
@@ -1218,6 +1305,11 @@ namespace RockOrePropertiesDatabase
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
                 txtFractureIndex.Text = fractureIndex.ToString("F4");
+
+                // Trigger Local Strength calculations (grpLocalStrengths) now that the
+                // Dynamic Characteristics (Fracture Index, Poisson's Ratio, moduli) are known
+                TryCalculateDynamicTensileStrength();
+                TryCalculateDynamicCompressiveStrength();
 
                 // Trigger In-Situ strength calculations if all required inputs are available
                 TryCalculateInSituDynamicTensileStrength();
@@ -4081,6 +4173,9 @@ namespace RockOrePropertiesDatabase
             {
                 string rockName = txtRockName.Text.Trim().ToUpper();
 
+                // Propagate the rock/ore name to the Saved Records combobox.
+                PropagateRockNameToSavedRecords(txtRockName.Text.Trim());
+
                 // Search for the rock in the database
                 var rockData = rockPropsDb.GetByName(rockName);
 
@@ -4150,6 +4245,200 @@ namespace RockOrePropertiesDatabase
             {
                 // Silently handle errors to avoid interrupting user input
                 System.Diagnostics.Debug.WriteLine($"Error populating geological data: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Handler wired to the Rock/Ore Name combobox selection. When the user picks (or
+        /// commits) a rock/ore type, this completes its properties from the local database
+        /// if available, otherwise it queries OpenAI and applies the returned properties.
+        /// </summary>
+        private async void txtRockName_SelectedValueChanged(object sender, EventArgs e)
+        {
+            if (isLoadingRecord)
+                return;
+
+            string rockName = (txtRockName.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(rockName))
+                return;
+
+            // Propagate the selected rock/ore name to the Saved Records combobox.
+            PropagateRockNameToSavedRecords(rockName);
+
+            // 1) Try the local database first.
+            RockPropertyData rock = rockPropsDb.GetByName(rockName);
+            if (rock != null)
+            {
+                ApplyRockProperties(rock, "TYPICAL");
+                return;
+            }
+
+            // 2) Not found locally - ask OpenAI to supply the properties.
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+
+                var service = new OpenAIRockService(OpenAIApiKey);
+                RockPropertyData aiRock = await service.GetRockPropertiesAsync(rockName).ConfigureAwait(true);
+
+                if (aiRock != null)
+                {
+                    ApplyRockProperties(aiRock, "TYPICAL");
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($"=== OpenAI returned no properties for '{rockName}' ===");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"=== OpenAI property lookup failed for '{rockName}': {ex.Message} ===");
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+        }
+
+        /// <summary>
+        /// Selects the matching entry in the Saved Records combobox for the given rock/ore name.
+        /// Saved record items are displayed as "RockName - RockType", so the name is matched
+        /// against the portion before the " - " separator (case-insensitive).
+        /// </summary>
+        private void PropagateRockNameToSavedRecords(string rockName)
+        {
+            if (cboSavedRecords == null || string.IsNullOrWhiteSpace(rockName))
+                return;
+
+            try
+            {
+                bool previousUpdatingFlag = isUpdatingComboBox;
+                isUpdatingComboBox = true;
+
+                int matchIndex = -1;
+                for (int i = 0; i < cboSavedRecords.Properties.Items.Count; i++)
+                {
+                    ComboBoxItem item = cboSavedRecords.Properties.Items[i] as ComboBoxItem;
+                    if (item == null || string.IsNullOrEmpty(item.Text))
+                        continue;
+
+                    int separatorIndex = item.Text.IndexOf(" - ", StringComparison.Ordinal);
+                    string itemName = separatorIndex >= 0 ? item.Text.Substring(0, separatorIndex) : item.Text;
+
+                    if (string.Equals(itemName.Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        matchIndex = i;
+                        break;
+                    }
+                }
+
+                cboSavedRecords.SelectedIndex = matchIndex;
+
+                // If no saved record matches, still show the rock/ore name in the control
+                // so the selection is visibly propagated.
+                if (matchIndex < 0)
+                {
+                    cboSavedRecords.Text = rockName;
+                }
+
+                isUpdatingComboBox = previousUpdatingFlag;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error propagating rock name to saved records: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Populates all rock/ore property fields from the supplied <see cref="RockPropertyData"/>
+        /// using the requested range (MIN/MAX/TYPICAL), then runs the dependent calculations so
+        /// the Dynamic Characteristics and Local Strengths groupboxes are completed.
+        /// </summary>
+        private void ApplyRockProperties(RockPropertyData rock, string range)
+        {
+            if (rock == null)
+                return;
+
+            // Rock/Ore identification
+            if (!string.IsNullOrWhiteSpace(rock.RockType))
+                txtRockType.Text = rock.RockType;
+
+            if (!string.IsNullOrWhiteSpace(rock.Alias))
+                txtAlias.Text = rock.Alias;
+
+            double pWaveVel = GetValueByRange(rock.PWaveVelocity, range);
+            double sWaveVel = GetValueByRange(rock.SWaveVelocity, range);
+            double density = GetValueByRange(rock.Density, range);
+            double staticTensile = GetValueByRange(rock.StaticTensile, range);
+            double staticCompressive = GetValueByRange(rock.StaticCompressive, range);
+            double dynTensile = GetValueByRange(rock.DynamicTensile, range);
+            double dynCompressive = GetValueByRange(rock.DynamicCompressive, range);
+
+            // Density fields (guard against circular TextChanged updates)
+            isUpdatingDensity = true;
+            if (density > 0)
+            {
+                txtGeologyDensity.Text = density.ToString("F2");
+                txtDensity.Text = density.ToString("F2");
+                txtVelocityDensity.Text = density.ToString("F2");
+            }
+            isUpdatingDensity = false;
+
+            if (density > 0)
+            {
+                try
+                {
+                    double specificVolume = CalculateSpecificVolume(density);
+                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                }
+                catch (ArgumentException)
+                {
+                    txtSpecificVolume.Clear();
+                }
+            }
+
+            // Velocities and strengths
+            if (pWaveVel > 0) txtDynamicPWaveVelocity.Text = pWaveVel.ToString("F2");
+            if (sWaveVel > 0) txtDynamicSWaveVelocity.Text = sWaveVel.ToString("F2");
+            if (staticTensile > 0) txtStaticTensile.Text = staticTensile.ToString("F2");
+            if (staticCompressive > 0) txtStaticCompressive.Text = staticCompressive.ToString("F2");
+            if (dynTensile > 0) txtDynamicTensile.Text = dynTensile.ToString("F2");
+            if (dynCompressive > 0) txtDynamicCompressive.Text = dynCompressive.ToString("F2");
+
+            if (pWaveVel > 0) txtPWaveVelocity.Text = pWaveVel.ToString("F2");
+            if (sWaveVel > 0) txtSWaveVelocity.Text = sWaveVel.ToString("F2");
+
+            // Derive Young's Modulus and Poisson's Ratio from wave velocities when possible
+            if (pWaveVel > 0 && sWaveVel > 0 && density > 0 && pWaveVel > sWaveVel)
+            {
+                double vp2 = pWaveVel * pWaveVel;
+                double vs2 = sWaveVel * sWaveVel;
+                double poissonsRatio = (vp2 - 2 * vs2) / (2 * (vp2 - vs2));
+                double youngsModulus = (density * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000000000.0;
+
+                txtYoungsModulus.Text = youngsModulus.ToString("F2");
+                txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+            }
+
+            // Geology and attenuation constants
+            double rmr = GetValueByRange(rock.RMR, range);
+            double rqd = GetValueByRange(rock.RQD, range);
+            double jrc = GetValueByRange(rock.JRC, range);
+            double kIntercept = GetValueByRange(rock.KIntercept, range);
+            double mSlope = GetValueByRange(rock.MSlope, range);
+
+            if (rmr > 0) txtRMR.Text = rmr.ToString("F0");
+            if (rqd > 0) txtRQD.Text = rqd.ToString("F0");
+            if (jrc > 0) txtJRC.Text = jrc.ToString("F0");
+            if (kIntercept > 0) txtKIntercept.Text = kIntercept.ToString("F1");
+            if (mSlope > 0) txtmSlope.Text = mSlope.ToString("F2");
+
+            // Run the full calculation chain so grpDynamicChar and grpLocalStrengths complete.
+            if (!string.IsNullOrWhiteSpace(txtYoungsModulus.Text) &&
+                !string.IsNullOrWhiteSpace(txtPoissonsRatio.Text) &&
+                !string.IsNullOrWhiteSpace(txtDensity.Text))
+            {
+                btnCalculate_Click(this, EventArgs.Empty);
             }
         }
 
