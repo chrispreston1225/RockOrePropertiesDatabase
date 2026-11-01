@@ -46,6 +46,9 @@ namespace RockOrePropertiesDatabase
             PopulateRockNameComboBox();
             LoadSavedRecords();
 
+            // Set initial enabled state for record action buttons (no record loaded yet).
+            UpdateRecordActionButtons();
+
             // Wire up FormClosing event
             this.FormClosing += Form1_FormClosing;
 
@@ -1594,10 +1597,45 @@ namespace RockOrePropertiesDatabase
 
         }
 
+        /// <summary>
+        /// Graphs the scaled distance relationship using the current K (intercept) and m (slope)
+        /// seismic attenuation parameters from the Geology and Structure group.
+        /// </summary>
+        private void btnGraphScaledDistance_Click(object sender, EventArgs e)
+        {
+            if (!double.TryParse(txtKIntercept.Text, out double kIntercept))
+            {
+                MessageBox.Show(
+                    "Please enter a valid K (Intercept) value before graphing scaled distance.",
+                    "Graph Scaled Distance",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtKIntercept.Focus();
+                return;
+            }
+
+            if (!double.TryParse(txtmSlope.Text, out double mSlope))
+            {
+                MessageBox.Show(
+                    "Please enter a valid m (Slope) value before graphing scaled distance.",
+                    "Graph Scaled Distance",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                txtmSlope.Focus();
+                return;
+            }
+
+            // TODO: Implement scaled distance graphing using kIntercept and mSlope.
+            MessageBox.Show(
+                $"Graphing scaled distance\n\nK (Intercept): {kIntercept:F2}\nm (Slope): {mSlope:F2}",
+                "Graph Scaled Distance",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
         private void txtRockName_TextChanged(object sender, EventArgs e)
         {
-            // Prevent re-entrancy
-            if (isUpdatingComboBox)
+            // Prevent re-entrancy            if (isUpdatingComboBox)
                 return;
 
             // If user starts typing and no record is loaded, clear combobox selection
@@ -1676,28 +1714,135 @@ namespace RockOrePropertiesDatabase
                     ComboBoxItem selectedItem = cboSavedRecords.SelectedItem as ComboBoxItem;
                     if (selectedItem != null)
                     {
-                        int id = selectedItem.Value;
-                        LoadRecord(id);
+                                    int id = selectedItem.Value;
+                                        LoadRecord(id);
 
-                        // Trigger calculations to populate gridview after loading record
-                        TriggerCalculationsFromLoadedRecord();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Error loading selected record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            else
-            {
-                // No selection - new record mode
-                // Only clear if not currently typing
-                if (currentRecord != null)
-                {
-                    ClearAllFields();
-                }
-            }
-        }
+                                        // Trigger calculations to populate gridview after loading record
+                                        TriggerCalculationsFromLoadedRecord();
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    MessageBox.Show($"Error loading selected record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                }
+                            }
+                            else
+                            {
+                                // No selection - new record mode
+                                // Only clear if not currently typing
+                                if (currentRecord != null)
+                                {
+                                    ClearAllFields();
+                                }
+                            }
+
+                            // Enable/disable record action buttons based on whether a record is active.
+                            UpdateRecordActionButtons();
+                        }
+
+                        /// <summary>
+                        /// Enables the New, Update, Delete and Export to Excel buttons based on state.
+                        /// Export to Excel is always enabled so the user can print properties to a spreadsheet
+                        /// at any time. New is always available. Update and Delete are enabled when a saved
+                        /// record is loaded, or when an identically-named record exists in the database and
+                        /// the current properties differ from the stored values.
+                        /// </summary>
+                        private void UpdateRecordActionButtons()
+                        {
+                            bool hasRecord = currentRecord != null && currentRecord.Id > 0;
+
+                            // Enable Update/Delete also when an identical record exists in the database
+                            // and its properties have been changed on the form.
+                            bool matchingChangedRecord = HasMatchingChangedRecord();
+
+                            bool enableEdit = hasRecord || matchingChangedRecord;
+
+                            if (btnNewRecord != null)
+                                btnNewRecord.Enabled = true;
+
+                            if (btnUpdateRecord != null)
+                                btnUpdateRecord.Enabled = enableEdit;
+
+                            if (btnDeleteRecord != null)
+                                btnDeleteRecord.Enabled = enableEdit;
+
+                            // Keep Export to Excel always enabled - the user may wish to export/print
+                            // the current properties to a spreadsheet regardless of record state.
+                            if (btnExporttoExcel != null)
+                                btnExporttoExcel.Enabled = true;
+                        }
+
+                        /// <summary>
+                        /// Returns true when the Rock/Ore Name on the form matches an existing database
+                        /// record and at least one saved property differs from the stored values. This is a
+                        /// side-effect-free check (no field highlighting), suitable for button-state updates.
+                        /// </summary>
+                        private bool HasMatchingChangedRecord()
+                        {
+                            try
+                            {
+                                if (dbHelper == null)
+                                    return false;
+
+                                string rockName = (txtRockName.Text ?? string.Empty).Trim();
+                                if (string.IsNullOrWhiteSpace(rockName))
+                                    return false;
+
+                                RockData existing = dbHelper.GetAllRockData()?
+                                    .FirstOrDefault(r => string.Equals((r.RockName ?? string.Empty).Trim(), rockName, StringComparison.OrdinalIgnoreCase));
+
+                                if (existing == null)
+                                    return false;
+
+                                RockData formData = GetRockDataFromForm();
+                                return !AreRecordsEqual(existing, formData);
+                            }
+                            catch (Exception ex)
+                            {
+                                System.Diagnostics.Debug.WriteLine($"HasMatchingChangedRecord error: {ex.Message}");
+                                return false;
+                            }
+                        }
+
+                        /// <summary>
+                        /// Compares the saved properties of two records for equality (ignores Id and date fields).
+                        /// </summary>
+                        private bool AreRecordsEqual(RockData a, RockData b)
+                        {
+                            if (a == null || b == null)
+                                return false;
+
+                            return string.Equals((a.Alias ?? "").Trim(), (b.Alias ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                                && string.Equals((a.RockType ?? "").Trim(), (b.RockType ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                                && string.Equals((a.InfoSource ?? "").Trim(), (b.InfoSource ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                                && NullableEquals(a.GeologyDensity, b.GeologyDensity)
+                                && NullableEquals(a.RMR, b.RMR)
+                                && NullableEquals(a.RQD, b.RQD)
+                                && NullableEquals(a.SpecificDensity, b.SpecificDensity)
+                                && NullableEquals(a.JRC, b.JRC)
+                                && NullableEquals(a.DynamicYoungsModulus, b.DynamicYoungsModulus)
+                                && NullableEquals(a.DynamicBulkModulus, b.DynamicBulkModulus)
+                                && NullableEquals(a.DynamicShearModulus, b.DynamicShearModulus)
+                                && NullableEquals(a.DynamicPoissonsRatio, b.DynamicPoissonsRatio)
+                                && NullableEquals(a.DynamicPWaveVelocity, b.DynamicPWaveVelocity)
+                                && NullableEquals(a.DynamicSWaveVelocity, b.DynamicSWaveVelocity)
+                                && NullableEquals(a.FractureIndex, b.FractureIndex)
+                                && NullableEquals(a.StaticTensile, b.StaticTensile)
+                                && NullableEquals(a.StaticCompressive, b.StaticCompressive)
+                                && NullableEquals(a.DynamicTensile, b.DynamicTensile)
+                                && NullableEquals(a.DynamicCompressive, b.DynamicCompressive)
+                                && NullableEquals(a.InSituTensile, b.InSituTensile)
+                                && NullableEquals(a.InSituCompressive, b.InSituCompressive);
+                        }
+
+                        private static bool NullableEquals(double? x, double? y)
+                        {
+                            if (!x.HasValue && !y.HasValue)
+                                return true;
+                            if (x.HasValue != y.HasValue)
+                                return false;
+                            return Math.Abs(x.Value - y.Value) < 0.0001;
+                        }
 
         /// <summary>
         /// Triggers wave velocity and modulus calculations to populate the gridview
@@ -1911,6 +2056,9 @@ namespace RockOrePropertiesDatabase
                 }
 
                 System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Add Record Complete ===");
+
+                // Refresh record action button states after add.
+                UpdateRecordActionButtons();
             }
             catch (Exception ex)
             {
@@ -2054,6 +2202,9 @@ namespace RockOrePropertiesDatabase
                             }
                         }
                     }
+
+                    // Refresh record action button states after update.
+                    UpdateRecordActionButtons();
                 }
                 else
                 {
@@ -2356,6 +2507,9 @@ namespace RockOrePropertiesDatabase
                         txtDistanceToFace.Text = "1.0";
 
                         LoadSavedRecords();
+
+                        // Refresh record action button states after delete (no record loaded).
+                        UpdateRecordActionButtons();
                     }
                     else
                     {
@@ -2422,6 +2576,9 @@ namespace RockOrePropertiesDatabase
                     // Set default values for distance fields
                     txtDistance.Text = "1.0";
                     txtDistanceToFace.Text = "1.0";
+
+                    // Enable record-dependent action buttons now that a record is loaded.
+                    UpdateRecordActionButtons();
 
                     // NOTE: Keep isLoadingRecord = true while triggering calculations
                     // This prevents the calculations from being detected as user changes
@@ -2529,6 +2686,9 @@ namespace RockOrePropertiesDatabase
 
             // Clear results grid
             resultsData.Clear();
+
+            // Update action button states (no record loaded now).
+            UpdateRecordActionButtons();
 
             // Set focus to Rock/Ore Name for new record entry
             txtRockName.Focus();
@@ -3139,10 +3299,26 @@ namespace RockOrePropertiesDatabase
 
         private void button1_Click(object sender, EventArgs e)
         {
+            // Track whether we temporarily synthesized currentRecord from the form so we can
+            // restore the original state afterwards (avoids leaving a stale non-null currentRecord
+            // which would break new-record detection and duplicate checks).
+            RockData previousRecord = currentRecord;
+            bool synthesizedRecord = false;
+
             if (currentRecord == null)
             {
-                MessageBox.Show("No record loaded. Please load or create a record first.", "No Data", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                // No saved record is loaded, but the form may hold properties the user wants to
+                // export/print. If a Rock/Ore Name is present, build an export record from the form.
+                if (!string.IsNullOrWhiteSpace(txtRockName.Text))
+                {
+                    currentRecord = GetRockDataFromForm();
+                    synthesizedRecord = true;
+                }
+                else
+                {
+                    MessageBox.Show("No record loaded. Please load or create a record first.", "No Data", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
             }
 
             // Check if Excel is installed
@@ -3302,6 +3478,12 @@ namespace RockOrePropertiesDatabase
             }
             finally
             {
+                // Restore original currentRecord if it was only synthesized for this export.
+                if (synthesizedRecord)
+                {
+                    currentRecord = previousRecord;
+                }
+
                 // Ensure progress bar is hidden and reset
                 if (progressBarSave != null)
                 {
@@ -3399,6 +3581,11 @@ namespace RockOrePropertiesDatabase
 
             try
             {
+                // Register a COM message filter so that calls rejected by a busy Excel
+                // (RPC_E_CALL_REJECTED / RPC_E_SERVERCALL_RETRYLATER) are automatically retried
+                // instead of throwing "Call was rejected by callee".
+                MessageFilter.Register();
+
                 // Initialize and show progress bar
                 progressBarSave.Visible = true;
                 progressBarSave.Minimum = 0;
@@ -3840,6 +4027,9 @@ namespace RockOrePropertiesDatabase
 
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
+
+                // Revoke the COM message filter now that automation is complete.
+                MessageFilter.Revoke();
             }
         }
 
@@ -4556,5 +4746,67 @@ namespace RockOrePropertiesDatabase
         public bool IsBold { get; set; }
         public Color TextColor { get; set; } = Color.Black;
         public float FontSize { get; set; } = 9F;
+    }
+
+    /// <summary>
+    /// COM IOleMessageFilter implementation that automatically retries COM calls rejected by a
+    /// busy server (such as Excel), preventing "Call was rejected by callee"
+    /// (RPC_E_CALL_REJECTED / RPC_E_SERVERCALL_RETRYLATER) errors during automation.
+    /// Based on the Microsoft-recommended pattern (KB 201724).
+    /// </summary>
+    internal class MessageFilter : IOleMessageFilter
+    {
+        [DllImport("Ole32.dll")]
+        private static extern int CoRegisterMessageFilter(IOleMessageFilter newFilter, out IOleMessageFilter oldFilter);
+
+        public static void Register()
+        {
+            IOleMessageFilter newFilter = new MessageFilter();
+            int ret = CoRegisterMessageFilter(newFilter, out _);
+        }
+
+        public static void Revoke()
+        {
+            CoRegisterMessageFilter(null, out _);
+        }
+
+        // Handle incoming calls - allow them through.
+        int IOleMessageFilter.HandleInComingCall(int dwCallType, System.IntPtr hTaskCaller, int dwTickCount, System.IntPtr lpInterfaceInfo)
+        {
+            // SERVERCALL_ISHANDLED
+            return 0;
+        }
+
+        // Called when a COM call is rejected because the server is busy.
+        int IOleMessageFilter.RetryRejectedCall(System.IntPtr hTaskCallee, int dwTickCount, int dwRejectType)
+        {
+            // SERVERCALL_RETRYLATER == 2: ask COM to retry the call after 99 ms.
+            if (dwRejectType == 2)
+            {
+                return 99;
+            }
+            // -1: cancel the call.
+            return -1;
+        }
+
+        int IOleMessageFilter.MessagePending(System.IntPtr hTaskCallee, int dwTickCount, int dwPendingType)
+        {
+            // PENDINGMSG_WAITDEFPROCESS
+            return 2;
+        }
+    }
+
+    [ComImport, Guid("00000016-0000-0000-C000-000000000046"),
+     InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IOleMessageFilter
+    {
+        [PreserveSig]
+        int HandleInComingCall(int dwCallType, System.IntPtr hTaskCaller, int dwTickCount, System.IntPtr lpInterfaceInfo);
+
+        [PreserveSig]
+        int RetryRejectedCall(System.IntPtr hTaskCallee, int dwTickCount, int dwRejectType);
+
+        [PreserveSig]
+        int MessagePending(System.IntPtr hTaskCallee, int dwTickCount, int dwPendingType);
     }
 }
