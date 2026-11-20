@@ -3493,6 +3493,31 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        [System.Runtime.InteropServices.DllImport("ole32.dll")]
+        private static extern int CLSIDFromProgID(
+            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string lpszProgID,
+            out Guid lpclsid);
+
+        [System.Runtime.InteropServices.DllImport("oleaut32.dll", PreserveSig = false)]
+        private static extern void GetActiveObjectNative(
+            ref Guid rclsid,
+            IntPtr pvReserved,
+            [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.IUnknown)] out object ppunk);
+
+        /// <summary>
+        /// .NET replacement for the removed Marshal.GetActiveObject: returns the running
+        /// COM object registered under the given ProgID (e.g. "Excel.Application").
+        /// </summary>
+        private static object GetActiveObject(string progId)
+        {
+            int hr = CLSIDFromProgID(progId, out Guid clsid);
+            if (hr < 0)
+                System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(hr);
+
+            GetActiveObjectNative(ref clsid, IntPtr.Zero, out object obj);
+            return obj;
+        }
+
         /// <summary>
         /// Checks if Excel is currently running
         /// </summary>
@@ -3500,7 +3525,7 @@ namespace RockOrePropertiesDatabase
         {
             try
             {
-                object excelApp = Marshal.GetActiveObject("Excel.Application");
+                object excelApp = GetActiveObject("Excel.Application");
                 if (excelApp != null)
                 {
                     Marshal.ReleaseComObject(excelApp);
@@ -3524,7 +3549,7 @@ namespace RockOrePropertiesDatabase
 
             try
             {
-                excelApp = Marshal.GetActiveObject("Excel.Application");
+                excelApp = GetActiveObject("Excel.Application");
                 if (excelApp == null)
                     return null;
 
@@ -3612,7 +3637,7 @@ namespace RockOrePropertiesDatabase
                     try
                     {
                         currentStep = "Getting active Excel instance";
-                        excelApp = Marshal.GetActiveObject("Excel.Application");
+                        excelApp = GetActiveObject("Excel.Application");
                         useExistingInstance = true;
                         UpdateProgress(10, "Connecting to existing Excel...");
 
@@ -4722,6 +4747,11 @@ namespace RockOrePropertiesDatabase
                 default:
                     return 1.7; // Average
             }
+        }
+
+        private void grpSavedRecords_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 

@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
-using System.Web.Script.Serialization;
+using System.Globalization;
 
 namespace RockOrePropertiesDatabase
 {
@@ -65,8 +66,7 @@ namespace RockOrePropertiesDatabase
                 }
             };
 
-            var serializer = new JavaScriptSerializer();
-            string json = serializer.Serialize(requestBody);
+            string json = JsonSerializer.Serialize(requestBody);
 
             using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
             {
@@ -82,7 +82,7 @@ namespace RockOrePropertiesDatabase
                         $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
                 }
 
-                return ParseRockTypes(responseText, serializer);
+                return ParseRockTypes(responseText);
             }
         }
 
@@ -137,8 +137,7 @@ namespace RockOrePropertiesDatabase
                 }
             };
 
-            var serializer = new JavaScriptSerializer();
-            string json = serializer.Serialize(requestBody);
+            string json = JsonSerializer.Serialize(requestBody);
 
             using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
             {
@@ -154,52 +153,51 @@ namespace RockOrePropertiesDatabase
                         $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
                 }
 
-                return ParseRockProperties(rockName, responseText, serializer);
+                return ParseRockProperties(rockName, responseText);
             }
         }
 
-        private static RockPropertyData ParseRockProperties(string rockName, string responseText, JavaScriptSerializer serializer)
+        private static RockPropertyData ParseRockProperties(string rockName, string responseText)
         {
-            string content = ExtractMessageContent(responseText, serializer);
+            string content = ExtractMessageContent(responseText);
             if (string.IsNullOrWhiteSpace(content))
                 return null;
 
             content = StripCodeFences(content);
 
-            Dictionary<string, object> data;
             try
             {
-                data = serializer.Deserialize<Dictionary<string, object>>(content);
+                using (var doc = JsonDocument.Parse(content))
+                {
+                    JsonElement data = doc.RootElement;
+                    if (data.ValueKind != JsonValueKind.Object)
+                        return null;
+
+                    return new RockPropertyData
+                    {
+                        RockName = rockName.Trim().ToUpperInvariant(),
+                        Alias = GetString(data, "alias"),
+                        RockType = GetString(data, "rockType")?.ToUpperInvariant(),
+                        Category = GetString(data, "category")?.ToUpperInvariant(),
+                        PWaveVelocity = MakeRange(GetDouble(data, "pWaveVelocity")),
+                        SWaveVelocity = MakeRange(GetDouble(data, "sWaveVelocity")),
+                        Density = MakeRange(GetDouble(data, "density")),
+                        StaticTensile = MakeRange(GetDouble(data, "staticTensile")),
+                        StaticCompressive = MakeRange(GetDouble(data, "staticCompressive")),
+                        DynamicTensile = MakeRange(GetDouble(data, "dynamicTensile")),
+                        DynamicCompressive = MakeRange(GetDouble(data, "dynamicCompressive")),
+                        RMR = MakeRange(GetDouble(data, "rmr")),
+                        RQD = MakeRange(GetDouble(data, "rqd")),
+                        JRC = MakeRange(GetDouble(data, "jrc")),
+                        KIntercept = MakeRange(GetDouble(data, "kIntercept")),
+                        MSlope = MakeRange(GetDouble(data, "mSlope"))
+                    };
+                }
             }
-            catch
+            catch (JsonException)
             {
                 return null;
             }
-
-            if (data == null)
-                return null;
-
-            var rock = new RockPropertyData
-            {
-                RockName = rockName.Trim().ToUpperInvariant(),
-                Alias = GetString(data, "alias"),
-                RockType = GetString(data, "rockType")?.ToUpperInvariant(),
-                Category = GetString(data, "category")?.ToUpperInvariant(),
-                PWaveVelocity = MakeRange(GetDouble(data, "pWaveVelocity")),
-                SWaveVelocity = MakeRange(GetDouble(data, "sWaveVelocity")),
-                Density = MakeRange(GetDouble(data, "density")),
-                StaticTensile = MakeRange(GetDouble(data, "staticTensile")),
-                StaticCompressive = MakeRange(GetDouble(data, "staticCompressive")),
-                DynamicTensile = MakeRange(GetDouble(data, "dynamicTensile")),
-                DynamicCompressive = MakeRange(GetDouble(data, "dynamicCompressive")),
-                RMR = MakeRange(GetDouble(data, "rmr")),
-                RQD = MakeRange(GetDouble(data, "rqd")),
-                JRC = MakeRange(GetDouble(data, "jrc")),
-                KIntercept = MakeRange(GetDouble(data, "kIntercept")),
-                MSlope = MakeRange(GetDouble(data, "mSlope"))
-            };
-
-            return rock;
         }
 
         private static Range MakeRange(double? value)
@@ -211,67 +209,62 @@ namespace RockOrePropertiesDatabase
             return new Range { Min = v, Max = v, Typical = v };
         }
 
-        private static string GetString(Dictionary<string, object> data, string key)
+        private static string GetString(JsonElement data, string key)
         {
-            if (data != null && data.TryGetValue(key, out object val) && val != null)
+            if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty(key, out JsonElement val))
             {
-                string s = val.ToString().Trim();
+                string s = (val.ValueKind == JsonValueKind.String ? val.GetString() : val.ToString())?.Trim();
                 return string.IsNullOrWhiteSpace(s) ? null : s;
             }
             return null;
         }
 
-        private static double? GetDouble(Dictionary<string, object> data, string key)
+        private static double? GetDouble(JsonElement data, string key)
         {
-            if (data != null && data.TryGetValue(key, out object val) && val != null)
+            if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty(key, out JsonElement val))
             {
-                if (double.TryParse(val.ToString(),
-                    System.Globalization.NumberStyles.Any,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out double result))
-                {
+                if (val.ValueKind == JsonValueKind.Number && val.TryGetDouble(out double number))
+                    return number;
+
+                if (val.ValueKind == JsonValueKind.String &&
+                    double.TryParse(val.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out double result))
                     return result;
-                }
             }
             return null;
         }
 
-        private static string ExtractMessageContent(string responseText, JavaScriptSerializer serializer)
+        private static string ExtractMessageContent(string responseText)
         {
-            var root = serializer.Deserialize<Dictionary<string, object>>(responseText);
-
-            if (root != null && root.TryGetValue("choices", out object choicesObj) &&
-                choicesObj is System.Collections.ArrayList choices && choices.Count > 0)
+            try
             {
-                if (choices[0] is Dictionary<string, object> firstChoice &&
-                    firstChoice.TryGetValue("message", out object messageObj) &&
-                    messageObj is Dictionary<string, object> message &&
-                    message.TryGetValue("content", out object contentObj))
+                using (var doc = JsonDocument.Parse(responseText))
                 {
-                    return contentObj as string;
+                    JsonElement root = doc.RootElement;
+                    if (root.ValueKind == JsonValueKind.Object &&
+                        root.TryGetProperty("choices", out JsonElement choices) &&
+                        choices.ValueKind == JsonValueKind.Array && choices.GetArrayLength() > 0)
+                    {
+                        JsonElement first = choices[0];
+                        if (first.TryGetProperty("message", out JsonElement message) &&
+                            message.TryGetProperty("content", out JsonElement contentEl) &&
+                            contentEl.ValueKind == JsonValueKind.String)
+                        {
+                            return contentEl.GetString();
+                        }
+                    }
                 }
+            }
+            catch (JsonException)
+            {
             }
 
             return null;
         }
 
-        private static List<string> ParseRockTypes(string responseText, JavaScriptSerializer serializer)
+        private static List<string> ParseRockTypes(string responseText)
         {
             // Extract the assistant message content from the chat completion response.
-            var root = serializer.Deserialize<Dictionary<string, object>>(responseText);
-
-            string content = null;
-            if (root != null && root.TryGetValue("choices", out object choicesObj) &&
-                choicesObj is System.Collections.ArrayList choices && choices.Count > 0)
-            {
-                if (choices[0] is Dictionary<string, object> firstChoice &&
-                    firstChoice.TryGetValue("message", out object messageObj) &&
-                    messageObj is Dictionary<string, object> message &&
-                    message.TryGetValue("content", out object contentObj))
-                {
-                    content = contentObj as string;
-                }
-            }
+            string content = ExtractMessageContent(responseText);
 
             if (string.IsNullOrWhiteSpace(content))
                 return new List<string>();
@@ -282,19 +275,22 @@ namespace RockOrePropertiesDatabase
             var names = new List<string>();
             try
             {
-                var parsed = serializer.Deserialize<Dictionary<string, object>>(content);
-                if (parsed != null && parsed.TryGetValue("types", out object typesObj) &&
-                    typesObj is System.Collections.ArrayList typesList)
+                using (var doc = JsonDocument.Parse(content))
                 {
-                    foreach (var item in typesList)
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                        doc.RootElement.TryGetProperty("types", out JsonElement typesEl) &&
+                        typesEl.ValueKind == JsonValueKind.Array)
                     {
-                        string name = item?.ToString();
-                        if (!string.IsNullOrWhiteSpace(name))
-                            names.Add(name.Trim().ToUpperInvariant());
+                        foreach (JsonElement item in typesEl.EnumerateArray())
+                        {
+                            string name = item.ValueKind == JsonValueKind.String ? item.GetString() : item.ToString();
+                            if (!string.IsNullOrWhiteSpace(name))
+                                names.Add(name.Trim().ToUpperInvariant());
+                        }
                     }
                 }
             }
-            catch
+            catch (JsonException)
             {
                 // Fall back to treating each non-empty line as a type name.
                 foreach (var line in content.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
