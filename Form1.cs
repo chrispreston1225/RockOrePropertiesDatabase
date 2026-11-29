@@ -35,9 +35,9 @@ namespace RockOrePropertiesDatabase
             InitializeComponent();
 
             // Initialize cached fonts BEFORE InitializeGridView
-            normalFont = new Font("Tahoma", 8.5F, FontStyle.Regular);
-            boldFont9 = new Font("Tahoma", 8.5F, FontStyle.Bold);
-            boldFont10 = new Font("Tahoma", 8.5F, FontStyle.Bold);
+            normalFont = new Font("Tahoma", 8F, FontStyle.Regular);
+            boldFont9 = new Font("Tahoma", 8F, FontStyle.Bold);
+            boldFont10 = new Font("Tahoma", 8F, FontStyle.Bold);
 
             InitializeGridView();
             dbHelper = new DatabaseHelper();
@@ -1634,8 +1634,9 @@ namespace RockOrePropertiesDatabase
 
         private void txtRockName_TextChanged(object sender, EventArgs e)
         {
-            // Prevent re-entrancy            if (isUpdatingComboBox)
-            return;
+            // Prevent re-entrancy
+            if (isUpdatingComboBox)
+                return;
 
             // If user starts typing and no record is loaded, clear combobox selection
             if (currentRecord == null)
@@ -3651,7 +3652,7 @@ namespace RockOrePropertiesDatabase
                         currentStep = "Disabling Excel alerts";
                         excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
                         // If we can't get the existing instance, create a new one
                         currentStep = "Creating new Excel instance (fallback)";
