@@ -103,6 +103,7 @@ namespace RockOrePropertiesDatabase
                 "  \"rockType\": \"IGNEOUS|SEDIMENTARY|METAMORPHIC|ORE\",\n" +
                 "  \"category\": \"HARD|MEDIUM|SOFT\",\n" +
                 "  \"alias\": \"common alternative name\",\n" +
+                "  \"infoSource\": \"https://authoritative-page-for-this-rock-or-ore\",\n" +
                 "  \"pWaveVelocity\": number,   // m/s\n" +
                 "  \"sWaveVelocity\": number,   // m/s\n" +
                 "  \"density\": number,          // kg/m^3\n" +
@@ -179,6 +180,7 @@ namespace RockOrePropertiesDatabase
                         Alias = GetString(data, "alias"),
                         RockType = GetString(data, "rockType")?.ToUpperInvariant(),
                         Category = GetString(data, "category")?.ToUpperInvariant(),
+                        InfoSource = GetUrl(data, "infoSource"),
                         PWaveVelocity = MakeRange(GetDouble(data, "pWaveVelocity")),
                         SWaveVelocity = MakeRange(GetDouble(data, "sWaveVelocity")),
                         Density = MakeRange(GetDouble(data, "density")),
@@ -200,6 +202,74 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        /// <summary>
+        /// Finds an authoritative public information page for a rock, ore, or mineral name.
+        /// </summary>
+        public async Task<string> GetInformationSourceUrlAsync(string rockName)
+        {
+            if (string.IsNullOrWhiteSpace(rockName))
+                return null;
+
+            string prompt =
+                $"Find one authoritative public web page specifically about the rock, ore, or mineral '{rockName}'. " +
+                "Prefer a USGS, government geological survey, university, museum, encyclopedia, or recognized mineral database page. " +
+                "Return only a JSON object in this exact form: {\"url\":\"https://...\"}. " +
+                "The URL must be a page about that exact subject, not a search-results page, and must include https or http. " +
+                "Do not include explanation or markdown.";
+
+            var requestBody = new Dictionary<string, object>
+            {
+                ["model"] = Model,
+                ["temperature"] = 0,
+                ["messages"] = new object[]
+                {
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "system",
+                        ["content"] = "You are a geology reference librarian. Return only valid structured JSON."
+                    },
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "user",
+                        ["content"] = prompt
+                    }
+                }
+            };
+
+            using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _apiKey);
+                request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response = await httpClient.SendAsync(request).ConfigureAwait(false);
+                string responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
+                }
+
+                string content = ExtractMessageContent(responseText);
+                if (string.IsNullOrWhiteSpace(content))
+                    return null;
+
+                content = StripCodeFences(content);
+
+                try
+                {
+                    using (var doc = JsonDocument.Parse(content))
+                    {
+                        return GetUrl(doc.RootElement, "url");
+                    }
+                }
+                catch (JsonException)
+                {
+                    return null;
+                }
+            }
+        }
+
         private static Range MakeRange(double? value)
         {
             if (value == null)
@@ -207,6 +277,18 @@ namespace RockOrePropertiesDatabase
 
             double v = value.Value;
             return new Range { Min = v, Max = v, Typical = v };
+        }
+
+        private static string GetUrl(JsonElement data, string key)
+        {
+            string value = GetString(data, key);
+            if (Uri.TryCreate(value, UriKind.Absolute, out Uri uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return uri.AbsoluteUri;
+            }
+
+            return null;
         }
 
         private static string GetString(JsonElement data, string key)

@@ -1,6 +1,6 @@
 ; Inno Setup Script for AEGIS Rock/Ore Properties Analyzer
 ; Version 2.0 - May 2026
-; .NET Framework 4.7.2 Application
+; .NET 8 Windows Desktop Application
 
 #define MyAppName "AEGIS Rock/Ore Properties Analyzer"
 #define MyAppVersion "2.0"
@@ -48,13 +48,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked; OnlyBelowVersion: 6.1; Check: not IsAdminInstallMode
 
 [Files]
-; Main application executable
+; Main application executable and .NET deployment files
 Source: "..\bin\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\bin\Release\RockOrePropertiesDatabase.exe.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\bin\Release\*.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\bin\Release\*.json"; DestDir: "{app}"; Flags: ignoreversion
 
-; SQLite dependencies
+; SQLite managed and native dependencies
 Source: "..\bin\Release\System.Data.SQLite.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\bin\Release\System.Data.SQLite.xml"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\bin\Release\runtimes\*"; DestDir: "{app}\runtimes"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 ; Help documentation (entire Help folder with subdirectories)
 Source: "..\bin\Release\Help\*"; DestDir: "{app}\Help"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -86,31 +87,28 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: quicklaunchicon
 
 [Run]
-; Check for .NET Framework 4.7.2 or later
+; Launch the .NET 8 Windows Desktop application
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-// Check if .NET Framework 4.7.2 or later is installed
-function IsDotNetInstalled(): Boolean;
+function IsDotNet8DesktopInstalled(): Boolean;
 var
-  Release: Cardinal;
+  ResultCode: Integer;
 begin
-  // Check registry for .NET Framework 4.7.2 or later
-  // Release value for .NET 4.7.2 is 461808 or greater
-  Result := RegQueryDWordValue(HKLM, 'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release', Release);
-  if Result then
-    Result := (Release >= 461808);
+  Result := Exec(ExpandConstant('{cmd}'),
+    '/C dotnet --list-runtimes 2>nul | findstr /B /C:"Microsoft.WindowsDesktop.App 8." >nul',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
 end;
 
 function InitializeSetup(): Boolean;
 begin
   Result := True;
 
-  if not IsDotNetInstalled() then
+  if not IsDotNet8DesktopInstalled() then
   begin
-    MsgBox('This application requires Microsoft .NET Framework 4.7.2 or later.' + #13#10#13#10 +
-           'Please install .NET Framework 4.7.2 from:' + #13#10 +
-           'https://dotnet.microsoft.com/download/dotnet-framework/net472' + #13#10#13#10 +
+    MsgBox('This application requires the .NET 8 Windows Desktop Runtime (x64).' + #13#10#13#10 +
+           'Download and install it from:' + #13#10 +
+           'https://dotnet.microsoft.com/download/dotnet/8.0' + #13#10#13#10 +
            'Setup will now exit.', mbError, MB_OK);
     Result := False;
   end;

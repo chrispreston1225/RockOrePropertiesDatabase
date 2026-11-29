@@ -20,11 +20,11 @@ Download and install Inno Setup from: https://jrsoftware.org/isdl.php
 
 **Installation Path** (default): `C:\Program Files (x86)\Inno Setup 6\`
 
-### 2. Verify .NET Framework 4.7.2 SDK
+### 2. Install the .NET 8 SDK
 
-Ensure you have .NET Framework 4.7.2 Developer Pack installed for building the project.
+Ensure the .NET 8 SDK and Windows Desktop targeting components are installed. Building the installer requires the SDK; installing the application requires the .NET 8 Windows Desktop Runtime (x64).
 
-Download from: https://dotnet.microsoft.com/download/dotnet-framework/net472
+Download the SDK and runtime from: https://dotnet.microsoft.com/download/dotnet/8.0
 
 ---
 
@@ -71,7 +71,9 @@ msbuild RockOrePropertiesDatabase.csproj /p:Configuration=Release /t:Rebuild
 **Verify Output**:
 - Check `bin\Release\` folder contains:
   - `RockOrePropertiesDatabase.exe`
-  - `RockOrePropertiesDatabase.exe.config`
+  - `RockOrePropertiesDatabase.dll.config`
+  - `RockOrePropertiesDatabase.runtimeconfig.json`
+  - `RockOrePropertiesDatabase.deps.json`
   - `System.Data.SQLite.dll`
   - `Help\` folder with all HTML files
 
@@ -128,7 +130,8 @@ RockOrePropertiesAnalyzer_v2.0_Setup.exe
 
 #### [Files]
 - **Main EXE**: `RockOrePropertiesDatabase.exe`
-- **Config**: `RockOrePropertiesDatabase.exe.config`
+- **.NET manifests**: `RockOrePropertiesDatabase.runtimeconfig.json` and `.deps.json`
+- **Config**: `RockOrePropertiesDatabase.dll.config`
 - **SQLite**: `System.Data.SQLite.dll` and `.xml`
 - **Help System**: Entire `Help\` folder (recursive, all subdirectories)
 - **Documentation**: User guides, formulas, README files
@@ -144,9 +147,9 @@ RockOrePropertiesAnalyzer_v2.0_Setup.exe
 - Links to Help and Documentation
 
 #### [Code]
-- **IsDotNetInstalled()**: Checks for .NET Framework 4.7.2 or later
+- **IsDotNet8DesktopInstalled()**: Checks for the .NET 8 Windows Desktop Runtime
 - **InitializeSetup()**: Validates prerequisites before installation
-- Prevents installation if .NET 4.7.2 is missing
+- Prevents installation if the .NET 8 Windows Desktop Runtime is missing
 
 ---
 
@@ -280,11 +283,10 @@ Options:
 **Recommended Test Platforms**:
 - ✅ Windows 10 (64-bit) - Clean VM
 - ✅ Windows 11 (64-bit) - Clean VM
-- ✅ Windows 7 SP1 (64-bit) - If still supporting legacy systems
 
 **Virtual Machine Testing**:
 1. Create clean Windows VM snapshot
-2. Install .NET Framework 4.7.2
+2. Install the .NET 8 Windows Desktop Runtime (x64)
 3. Install application
 4. Run through test checklist
 5. Revert VM to clean snapshot

@@ -50,11 +50,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "bin\x64\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "bin\x64\Release\*.dll"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
+Source: "bin\x64\Release\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\*.config"; DestDir: "{app}"; Flags: ignoreversion
+Source: "bin\x64\Release\*.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\*.xml"; DestDir: "{app}"; Flags: ignoreversion
-Source: "bin\x64\Release\x64\*"; DestDir: "{app}\x64"; Flags: ignoreversion recursesubdirs
-Source: "bin\x64\Release\x86\*"; DestDir: "{app}\x86"; Flags: ignoreversion recursesubdirs
+Source: "bin\x64\Release\runtimes\*"; DestDir: "{app}\runtimes"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; Database files - REQUIRED (will fail build if missing)
 Source: "bin\x64\Release\RockData.db"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\x64\Release\RockData_Template.db"; DestDir: "{app}"; Flags: ignoreversion
@@ -79,6 +79,15 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
+function IsDotNet8DesktopInstalled(): Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := Exec(ExpandConstant('{cmd}'),
+    '/C dotnet --list-runtimes 2>nul | findstr /B /C:"Microsoft.WindowsDesktop.App 8." >nul',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
 // Helper function to convert boolean to string
 function BoolToStr(Value: Boolean): String;
 begin
@@ -165,6 +174,19 @@ var
   UninstallPath: String;
 begin
   Result := True;
+
+  if not IsDotNet8DesktopInstalled() then
+  begin
+    MsgBox(
+      'This application requires the .NET 8 Windows Desktop Runtime (x64).' + #13#10#13#10 +
+      'Download and install it from:' + #13#10 +
+      'https://dotnet.microsoft.com/download/dotnet/8.0' + #13#10#13#10 +
+      'Setup will now exit.',
+      mbError,
+      MB_OK);
+    Result := False;
+    Exit;
+  end;
 
   // DEBUG: Log detection attempt
   Log('InitializeSetup: Checking for previous installation...');

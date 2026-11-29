@@ -137,6 +137,7 @@ namespace RockOrePropertiesDatabase
             label1 = new LabelControl();
             btnHelp = new Button();
             progressBarSave = new CustomProgressBar();
+            labelControl1 = new LabelControl();
             ((System.ComponentModel.ISupportInitialize)grpInput).BeginInit();
             grpInput.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txtDistance.Properties).BeginInit();
@@ -218,7 +219,7 @@ namespace RockOrePropertiesDatabase
             txtDistance.EditValue = "1.0";
             txtDistance.Location = new Point(181, 104);
             txtDistance.Name = "txtDistance";
-            txtDistance.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtDistance.Properties.Appearance.BackColor = Color.White;
             txtDistance.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDistance.Properties.Appearance.ForeColor = Color.Black;
             txtDistance.Properties.Appearance.Options.UseBackColor = true;
@@ -232,7 +233,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDensity.Location = new Point(150, 78);
             txtDensity.Name = "txtDensity";
-            txtDensity.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtDensity.Properties.Appearance.BackColor = Color.White;
             txtDensity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDensity.Properties.Appearance.ForeColor = Color.Black;
             txtDensity.Properties.Appearance.Options.UseBackColor = true;
@@ -247,7 +248,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtPoissonsRatio.Location = new Point(150, 52);
             txtPoissonsRatio.Name = "txtPoissonsRatio";
-            txtPoissonsRatio.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtPoissonsRatio.Properties.Appearance.BackColor = Color.White;
             txtPoissonsRatio.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtPoissonsRatio.Properties.Appearance.ForeColor = Color.Black;
             txtPoissonsRatio.Properties.Appearance.Options.UseBackColor = true;
@@ -262,7 +263,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtYoungsModulus.Location = new Point(150, 26);
             txtYoungsModulus.Name = "txtYoungsModulus";
-            txtYoungsModulus.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtYoungsModulus.Properties.Appearance.BackColor = Color.White;
             txtYoungsModulus.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtYoungsModulus.Properties.Appearance.ForeColor = Color.Black;
             txtYoungsModulus.Properties.Appearance.Options.UseBackColor = true;
@@ -275,9 +276,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDistance
             // 
-            lblDistance.Appearance.Font = new Font("Tahoma", 8F);
             lblDistance.Appearance.ForeColor = SystemColors.ControlText;
-            lblDistance.Appearance.Options.UseFont = true;
             lblDistance.Appearance.Options.UseForeColor = true;
             lblDistance.Location = new Point(24, 107);
             lblDistance.Name = "lblDistance";
@@ -287,9 +286,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDensity
             // 
-            lblDensity.Appearance.Font = new Font("Tahoma", 8F);
             lblDensity.Appearance.ForeColor = SystemColors.ControlText;
-            lblDensity.Appearance.Options.UseFont = true;
             lblDensity.Appearance.Options.UseForeColor = true;
             lblDensity.Location = new Point(43, 81);
             lblDensity.Name = "lblDensity";
@@ -299,9 +296,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblPoissonsRatio
             // 
-            lblPoissonsRatio.Appearance.Font = new Font("Tahoma", 8F);
             lblPoissonsRatio.Appearance.ForeColor = SystemColors.ControlText;
-            lblPoissonsRatio.Appearance.Options.UseFont = true;
             lblPoissonsRatio.Appearance.Options.UseForeColor = true;
             lblPoissonsRatio.Location = new Point(70, 55);
             lblPoissonsRatio.Name = "lblPoissonsRatio";
@@ -311,9 +306,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblYoungsModulus
             // 
-            lblYoungsModulus.Appearance.Font = new Font("Tahoma", 8F);
             lblYoungsModulus.Appearance.ForeColor = SystemColors.ControlText;
-            lblYoungsModulus.Appearance.Options.UseFont = true;
             lblYoungsModulus.Appearance.Options.UseForeColor = true;
             lblYoungsModulus.Location = new Point(31, 29);
             lblYoungsModulus.Name = "lblYoungsModulus";
@@ -366,7 +359,7 @@ namespace RockOrePropertiesDatabase
             gridResults.AllowUserToAddRows = false;
             gridResults.AllowUserToDeleteRows = false;
             gridResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.ColumnHeader;
-            gridResults.BackgroundColor = Color.FromArgb(192, 255, 255);
+            gridResults.BackgroundColor = Color.White;
             gridResults.BorderStyle = BorderStyle.None;
             gridResults.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             gridResults.ColumnHeadersVisible = false;
@@ -383,6 +376,7 @@ namespace RockOrePropertiesDatabase
             gridResults.ShowRowErrors = false;
             gridResults.Size = new Size(408, 119);
             gridResults.TabIndex = 60;
+            gridResults.CellContentClick += gridResults_CellContentClick;
             // 
             // btnCopyToClipboard
             // 
@@ -400,11 +394,11 @@ namespace RockOrePropertiesDatabase
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Arial Rounded MT Bold", 16F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblTitle.Font = new Font("Tahoma", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTitle.ForeColor = Color.DarkBlue;
-            lblTitle.Location = new Point(249, 20);
+            lblTitle.Location = new Point(241, 20);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(441, 26);
+            lblTitle.Size = new Size(388, 23);
             lblTitle.TabIndex = 400;
             lblTitle.Text = "Rock/Ore Properties Database Analyzer";
             lblTitle.Click += lblTitle_Click;
@@ -447,7 +441,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtVelocityDensity.Location = new Point(150, 78);
             txtVelocityDensity.Name = "txtVelocityDensity";
-            txtVelocityDensity.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtVelocityDensity.Properties.Appearance.BackColor = Color.White;
             txtVelocityDensity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtVelocityDensity.Properties.Appearance.ForeColor = Color.Black;
             txtVelocityDensity.Properties.Appearance.Options.UseBackColor = true;
@@ -462,7 +456,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtSWaveVelocity.Location = new Point(150, 52);
             txtSWaveVelocity.Name = "txtSWaveVelocity";
-            txtSWaveVelocity.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtSWaveVelocity.Properties.Appearance.BackColor = Color.White;
             txtSWaveVelocity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtSWaveVelocity.Properties.Appearance.ForeColor = Color.Black;
             txtSWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
@@ -476,7 +470,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtPWaveVelocity.Location = new Point(150, 26);
             txtPWaveVelocity.Name = "txtPWaveVelocity";
-            txtPWaveVelocity.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtPWaveVelocity.Properties.Appearance.BackColor = Color.White;
             txtPWaveVelocity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtPWaveVelocity.Properties.Appearance.ForeColor = Color.Black;
             txtPWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
@@ -491,7 +485,7 @@ namespace RockOrePropertiesDatabase
             txtDistanceToFace.EditValue = "1.0";
             txtDistanceToFace.Location = new Point(181, 104);
             txtDistanceToFace.Name = "txtDistanceToFace";
-            txtDistanceToFace.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtDistanceToFace.Properties.Appearance.BackColor = Color.White;
             txtDistanceToFace.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDistanceToFace.Properties.Appearance.ForeColor = Color.Black;
             txtDistanceToFace.Properties.Appearance.Options.UseBackColor = true;
@@ -528,9 +522,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblVelocityDensity
             // 
-            lblVelocityDensity.Appearance.Font = new Font("Tahoma", 8F);
             lblVelocityDensity.Appearance.ForeColor = SystemColors.ControlText;
-            lblVelocityDensity.Appearance.Options.UseFont = true;
             lblVelocityDensity.Appearance.Options.UseForeColor = true;
             lblVelocityDensity.Location = new Point(43, 81);
             lblVelocityDensity.Name = "lblVelocityDensity";
@@ -540,9 +532,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblSWaveVelocity
             // 
-            lblSWaveVelocity.Appearance.Font = new Font("Tahoma", 8F);
             lblSWaveVelocity.Appearance.ForeColor = SystemColors.ControlText;
-            lblSWaveVelocity.Appearance.Options.UseFont = true;
             lblSWaveVelocity.Appearance.Options.UseForeColor = true;
             lblSWaveVelocity.Location = new Point(34, 55);
             lblSWaveVelocity.Name = "lblSWaveVelocity";
@@ -552,9 +542,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblPWaveVelocity
             // 
-            lblPWaveVelocity.Appearance.Font = new Font("Tahoma", 8F);
             lblPWaveVelocity.Appearance.ForeColor = SystemColors.ControlText;
-            lblPWaveVelocity.Appearance.Options.UseFont = true;
             lblPWaveVelocity.Appearance.Options.UseForeColor = true;
             lblPWaveVelocity.Location = new Point(34, 29);
             lblPWaveVelocity.Name = "lblPWaveVelocity";
@@ -564,9 +552,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDistanceToFace
             // 
-            lblDistanceToFace.Appearance.Font = new Font("Tahoma", 8F);
             lblDistanceToFace.Appearance.ForeColor = SystemColors.ControlText;
-            lblDistanceToFace.Appearance.Options.UseFont = true;
             lblDistanceToFace.Appearance.Options.UseForeColor = true;
             lblDistanceToFace.Location = new Point(24, 107);
             lblDistanceToFace.Name = "lblDistanceToFace";
@@ -617,7 +603,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtRockName.Location = new Point(150, 26);
             txtRockName.Name = "txtRockName";
-            txtRockName.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtRockName.Properties.Appearance.BackColor = Color.White;
             txtRockName.Properties.Appearance.Font = new Font("Tahoma", 8F, FontStyle.Bold);
             txtRockName.Properties.Appearance.Options.UseBackColor = true;
             txtRockName.Properties.Appearance.Options.UseFont = true;
@@ -631,7 +617,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtAlias.Location = new Point(150, 52);
             txtAlias.Name = "txtAlias";
-            txtAlias.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtAlias.Properties.Appearance.BackColor = Color.White;
             txtAlias.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtAlias.Properties.Appearance.Options.UseBackColor = true;
             txtAlias.Properties.Appearance.Options.UseFont = true;
@@ -643,7 +629,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtRockType.Location = new Point(150, 78);
             txtRockType.Name = "txtRockType";
-            txtRockType.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtRockType.Properties.Appearance.BackColor = Color.White;
             txtRockType.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtRockType.Properties.Appearance.Options.UseBackColor = true;
             txtRockType.Properties.Appearance.Options.UseFont = true;
@@ -655,7 +641,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtInfoSource.Location = new Point(150, 104);
             txtInfoSource.Name = "txtInfoSource";
-            txtInfoSource.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtInfoSource.Properties.Appearance.BackColor = Color.White;
             txtInfoSource.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtInfoSource.Properties.Appearance.Options.UseBackColor = true;
             txtInfoSource.Properties.Appearance.Options.UseFont = true;
@@ -665,18 +651,14 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRockName
             // 
-            lblRockName.Appearance.Font = new Font("Tahoma", 8F, FontStyle.Bold);
-            lblRockName.Appearance.Options.UseFont = true;
             lblRockName.Location = new Point(52, 29);
             lblRockName.Name = "lblRockName";
-            lblRockName.Size = new Size(92, 13);
+            lblRockName.Size = new Size(79, 13);
             lblRockName.TabIndex = 2;
             lblRockName.Text = "Rock/Ore Name:";
             // 
             // lblAlias
             // 
-            lblAlias.Appearance.Font = new Font("Tahoma", 8F);
-            lblAlias.Appearance.Options.UseFont = true;
             lblAlias.Location = new Point(87, 55);
             lblAlias.Name = "lblAlias";
             lblAlias.Size = new Size(57, 13);
@@ -685,8 +667,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRockType
             // 
-            lblRockType.Appearance.Font = new Font("Tahoma", 8F);
-            lblRockType.Appearance.Options.UseFont = true;
             lblRockType.Location = new Point(68, 82);
             lblRockType.Name = "lblRockType";
             lblRockType.Size = new Size(76, 13);
@@ -695,13 +675,11 @@ namespace RockOrePropertiesDatabase
             // 
             // lblInfoSource
             // 
-            lblInfoSource.Appearance.Font = new Font("Tahoma", 8F);
-            lblInfoSource.Appearance.Options.UseFont = true;
-            lblInfoSource.Location = new Point(48, 107);
+            lblInfoSource.Location = new Point(107, 107);
             lblInfoSource.Name = "lblInfoSource";
-            lblInfoSource.Size = new Size(96, 13);
+            lblInfoSource.Size = new Size(37, 13);
             lblInfoSource.TabIndex = 8;
-            lblInfoSource.Text = "Information Source:";
+            lblInfoSource.Text = "Source:";
             // 
             // grpGeology
             // 
@@ -754,7 +732,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtGeologyDensity.Location = new Point(150, 26);
             txtGeologyDensity.Name = "txtGeologyDensity";
-            txtGeologyDensity.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtGeologyDensity.Properties.Appearance.BackColor = Color.White;
             txtGeologyDensity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtGeologyDensity.Properties.Appearance.Options.UseBackColor = true;
             txtGeologyDensity.Properties.Appearance.Options.UseFont = true;
@@ -768,7 +746,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtRMR.Location = new Point(70, 137);
             txtRMR.Name = "txtRMR";
-            txtRMR.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtRMR.Properties.Appearance.BackColor = Color.White;
             txtRMR.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtRMR.Properties.Appearance.Options.UseBackColor = true;
             txtRMR.Properties.Appearance.Options.UseFont = true;
@@ -780,7 +758,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtRQD.Location = new Point(190, 136);
             txtRQD.Name = "txtRQD";
-            txtRQD.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtRQD.Properties.Appearance.BackColor = Color.White;
             txtRQD.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtRQD.Properties.Appearance.Options.UseBackColor = true;
             txtRQD.Properties.Appearance.Options.UseFont = true;
@@ -792,7 +770,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtSpecificVolume.Location = new Point(150, 52);
             txtSpecificVolume.Name = "txtSpecificVolume";
-            txtSpecificVolume.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtSpecificVolume.Properties.Appearance.BackColor = Color.White;
             txtSpecificVolume.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtSpecificVolume.Properties.Appearance.Options.UseBackColor = true;
             txtSpecificVolume.Properties.Appearance.Options.UseFont = true;
@@ -804,7 +782,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtJRC.Location = new Point(307, 136);
             txtJRC.Name = "txtJRC";
-            txtJRC.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtJRC.Properties.Appearance.BackColor = Color.White;
             txtJRC.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtJRC.Properties.Appearance.Options.UseBackColor = true;
             txtJRC.Properties.Appearance.Options.UseFont = true;
@@ -853,8 +831,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblGeologyDensity
             // 
-            lblGeologyDensity.Appearance.Font = new Font("Tahoma", 8F);
-            lblGeologyDensity.Appearance.Options.UseFont = true;
             lblGeologyDensity.Location = new Point(43, 29);
             lblGeologyDensity.Name = "lblGeologyDensity";
             lblGeologyDensity.Size = new Size(101, 13);
@@ -863,8 +839,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRMR
             // 
-            lblRMR.Appearance.Font = new Font("Tahoma", 8F);
-            lblRMR.Appearance.Options.UseFont = true;
             lblRMR.Location = new Point(38, 140);
             lblRMR.Name = "lblRMR";
             lblRMR.Size = new Size(26, 13);
@@ -873,8 +847,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRQD
             // 
-            lblRQD.Appearance.Font = new Font("Tahoma", 8F);
-            lblRQD.Appearance.Options.UseFont = true;
             lblRQD.Location = new Point(159, 140);
             lblRQD.Name = "lblRQD";
             lblRQD.Size = new Size(26, 13);
@@ -883,8 +855,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblSpecificDensity
             // 
-            lblSpecificDensity.Appearance.Font = new Font("Tahoma", 8F);
-            lblSpecificDensity.Appearance.Options.UseFont = true;
             lblSpecificDensity.Location = new Point(26, 55);
             lblSpecificDensity.Name = "lblSpecificDensity";
             lblSpecificDensity.Size = new Size(119, 13);
@@ -893,8 +863,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblJRC
             // 
-            lblJRC.Appearance.Font = new Font("Tahoma", 8F);
-            lblJRC.Appearance.Options.UseFont = true;
             lblJRC.Location = new Point(278, 140);
             lblJRC.Name = "lblJRC";
             lblJRC.Size = new Size(23, 13);
@@ -903,8 +871,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDecayParameters
             // 
-            lblDecayParameters.Appearance.Font = new Font("Tahoma", 8F);
-            lblDecayParameters.Appearance.Options.UseFont = true;
             lblDecayParameters.Location = new Point(20, 81);
             lblDecayParameters.Name = "lblDecayParameters";
             lblDecayParameters.Size = new Size(68, 13);
@@ -915,7 +881,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtKIntercept.Location = new Point(187, 78);
             txtKIntercept.Name = "txtKIntercept";
-            txtKIntercept.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtKIntercept.Properties.Appearance.BackColor = Color.White;
             txtKIntercept.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtKIntercept.Properties.Appearance.Options.UseBackColor = true;
             txtKIntercept.Properties.Appearance.Options.UseFont = true;
@@ -927,7 +893,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtmSlope.Location = new Point(325, 78);
             txtmSlope.Name = "txtmSlope";
-            txtmSlope.Properties.Appearance.BackColor = Color.FromArgb(255, 255, 192);
+            txtmSlope.Properties.Appearance.BackColor = Color.White;
             txtmSlope.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtmSlope.Properties.Appearance.Options.UseBackColor = true;
             txtmSlope.Properties.Appearance.Options.UseFont = true;
@@ -976,7 +942,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtStaticTensile.Location = new Point(230, 26);
             txtStaticTensile.Name = "txtStaticTensile";
-            txtStaticTensile.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtStaticTensile.Properties.Appearance.BackColor = Color.White;
             txtStaticTensile.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtStaticTensile.Properties.Appearance.Options.UseBackColor = true;
             txtStaticTensile.Properties.Appearance.Options.UseFont = true;
@@ -988,7 +954,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtStaticCompressive.Location = new Point(230, 52);
             txtStaticCompressive.Name = "txtStaticCompressive";
-            txtStaticCompressive.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtStaticCompressive.Properties.Appearance.BackColor = Color.White;
             txtStaticCompressive.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtStaticCompressive.Properties.Appearance.Options.UseBackColor = true;
             txtStaticCompressive.Properties.Appearance.Options.UseFont = true;
@@ -1000,7 +966,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicTensile.Location = new Point(230, 78);
             txtDynamicTensile.Name = "txtDynamicTensile";
-            txtDynamicTensile.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicTensile.Properties.Appearance.BackColor = Color.White;
             txtDynamicTensile.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicTensile.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicTensile.Properties.Appearance.Options.UseFont = true;
@@ -1012,7 +978,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicCompressive.Location = new Point(230, 104);
             txtDynamicCompressive.Name = "txtDynamicCompressive";
-            txtDynamicCompressive.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicCompressive.Properties.Appearance.BackColor = Color.White;
             txtDynamicCompressive.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicCompressive.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicCompressive.Properties.Appearance.Options.UseFont = true;
@@ -1024,7 +990,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtInSituTensile.Location = new Point(230, 130);
             txtInSituTensile.Name = "txtInSituTensile";
-            txtInSituTensile.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtInSituTensile.Properties.Appearance.BackColor = Color.White;
             txtInSituTensile.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtInSituTensile.Properties.Appearance.Options.UseBackColor = true;
             txtInSituTensile.Properties.Appearance.Options.UseFont = true;
@@ -1036,7 +1002,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtInSituCompressive.Location = new Point(230, 156);
             txtInSituCompressive.Name = "txtInSituCompressive";
-            txtInSituCompressive.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtInSituCompressive.Properties.Appearance.BackColor = Color.White;
             txtInSituCompressive.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtInSituCompressive.Properties.Appearance.Options.UseBackColor = true;
             txtInSituCompressive.Properties.Appearance.Options.UseFont = true;
@@ -1047,8 +1013,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblStaticTensile
             // 
-            lblStaticTensile.Appearance.Font = new Font("Tahoma", 8F);
-            lblStaticTensile.Appearance.Options.UseFont = true;
             lblStaticTensile.Location = new Point(52, 31);
             lblStaticTensile.Name = "lblStaticTensile";
             lblStaticTensile.Size = new Size(172, 13);
@@ -1058,7 +1022,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblStaticCompressive
             // 
-            lblStaticCompressive.Appearance.Font = new Font("Tahoma", 8F);
+            lblStaticCompressive.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lblStaticCompressive.Appearance.Options.UseFont = true;
             lblStaticCompressive.Location = new Point(23, 55);
             lblStaticCompressive.Name = "lblStaticCompressive";
@@ -1068,8 +1032,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicTensile
             // 
-            lblDynamicTensile.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicTensile.Appearance.Options.UseFont = true;
             lblDynamicTensile.Location = new Point(68, 81);
             lblDynamicTensile.Name = "lblDynamicTensile";
             lblDynamicTensile.Size = new Size(156, 13);
@@ -1078,8 +1040,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicCompressive
             // 
-            lblDynamicCompressive.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicCompressive.Appearance.Options.UseFont = true;
             lblDynamicCompressive.Location = new Point(40, 107);
             lblDynamicCompressive.Name = "lblDynamicCompressive";
             lblDynamicCompressive.Size = new Size(184, 13);
@@ -1088,8 +1048,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblInSituTensile
             // 
-            lblInSituTensile.Appearance.Font = new Font("Tahoma", 8F);
-            lblInSituTensile.Appearance.Options.UseFont = true;
             lblInSituTensile.Location = new Point(76, 133);
             lblInSituTensile.Name = "lblInSituTensile";
             lblInSituTensile.Size = new Size(148, 13);
@@ -1098,8 +1056,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblInSituCompressive
             // 
-            lblInSituCompressive.Appearance.Font = new Font("Tahoma", 8F);
-            lblInSituCompressive.Appearance.Options.UseFont = true;
             lblInSituCompressive.Location = new Point(48, 159);
             lblInSituCompressive.Name = "lblInSituCompressive";
             lblInSituCompressive.Size = new Size(176, 13);
@@ -1136,7 +1092,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicYoungsModulus.Location = new Point(230, 26);
             txtDynamicYoungsModulus.Name = "txtDynamicYoungsModulus";
-            txtDynamicYoungsModulus.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicYoungsModulus.Properties.Appearance.BackColor = Color.White;
             txtDynamicYoungsModulus.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicYoungsModulus.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicYoungsModulus.Properties.Appearance.Options.UseFont = true;
@@ -1148,7 +1104,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicBulkModulus.Location = new Point(230, 52);
             txtDynamicBulkModulus.Name = "txtDynamicBulkModulus";
-            txtDynamicBulkModulus.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicBulkModulus.Properties.Appearance.BackColor = Color.White;
             txtDynamicBulkModulus.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicBulkModulus.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicBulkModulus.Properties.Appearance.Options.UseFont = true;
@@ -1160,7 +1116,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicShearModulus.Location = new Point(230, 78);
             txtDynamicShearModulus.Name = "txtDynamicShearModulus";
-            txtDynamicShearModulus.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicShearModulus.Properties.Appearance.BackColor = Color.White;
             txtDynamicShearModulus.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicShearModulus.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicShearModulus.Properties.Appearance.Options.UseFont = true;
@@ -1172,7 +1128,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicPoissonsRatio.Location = new Point(230, 104);
             txtDynamicPoissonsRatio.Name = "txtDynamicPoissonsRatio";
-            txtDynamicPoissonsRatio.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicPoissonsRatio.Properties.Appearance.BackColor = Color.White;
             txtDynamicPoissonsRatio.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicPoissonsRatio.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicPoissonsRatio.Properties.Appearance.Options.UseFont = true;
@@ -1184,7 +1140,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtFractureIndex.Location = new Point(230, 130);
             txtFractureIndex.Name = "txtFractureIndex";
-            txtFractureIndex.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtFractureIndex.Properties.Appearance.BackColor = Color.White;
             txtFractureIndex.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtFractureIndex.Properties.Appearance.Options.UseBackColor = true;
             txtFractureIndex.Properties.Appearance.Options.UseFont = true;
@@ -1196,7 +1152,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicPWaveVelocity.Location = new Point(230, 156);
             txtDynamicPWaveVelocity.Name = "txtDynamicPWaveVelocity";
-            txtDynamicPWaveVelocity.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicPWaveVelocity.Properties.Appearance.BackColor = Color.White;
             txtDynamicPWaveVelocity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicPWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicPWaveVelocity.Properties.Appearance.Options.UseFont = true;
@@ -1209,7 +1165,7 @@ namespace RockOrePropertiesDatabase
             // 
             txtDynamicSWaveVelocity.Location = new Point(230, 182);
             txtDynamicSWaveVelocity.Name = "txtDynamicSWaveVelocity";
-            txtDynamicSWaveVelocity.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDynamicSWaveVelocity.Properties.Appearance.BackColor = Color.White;
             txtDynamicSWaveVelocity.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtDynamicSWaveVelocity.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicSWaveVelocity.Properties.Appearance.Options.UseFont = true;
@@ -1220,8 +1176,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicYoungsModulus
             // 
-            lblDynamicYoungsModulus.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicYoungsModulus.Appearance.Options.UseFont = true;
             lblDynamicYoungsModulus.Location = new Point(111, 29);
             lblDynamicYoungsModulus.Name = "lblDynamicYoungsModulus";
             lblDynamicYoungsModulus.Size = new Size(113, 13);
@@ -1230,8 +1184,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicBulkModulus
             // 
-            lblDynamicBulkModulus.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicBulkModulus.Appearance.Options.UseFont = true;
             lblDynamicBulkModulus.Location = new Point(129, 55);
             lblDynamicBulkModulus.Name = "lblDynamicBulkModulus";
             lblDynamicBulkModulus.Size = new Size(95, 13);
@@ -1240,8 +1192,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicShearModulus
             // 
-            lblDynamicShearModulus.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicShearModulus.Appearance.Options.UseFont = true;
             lblDynamicShearModulus.Location = new Point(120, 82);
             lblDynamicShearModulus.Name = "lblDynamicShearModulus";
             lblDynamicShearModulus.Size = new Size(104, 13);
@@ -1250,8 +1200,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicPoissonsRatio
             // 
-            lblDynamicPoissonsRatio.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicPoissonsRatio.Appearance.Options.UseFont = true;
             lblDynamicPoissonsRatio.Location = new Point(149, 107);
             lblDynamicPoissonsRatio.Name = "lblDynamicPoissonsRatio";
             lblDynamicPoissonsRatio.Size = new Size(75, 13);
@@ -1260,8 +1208,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblFractureIndex
             // 
-            lblFractureIndex.Appearance.Font = new Font("Tahoma", 8F);
-            lblFractureIndex.Appearance.Options.UseFont = true;
             lblFractureIndex.Location = new Point(148, 133);
             lblFractureIndex.Name = "lblFractureIndex";
             lblFractureIndex.Size = new Size(76, 13);
@@ -1270,8 +1216,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicPWaveVelocity
             // 
-            lblDynamicPWaveVelocity.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicPWaveVelocity.Appearance.Options.UseFont = true;
             lblDynamicPWaveVelocity.Location = new Point(114, 159);
             lblDynamicPWaveVelocity.Name = "lblDynamicPWaveVelocity";
             lblDynamicPWaveVelocity.Size = new Size(110, 13);
@@ -1280,8 +1224,6 @@ namespace RockOrePropertiesDatabase
             // 
             // lblDynamicSWaveVelocity
             // 
-            lblDynamicSWaveVelocity.Appearance.Font = new Font("Tahoma", 8F);
-            lblDynamicSWaveVelocity.Appearance.Options.UseFont = true;
             lblDynamicSWaveVelocity.Location = new Point(114, 185);
             lblDynamicSWaveVelocity.Name = "lblDynamicSWaveVelocity";
             lblDynamicSWaveVelocity.Size = new Size(110, 13);
@@ -1292,7 +1234,7 @@ namespace RockOrePropertiesDatabase
             // 
             cboSavedRecords.Location = new Point(8, 44);
             cboSavedRecords.Name = "cboSavedRecords";
-            cboSavedRecords.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            cboSavedRecords.Properties.Appearance.BackColor = Color.White;
             cboSavedRecords.Properties.Appearance.Font = new Font("Tahoma", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             cboSavedRecords.Properties.Appearance.ForeColor = Color.Black;
             cboSavedRecords.Properties.Appearance.Options.UseBackColor = true;
@@ -1395,11 +1337,11 @@ namespace RockOrePropertiesDatabase
             // 
             // label1
             // 
-            label1.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label1.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label1.Appearance.Options.UseFont = true;
-            label1.Location = new Point(5, 26);
+            label1.Location = new Point(8, 26);
             label1.Name = "label1";
-            label1.Size = new Size(79, 13);
+            label1.Size = new Size(92, 13);
             label1.TabIndex = 8;
             label1.Text = "Rock/Ore Name:";
             // 
@@ -1423,6 +1365,18 @@ namespace RockOrePropertiesDatabase
             progressBarSave.TabIndex = 400;
             progressBarSave.Visible = false;
             // 
+            // labelControl1
+            // 
+            labelControl1.Appearance.Font = new Font("Tahoma", 6F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            labelControl1.Appearance.ForeColor = Color.DarkBlue;
+            labelControl1.Appearance.Options.UseFont = true;
+            labelControl1.Appearance.Options.UseForeColor = true;
+            labelControl1.Location = new Point(635, 20);
+            labelControl1.Name = "labelControl1";
+            labelControl1.Size = new Size(40, 10);
+            labelControl1.TabIndex = 507;
+            labelControl1.Text = "Version AI";
+            // 
             // Form1
             // 
             Appearance.BackColor = Color.Gainsboro;
@@ -1431,6 +1385,7 @@ namespace RockOrePropertiesDatabase
             AutoScaleDimensions = new SizeF(6F, 13F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(870, 776);
+            Controls.Add(labelControl1);
             Controls.Add(progressBarSave);
             Controls.Add(btnHelp);
             Controls.Add(grpSavedRecords);
@@ -1609,5 +1564,6 @@ namespace RockOrePropertiesDatabase
         private LabelControl lblmSlope;
         private LabelControl lblKIntercept;
         private DevExpress.XtraEditors.SimpleButton btnGraphScaledDistance;
+        private LabelControl labelControl1;
     }
 }

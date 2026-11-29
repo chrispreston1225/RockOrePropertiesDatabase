@@ -22,9 +22,8 @@ namespace RockOrePropertiesDatabase
         private bool isLoadingRecord = false;
         private BindingList<ResultRow> resultsData;
         private RockPropertiesDatabase rockPropsDb;
-
-        // OpenAI API key used to fetch rock/ore types for the Rock/Ore Name combobox.
-        private const string OpenAIApiKey = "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";
+        private readonly Dictionary<string, string> informationSourceCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private int informationSourceLookupVersion;
 
         // Cached fonts to avoid creating new font objects on every cell formatting
         private Font normalFont;
@@ -36,9 +35,9 @@ namespace RockOrePropertiesDatabase
             InitializeComponent();
 
             // Initialize cached fonts BEFORE InitializeGridView
-            normalFont = new Font("Tahoma", 8F, FontStyle.Regular);
-            boldFont9 = new Font("Tahoma", 8F, FontStyle.Bold);
-            boldFont10 = new Font("Tahoma", 8F, FontStyle.Bold);
+            normalFont = new Font("Tahoma", 8.5F, FontStyle.Regular);
+            boldFont9 = new Font("Tahoma", 8.5F, FontStyle.Bold);
+            boldFont10 = new Font("Tahoma", 8.5F, FontStyle.Bold);
 
             InitializeGridView();
             dbHelper = new DatabaseHelper();
@@ -78,7 +77,7 @@ namespace RockOrePropertiesDatabase
             // Then try to enrich the list from OpenAI without blocking the UI thread.
             try
             {
-                var service = new OpenAIRockService(OpenAIApiKey);
+                var service = CreateOpenAIRockService();
                 List<string> aiNames = await service.GetRockAndOreTypesAsync().ConfigureAwait(true);
 
                 if (aiNames != null && aiNames.Count > 0)
@@ -1352,8 +1351,8 @@ namespace RockOrePropertiesDatabase
                 AddDataRow("  Young's Modulus (E):", $"{youngsModulusGPa:F2}", "GPa");
 
                 // Calculate travel times if distance to face is provided
-                if (!string.IsNullOrWhiteSpace(txtDistanceToFace.Text) && 
-                    double.TryParse(txtDistanceToFace.Text, out double distanceToFace) && 
+                if (!string.IsNullOrWhiteSpace(txtDistanceToFace.Text) &&
+                    double.TryParse(txtDistanceToFace.Text, out double distanceToFace) &&
                     distanceToFace > 0)
                 {
                     // Calculate single trip and round trip times for P-wave
@@ -1636,7 +1635,7 @@ namespace RockOrePropertiesDatabase
         private void txtRockName_TextChanged(object sender, EventArgs e)
         {
             // Prevent re-entrancy            if (isUpdatingComboBox)
-                return;
+            return;
 
             // If user starts typing and no record is loaded, clear combobox selection
             if (currentRecord == null)
@@ -1714,135 +1713,138 @@ namespace RockOrePropertiesDatabase
                     ComboBoxItem selectedItem = cboSavedRecords.SelectedItem as ComboBoxItem;
                     if (selectedItem != null)
                     {
-                                    int id = selectedItem.Value;
-                                        LoadRecord(id);
+                        int id = selectedItem.Value;
+                        LoadRecord(id);
 
-                                        // Trigger calculations to populate gridview after loading record
-                                        TriggerCalculationsFromLoadedRecord();
-                                    }
-                                }
-                                catch (Exception ex)
-                                {
-                                    MessageBox.Show($"Error loading selected record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                }
-                            }
-                            else
-                            {
-                                // No selection - new record mode
-                                // Only clear if not currently typing
-                                if (currentRecord != null)
-                                {
-                                    ClearAllFields();
-                                }
-                            }
+                        // Trigger calculations to populate gridview after loading record
+                        TriggerCalculationsFromLoadedRecord();
 
-                            // Enable/disable record action buttons based on whether a record is active.
-                            UpdateRecordActionButtons();
-                        }
+                        if (currentRecord != null)
+                            _ = PopulateInformationSourceAsync(currentRecord.RockName, currentRecord.InfoSource);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading selected record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            else
+            {
+                // No selection - new record mode
+                // Only clear if not currently typing
+                if (currentRecord != null)
+                {
+                    ClearAllFields();
+                }
+            }
 
-                        /// <summary>
-                        /// Enables the New, Update, Delete and Export to Excel buttons based on state.
-                        /// Export to Excel is always enabled so the user can print properties to a spreadsheet
-                        /// at any time. New is always available. Update and Delete are enabled when a saved
-                        /// record is loaded, or when an identically-named record exists in the database and
-                        /// the current properties differ from the stored values.
-                        /// </summary>
-                        private void UpdateRecordActionButtons()
-                        {
-                            bool hasRecord = currentRecord != null && currentRecord.Id > 0;
+            // Enable/disable record action buttons based on whether a record is active.
+            UpdateRecordActionButtons();
+        }
 
-                            // Enable Update/Delete also when an identical record exists in the database
-                            // and its properties have been changed on the form.
-                            bool matchingChangedRecord = HasMatchingChangedRecord();
+        /// <summary>
+        /// Enables the New, Update, Delete and Export to Excel buttons based on state.
+        /// Export to Excel is always enabled so the user can print properties to a spreadsheet
+        /// at any time. New is always available. Update and Delete are enabled when a saved
+        /// record is loaded, or when an identically-named record exists in the database and
+        /// the current properties differ from the stored values.
+        /// </summary>
+        private void UpdateRecordActionButtons()
+        {
+            bool hasRecord = currentRecord != null && currentRecord.Id > 0;
 
-                            bool enableEdit = hasRecord || matchingChangedRecord;
+            // Enable Update/Delete also when an identical record exists in the database
+            // and its properties have been changed on the form.
+            bool matchingChangedRecord = HasMatchingChangedRecord();
 
-                            if (btnNewRecord != null)
-                                btnNewRecord.Enabled = true;
+            bool enableEdit = hasRecord || matchingChangedRecord;
 
-                            if (btnUpdateRecord != null)
-                                btnUpdateRecord.Enabled = enableEdit;
+            if (btnNewRecord != null)
+                btnNewRecord.Enabled = true;
 
-                            if (btnDeleteRecord != null)
-                                btnDeleteRecord.Enabled = enableEdit;
+            if (btnUpdateRecord != null)
+                btnUpdateRecord.Enabled = enableEdit;
 
-                            // Keep Export to Excel always enabled - the user may wish to export/print
-                            // the current properties to a spreadsheet regardless of record state.
-                            if (btnExporttoExcel != null)
-                                btnExporttoExcel.Enabled = true;
-                        }
+            if (btnDeleteRecord != null)
+                btnDeleteRecord.Enabled = enableEdit;
 
-                        /// <summary>
-                        /// Returns true when the Rock/Ore Name on the form matches an existing database
-                        /// record and at least one saved property differs from the stored values. This is a
-                        /// side-effect-free check (no field highlighting), suitable for button-state updates.
-                        /// </summary>
-                        private bool HasMatchingChangedRecord()
-                        {
-                            try
-                            {
-                                if (dbHelper == null)
-                                    return false;
+            // Keep Export to Excel always enabled - the user may wish to export/print
+            // the current properties to a spreadsheet regardless of record state.
+            if (btnExporttoExcel != null)
+                btnExporttoExcel.Enabled = true;
+        }
 
-                                string rockName = (txtRockName.Text ?? string.Empty).Trim();
-                                if (string.IsNullOrWhiteSpace(rockName))
-                                    return false;
+        /// <summary>
+        /// Returns true when the Rock/Ore Name on the form matches an existing database
+        /// record and at least one saved property differs from the stored values. This is a
+        /// side-effect-free check (no field highlighting), suitable for button-state updates.
+        /// </summary>
+        private bool HasMatchingChangedRecord()
+        {
+            try
+            {
+                if (dbHelper == null)
+                    return false;
 
-                                RockData existing = dbHelper.GetAllRockData()?
-                                    .FirstOrDefault(r => string.Equals((r.RockName ?? string.Empty).Trim(), rockName, StringComparison.OrdinalIgnoreCase));
+                string rockName = (txtRockName.Text ?? string.Empty).Trim();
+                if (string.IsNullOrWhiteSpace(rockName))
+                    return false;
 
-                                if (existing == null)
-                                    return false;
+                RockData existing = dbHelper.GetAllRockData()?
+                    .FirstOrDefault(r => string.Equals((r.RockName ?? string.Empty).Trim(), rockName, StringComparison.OrdinalIgnoreCase));
 
-                                RockData formData = GetRockDataFromForm();
-                                return !AreRecordsEqual(existing, formData);
-                            }
-                            catch (Exception ex)
-                            {
-                                System.Diagnostics.Debug.WriteLine($"HasMatchingChangedRecord error: {ex.Message}");
-                                return false;
-                            }
-                        }
+                if (existing == null)
+                    return false;
 
-                        /// <summary>
-                        /// Compares the saved properties of two records for equality (ignores Id and date fields).
-                        /// </summary>
-                        private bool AreRecordsEqual(RockData a, RockData b)
-                        {
-                            if (a == null || b == null)
-                                return false;
+                RockData formData = GetRockDataFromForm();
+                return !AreRecordsEqual(existing, formData);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"HasMatchingChangedRecord error: {ex.Message}");
+                return false;
+            }
+        }
 
-                            return string.Equals((a.Alias ?? "").Trim(), (b.Alias ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
-                                && string.Equals((a.RockType ?? "").Trim(), (b.RockType ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
-                                && string.Equals((a.InfoSource ?? "").Trim(), (b.InfoSource ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
-                                && NullableEquals(a.GeologyDensity, b.GeologyDensity)
-                                && NullableEquals(a.RMR, b.RMR)
-                                && NullableEquals(a.RQD, b.RQD)
-                                && NullableEquals(a.SpecificDensity, b.SpecificDensity)
-                                && NullableEquals(a.JRC, b.JRC)
-                                && NullableEquals(a.DynamicYoungsModulus, b.DynamicYoungsModulus)
-                                && NullableEquals(a.DynamicBulkModulus, b.DynamicBulkModulus)
-                                && NullableEquals(a.DynamicShearModulus, b.DynamicShearModulus)
-                                && NullableEquals(a.DynamicPoissonsRatio, b.DynamicPoissonsRatio)
-                                && NullableEquals(a.DynamicPWaveVelocity, b.DynamicPWaveVelocity)
-                                && NullableEquals(a.DynamicSWaveVelocity, b.DynamicSWaveVelocity)
-                                && NullableEquals(a.FractureIndex, b.FractureIndex)
-                                && NullableEquals(a.StaticTensile, b.StaticTensile)
-                                && NullableEquals(a.StaticCompressive, b.StaticCompressive)
-                                && NullableEquals(a.DynamicTensile, b.DynamicTensile)
-                                && NullableEquals(a.DynamicCompressive, b.DynamicCompressive)
-                                && NullableEquals(a.InSituTensile, b.InSituTensile)
-                                && NullableEquals(a.InSituCompressive, b.InSituCompressive);
-                        }
+        /// <summary>
+        /// Compares the saved properties of two records for equality (ignores Id and date fields).
+        /// </summary>
+        private bool AreRecordsEqual(RockData a, RockData b)
+        {
+            if (a == null || b == null)
+                return false;
 
-                        private static bool NullableEquals(double? x, double? y)
-                        {
-                            if (!x.HasValue && !y.HasValue)
-                                return true;
-                            if (x.HasValue != y.HasValue)
-                                return false;
-                            return Math.Abs(x.Value - y.Value) < 0.0001;
-                        }
+            return string.Equals((a.Alias ?? "").Trim(), (b.Alias ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                && string.Equals((a.RockType ?? "").Trim(), (b.RockType ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                && string.Equals((a.InfoSource ?? "").Trim(), (b.InfoSource ?? "").Trim(), StringComparison.OrdinalIgnoreCase)
+                && NullableEquals(a.GeologyDensity, b.GeologyDensity)
+                && NullableEquals(a.RMR, b.RMR)
+                && NullableEquals(a.RQD, b.RQD)
+                && NullableEquals(a.SpecificDensity, b.SpecificDensity)
+                && NullableEquals(a.JRC, b.JRC)
+                && NullableEquals(a.DynamicYoungsModulus, b.DynamicYoungsModulus)
+                && NullableEquals(a.DynamicBulkModulus, b.DynamicBulkModulus)
+                && NullableEquals(a.DynamicShearModulus, b.DynamicShearModulus)
+                && NullableEquals(a.DynamicPoissonsRatio, b.DynamicPoissonsRatio)
+                && NullableEquals(a.DynamicPWaveVelocity, b.DynamicPWaveVelocity)
+                && NullableEquals(a.DynamicSWaveVelocity, b.DynamicSWaveVelocity)
+                && NullableEquals(a.FractureIndex, b.FractureIndex)
+                && NullableEquals(a.StaticTensile, b.StaticTensile)
+                && NullableEquals(a.StaticCompressive, b.StaticCompressive)
+                && NullableEquals(a.DynamicTensile, b.DynamicTensile)
+                && NullableEquals(a.DynamicCompressive, b.DynamicCompressive)
+                && NullableEquals(a.InSituTensile, b.InSituTensile)
+                && NullableEquals(a.InSituCompressive, b.InSituCompressive);
+        }
+
+        private static bool NullableEquals(double? x, double? y)
+        {
+            if (!x.HasValue && !y.HasValue)
+                return true;
+            if (x.HasValue != y.HasValue)
+                return false;
+            return Math.Abs(x.Value - y.Value) < 0.0001;
+        }
 
         /// <summary>
         /// Triggers wave velocity and modulus calculations to populate the gridview
@@ -2547,7 +2549,9 @@ namespace RockOrePropertiesDatabase
                     txtRockName.Text = currentRecord.RockName ?? "";
                     txtAlias.Text = currentRecord.Alias ?? "";
                     txtRockType.Text = currentRecord.RockType ?? "";
-                    txtInfoSource.Text = currentRecord.InfoSource ?? "";
+                    txtInfoSource.Text = string.IsNullOrWhiteSpace(currentRecord.InfoSource)
+                        ? ""
+                        : currentRecord.InfoSource.ToUpperInvariant();
 
                     // Geology and Structure
                     txtGeologyDensity.Text = currentRecord.GeologyDensity?.ToString("F2") ?? "";
@@ -2599,7 +2603,9 @@ namespace RockOrePropertiesDatabase
                 RockName = string.IsNullOrWhiteSpace(txtRockName.Text) ? null : txtRockName.Text,
                 Alias = string.IsNullOrWhiteSpace(txtAlias.Text) ? null : txtAlias.Text,
                 RockType = string.IsNullOrWhiteSpace(txtRockType.Text) ? null : txtRockType.Text,
-                InfoSource = string.IsNullOrWhiteSpace(txtInfoSource.Text) ? null : txtInfoSource.Text,
+                InfoSource = string.IsNullOrWhiteSpace(txtInfoSource.Text)
+                    ? null
+                    : txtInfoSource.Text.Trim().ToUpperInvariant(),
 
                 // Geology and Structure
                 GeologyDensity = double.TryParse(txtGeologyDensity.Text, out double gd) ? gd : (double?)null,
@@ -2705,16 +2711,16 @@ namespace RockOrePropertiesDatabase
             if (double.TryParse(txtGeologyDensity.Text, out double bulkDensity) && bulkDensity > 0)
             {
                 // Validate bulk density range: 1500-10500 kg/m³
-                    if (bulkDensity < 1500 || bulkDensity > 10500)
-                    {
-                        txtGeologyDensity.Properties.Appearance.BackColor = Color.LightPink;
-                        txtSpecificVolume.EditValue = null;
-                        return;
-                    }
-                    else
-                    {
-                        txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
-                    }
+                if (bulkDensity < 1500 || bulkDensity > 10500)
+                {
+                    txtGeologyDensity.Properties.Appearance.BackColor = Color.LightPink;
+                    txtSpecificVolume.EditValue = null;
+                    return;
+                }
+                else
+                {
+                    txtGeologyDensity.Properties.Appearance.BackColor = SystemColors.Window;
+                }
 
                 try
                 {
@@ -3339,7 +3345,7 @@ namespace RockOrePropertiesDatabase
                 {
                     try
                     {
-                        System.Diagnostics.Process.Start("https://www.microsoft.com/en-us/microsoft-365/excel");
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://www.microsoft.com/en-us/microsoft-365/excel") { UseShellExecute = true });
                     }
                     catch { }
                 }
@@ -3380,7 +3386,7 @@ namespace RockOrePropertiesDatabase
                     string exportedFilePath = saveFileDialog.FileName;
 
                     // Validate that the path is not a URL (OneDrive/SharePoint)
-                    if (exportedFilePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
+                    if (exportedFilePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                         exportedFilePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                     {
                         MessageBox.Show(
@@ -3437,7 +3443,7 @@ namespace RockOrePropertiesDatabase
                     if (workbookLeftOpen)
                     {
                         // Workbook is open in Excel
-                        string message = fileExists 
+                        string message = fileExists
                             ? $"✅ New worksheet added successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now active in Excel."
                             : $"✅ Data exported successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now open in Excel.";
 
@@ -3446,7 +3452,7 @@ namespace RockOrePropertiesDatabase
                     else
                     {
                         // Workbook was closed, ask to open
-                        string message = fileExists 
+                        string message = fileExists
                             ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?"
                             : $"Data exported successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?";
 
@@ -3454,7 +3460,7 @@ namespace RockOrePropertiesDatabase
                         {
                             try
                             {
-                                System.Diagnostics.Process.Start(exportedFilePath);
+                                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exportedFilePath) { UseShellExecute = true });
                             }
                             catch (Exception openEx)
                             {
@@ -3582,7 +3588,7 @@ namespace RockOrePropertiesDatabase
         private bool ExportToExcel(string filePath, bool keepExcelOpen = false)
         {
             // Validate that the file path is not a URL
-            if (filePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || 
+            if (filePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                 filePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ArgumentException(
@@ -3859,7 +3865,7 @@ namespace RockOrePropertiesDatabase
 
                 currentStep = "Setting header background color";
                 object headerInterior = headerRange.GetType().InvokeMember("Interior", BindingFlags.GetProperty, null, headerRange, null);
-                headerInterior.GetType().InvokeMember("Color", BindingFlags.SetProperty, null, headerInterior, 
+                headerInterior.GetType().InvokeMember("Color", BindingFlags.SetProperty, null, headerInterior,
                     new object[] { System.Drawing.ColorTranslator.ToOle(System.Drawing.Color.LightGray) });
 
                 UpdateProgress(50, "Writing data...");
@@ -4037,9 +4043,9 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Include stack trace for debugging
-                #if DEBUG
+#if DEBUG
                 errorMessage += $"\n\nStack Trace:\n{ex.StackTrace}";
-                #endif
+#endif
 
                 throw new Exception(errorMessage, ex);
             }
@@ -4210,7 +4216,7 @@ namespace RockOrePropertiesDatabase
 
         }
 
-        private void btnAIRockOreType_Click(object sender, EventArgs e)
+        private async void btnAIRockOreType_Click(object sender, EventArgs e)
         {
             try
             {
@@ -4240,6 +4246,8 @@ namespace RockOrePropertiesDatabase
                             {
                                 txtAlias.Text = selectedRock.Alias;
                             }
+
+                            await PopulateInformationSourceAsync(selectedRock.RockName, selectedRock.InfoSource).ConfigureAwait(true);
 
                             // Get values based on selected range
                             double pWaveVel = GetValueByRange(selectedRock.PWaveVelocity, selectedRange);
@@ -4493,7 +4501,7 @@ namespace RockOrePropertiesDatabase
             {
                 Cursor = Cursors.WaitCursor;
 
-                var service = new OpenAIRockService(OpenAIApiKey);
+                var service = CreateOpenAIRockService();
                 RockPropertyData aiRock = await service.GetRockPropertiesAsync(rockName).ConfigureAwait(true);
 
                 if (aiRock != null)
@@ -4564,6 +4572,79 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private static OpenAIRockService CreateOpenAIRockService()
+        {
+            string apiKey = LocalSecretStore.TryGetOpenAiKey();
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                apiKey = LocalSecretStore.PromptAndSaveOpenAiKey();
+            }
+
+            if (string.IsNullOrWhiteSpace(apiKey))
+                throw new InvalidOperationException("An OpenAI API key was not provided or saved locally.");
+
+            return new OpenAIRockService(apiKey);
+        }
+
+        private async Task PopulateInformationSourceAsync(string rockName, string existingUrl = null)
+        {
+            if (string.IsNullOrWhiteSpace(rockName))
+                return;
+
+            int lookupVersion = ++informationSourceLookupVersion;
+            string sourceUrl = existingUrl;
+
+            if (Uri.TryCreate(sourceUrl, UriKind.Absolute, out Uri existingUri) &&
+                (existingUri.Scheme == Uri.UriSchemeHttp || existingUri.Scheme == Uri.UriSchemeHttps))
+            {
+                sourceUrl = existingUri.AbsoluteUri;
+            }
+            else if (informationSourceCache.TryGetValue(rockName, out string cachedUrl))
+            {
+                sourceUrl = cachedUrl;
+            }
+            else
+            {
+                txtInfoSource.Clear();
+                try
+                {
+                    sourceUrl = await CreateOpenAIRockService()
+                        .GetInformationSourceUrlAsync(rockName)
+                        .ConfigureAwait(true);
+
+                    if (string.IsNullOrWhiteSpace(sourceUrl))
+                        throw new InvalidOperationException("OpenAI did not return a valid HTTP or HTTPS page URL.");
+
+                    informationSourceCache[rockName] = sourceUrl;
+                    RockPropertyData rock = rockPropsDb.GetByName(rockName);
+                    if (rock != null)
+                        rock.InfoSource = sourceUrl;
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"=== OpenAI source lookup failed for '{rockName}': {ex.Message} ===");
+                    if (lookupVersion == informationSourceLookupVersion &&
+                        string.Equals(txtRockName.Text?.Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show(
+                            $"OpenAI could not find an information page for {rockName}.\n\n{ex.Message}",
+                            "Information Source Lookup",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                    }
+                    return;
+                }
+            }
+
+            if (lookupVersion == informationSourceLookupVersion &&
+                string.Equals(txtRockName.Text?.Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                txtInfoSource.Text = string.IsNullOrWhiteSpace(sourceUrl)
+                    ? string.Empty
+                    : sourceUrl.ToUpperInvariant();
+            }
+        }
+
         /// <summary>
         /// Populates all rock/ore property fields from the supplied <see cref="RockPropertyData"/>
         /// using the requested range (MIN/MAX/TYPICAL), then runs the dependent calculations so
@@ -4580,6 +4661,8 @@ namespace RockOrePropertiesDatabase
 
             if (!string.IsNullOrWhiteSpace(rock.Alias))
                 txtAlias.Text = rock.Alias;
+
+            _ = PopulateInformationSourceAsync(rock.RockName, rock.InfoSource);
 
             double pWaveVel = GetValueByRange(rock.PWaveVelocity, range);
             double sWaveVel = GetValueByRange(rock.SWaveVelocity, range);
@@ -4750,6 +4833,11 @@ namespace RockOrePropertiesDatabase
         }
 
         private void grpSavedRecords_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void gridResults_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }

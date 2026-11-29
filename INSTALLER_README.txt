@@ -7,21 +7,21 @@ Thank you for installing the Rock/Ore Properties Analyzer.
 ## System Requirements
 
 ### Minimum Requirements:
-- **Operating System**: Windows 7 SP1 / Windows 8.1 / Windows 10 / Windows 11 (64-bit)
-- **Framework**: Microsoft .NET Framework 4.7.2 or later
+- **Operating System**: Windows 10 / Windows 11 (64-bit)
+- **Framework**: Microsoft .NET 8 Windows Desktop Runtime (x64)
 - **Processor**: 1 GHz or faster
 - **RAM**: 2 GB minimum (4 GB recommended)
 - **Hard Disk**: 100 MB free space
 - **Display**: 1024 x 768 or higher resolution
 - **Optional**: Microsoft Excel 2010 or later (for Excel export feature)
 
-### .NET Framework 4.7.2
+### .NET 8 Windows Desktop Runtime
 
-This application requires .NET Framework 4.7.2 or later. If you don't have it installed:
+This application requires the .NET 8 Windows Desktop Runtime (x64). If you don't have it installed:
 
 1. The installer will detect this and notify you
-2. Download from: https://dotnet.microsoft.com/download/dotnet-framework/net472
-3. Install .NET Framework 4.7.2
+2. Download the Windows x64 Desktop Runtime from: https://dotnet.microsoft.com/download/dotnet/8.0
+3. Install the runtime
 4. Re-run this installer
 
 ## Installation Process
@@ -53,8 +53,10 @@ Choose whether to launch the application immediately after installation.
 ### Application Files
 Location: `C:\Program Files\Rock/Ore Properties Analyzer\`
 
-- `RockOrePropertiesDatabase.exe` - Main application
-- `RockOrePropertiesDatabase.exe.config` - Configuration file
+- `RockOrePropertiesDatabase.exe` - Main application launcher
+- `RockOrePropertiesDatabase.dll.config` - Configuration file
+- `RockOrePropertiesDatabase.runtimeconfig.json` - .NET runtime manifest
+- `RockOrePropertiesDatabase.deps.json` - Dependency manifest
 - `System.Data.SQLite.dll` - SQLite database engine
 - `Help\` folder - Complete DrExplain help system (HTML)
 - `Documentation\` folder - User guides and references
@@ -129,10 +131,10 @@ The application will open with an empty form. To begin:
 **Issue**: Error message on launch or application crashes immediately
 
 **Solutions**:
-1. Verify .NET Framework 4.7.2 is installed:
-   - Open Control Panel → Programs → Programs and Features
-   - Look for "Microsoft .NET Framework 4.7.2" or later
-2. Run Windows Update to get latest .NET patches
+1. Verify the .NET 8 Windows Desktop Runtime is installed:
+   - Open PowerShell and run `dotnet --list-runtimes`
+   - Confirm a `Microsoft.WindowsDesktop.App 8.x.x` entry is listed
+2. Run Windows Update to get the latest Windows patches
 3. Try running as Administrator (right-click → Run as Administrator)
 4. Check Windows Event Viewer for error details
 
