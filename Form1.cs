@@ -2013,11 +2013,7 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Show progress bar
-                if (progressBarSave != null)
-                {
-                    progressBarSave.Visible = true;
-                    Application.DoEvents();
-                }
+                ShowProgressBar();
 
                 System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Starting Add Record for '{rockName}' ===");
 
@@ -2030,8 +2026,7 @@ namespace RockOrePropertiesDatabase
                 System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Record Added Successfully! New ID: {newId} ===");
 
                 // Hide progress bar
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
+                HideProgressBar();
 
                 MessageBox.Show($"Record added successfully!\nRecord ID: {newId}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -2066,8 +2061,7 @@ namespace RockOrePropertiesDatabase
             catch (Exception ex)
             {
                 // Hide progress bar on error
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
+                HideProgressBar();
                 MessageBox.Show($"Error adding record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -2152,11 +2146,7 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Show progress bar
-                if (progressBarSave != null)
-                {
-                    progressBarSave.Visible = true;
-                    Application.DoEvents();
-                }
+                ShowProgressBar();
 
                 // Get updated record from form
                 RockData updatedRecord = GetRockDataFromForm();
@@ -2168,8 +2158,7 @@ namespace RockOrePropertiesDatabase
                 bool success = dbHelper.UpdateRockData(updatedRecord);
 
                 // Hide progress bar
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
+                HideProgressBar();
 
                 if (success)
                 {
@@ -2223,8 +2212,7 @@ namespace RockOrePropertiesDatabase
             catch (Exception ex)
             {
                 // Hide progress bar on error
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
+                HideProgressBar();
 
                 MessageBox.Show(
                     $"Error updating record:\n\n{ex.Message}\n\n{ex.StackTrace}",
@@ -2488,17 +2476,12 @@ namespace RockOrePropertiesDatabase
                 if (result == DialogResult.Yes)
                 {
                     // Show progress bar
-                    if (progressBarSave != null)
-                    {
-                        progressBarSave.Visible = true;
-                        Application.DoEvents();
-                    }
+                    ShowProgressBar();
 
                     bool success = dbHelper.DeleteRockData(currentRecord.Id);
 
                     // Hide progress bar
-                    if (progressBarSave != null)
-                        progressBarSave.Visible = false;
+                    HideProgressBar();
 
                     if (success)
                     {
@@ -2523,8 +2506,7 @@ namespace RockOrePropertiesDatabase
             catch (Exception ex)
             {
                 // Hide progress bar on error
-                if (progressBarSave != null)
-                    progressBarSave.Visible = false;
+                HideProgressBar();
                 MessageBox.Show($"Error deleting record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -3424,11 +3406,7 @@ namespace RockOrePropertiesDatabase
                     }
 
                     // Show progress bar
-                    if (progressBarSave != null)
-                    {
-                        progressBarSave.Visible = true;
-                        Application.DoEvents();
-                    }
+                    ShowProgressBar();
 
                     // Check if Excel is running NOW to determine if we should keep it open
                     bool isExcelCurrentlyRunning = IsExcelRunning();
@@ -3437,8 +3415,7 @@ namespace RockOrePropertiesDatabase
                     bool workbookLeftOpen = ExportToExcel(exportedFilePath, isExcelCurrentlyRunning);
 
                     // Hide progress bar
-                    if (progressBarSave != null)
-                        progressBarSave.Visible = false;
+                    HideProgressBar();
 
                     // Show appropriate success message
                     if (workbookLeftOpen)
@@ -3492,11 +3469,7 @@ namespace RockOrePropertiesDatabase
                 }
 
                 // Ensure progress bar is hidden and reset
-                if (progressBarSave != null)
-                {
-                    progressBarSave.Visible = false;
-                    progressBarSave.Value = 0;
-                }
+                HideProgressBar();
             }
         }
 
@@ -3619,11 +3592,7 @@ namespace RockOrePropertiesDatabase
                 MessageFilter.Register();
 
                 // Initialize and show progress bar
-                progressBarSave.Visible = true;
-                progressBarSave.Minimum = 0;
-                progressBarSave.Maximum = 100;
-                progressBarSave.Value = 0;
-                Application.DoEvents();
+                ShowProgressBar();
 
                 // Update progress: Starting Excel
                 currentStep = "Starting Excel";
@@ -4065,12 +4034,83 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void ShowProgressBar()
+        {
+            if (progressBarSave == null || progressBarSave.IsDisposed)
+                return;
+
+            void show()
+            {
+                progressBarSave.Minimum = 0;
+                progressBarSave.Maximum = 100;
+                progressBarSave.Value = 0;
+                progressBarSave.Visible = true;
+                progressBarSave.BringToFront();
+                progressBarSave.Refresh();
+            }
+
+            if (progressBarSave.InvokeRequired)
+            {
+                progressBarSave.BeginInvoke((System.Windows.Forms.MethodInvoker)show);
+            }
+            else
+            {
+                show();
+            }
+        }
+
+        private void HideProgressBar()
+        {
+            if (progressBarSave == null || progressBarSave.IsDisposed)
+                return;
+
+            void hide()
+            {
+                progressBarSave.Value = 0;
+                progressBarSave.Visible = false;
+            }
+
+            if (progressBarSave.InvokeRequired)
+            {
+                progressBarSave.BeginInvoke((System.Windows.Forms.MethodInvoker)hide);
+            }
+            else
+            {
+                hide();
+            }
+        }
+
+        private void SetProgress(int percent)
+        {
+            if (progressBarSave == null || progressBarSave.IsDisposed)
+                return;
+
+            void update()
+            {
+                int clampedPercent = Math.Max(progressBarSave.Minimum, Math.Min(progressBarSave.Maximum, percent));
+
+                if (!progressBarSave.Visible)
+                {
+                    progressBarSave.Visible = true;
+                }
+
+                progressBarSave.Value = clampedPercent;
+                progressBarSave.Refresh();
+            }
+
+            if (progressBarSave.InvokeRequired)
+            {
+                progressBarSave.BeginInvoke((System.Windows.Forms.MethodInvoker)update);
+            }
+            else
+            {
+                update();
+            }
+        }
+
         private void UpdateProgress(int value, string status = "")
         {
-            if (value >= progressBarSave.Minimum && value <= progressBarSave.Maximum)
-            {
-                progressBarSave.Value = value;
-            }
+            SetProgress(value);
             Application.DoEvents(); // Allow UI to update
         }
 

@@ -5,32 +5,36 @@ using System.Windows.Forms;
 
 namespace RockOrePropertiesDatabase
 {
-    /// <summary>
-    /// Custom ProgressBar that supports navy blue color
-    /// </summary>
     [ToolboxItem(true)]
     [DesignerCategory("Code")]
-    public class CustomProgressBar : ProgressBar
+    public class RedProgressBar : ProgressBar
     {
-        public CustomProgressBar()
+        public RedProgressBar()
         {
-            this.SetStyle(ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.UserPaint, true);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             Rectangle rect = e.ClipRectangle;
-            rect.Width = (int)(rect.Width * ((double)Value / Maximum)) - 4;
+
+            int maximum = Maximum <= 0 ? 1 : Maximum;
+            int clampedValue = Math.Max(Minimum, Math.Min(maximum, Value));
+            double percent = (double)(clampedValue - Minimum) / Math.Max(1, maximum - Minimum);
+            rect.Width = (int)(rect.Width * percent);
 
             if (ProgressBarRenderer.IsSupported)
                 ProgressBarRenderer.DrawHorizontalBar(e.Graphics, e.ClipRectangle);
 
-            // Fill the progress bar with navy blue
             rect.Height = rect.Height - 4;
-            using (SolidBrush brush = new SolidBrush(Color.Navy))
+            using (SolidBrush brush = new SolidBrush(ForeColor))
             {
                 e.Graphics.FillRectangle(brush, 2, 2, rect.Width, rect.Height);
             }
         }
+    }
+
+    public class CustomProgressBar : RedProgressBar
+    {
     }
 }

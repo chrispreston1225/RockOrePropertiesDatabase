@@ -136,7 +136,7 @@ namespace RockOrePropertiesDatabase
             btnExporttoExcel = new SimpleButton();
             label1 = new LabelControl();
             btnHelp = new Button();
-            progressBarSave = new CustomProgressBar();
+            progressBarSave = new RedProgressBar();
             labelControl1 = new LabelControl();
             ((System.ComponentModel.ISupportInitialize)grpInput).BeginInit();
             grpInput.SuspendLayout();
@@ -1359,9 +1359,11 @@ namespace RockOrePropertiesDatabase
             // 
             // progressBarSave
             // 
-            progressBarSave.Location = new Point(16, 735);
+            progressBarSave.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            progressBarSave.ForeColor = Color.Red;
+            progressBarSave.Location = new Point(16, 742);
             progressBarSave.Name = "progressBarSave";
-            progressBarSave.Size = new Size(414, 27);
+            progressBarSave.Size = new Size(414, 14);
             progressBarSave.TabIndex = 400;
             progressBarSave.Visible = false;
             // 
@@ -1558,7 +1560,7 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.SimpleButton btnDeleteRecord;
         private DevExpress.XtraEditors.GroupControl grpSavedRecords;
         private System.Windows.Forms.Button btnHelp;
-        private RockOrePropertiesDatabase.CustomProgressBar progressBarSave;
+        private RockOrePropertiesDatabase.RedProgressBar progressBarSave;
         private DevExpress.XtraEditors.LabelControl label1;
         private DevExpress.XtraEditors.SimpleButton btnExporttoExcel;        private DevExpress.XtraEditors.SimpleButton btnAIRockOreType;
         private LabelControl lblmSlope;
