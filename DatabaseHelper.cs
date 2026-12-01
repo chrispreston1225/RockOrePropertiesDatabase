@@ -174,12 +174,19 @@ namespace RockOrePropertiesDatabase
                         RQD REAL,
                         SpecificDensity REAL,
                         JRC REAL,
+                        WeightStrength REAL,
+                        Distance REAL,
+                        ExplosiveName TEXT,
+                        ExplosiveWeight REAL,
+                        KIntercept REAL,
+                        MSlope REAL,
                         DynamicYoungsModulus REAL,
                         DynamicBulkModulus REAL,
                         DynamicShearModulus REAL,
                         DynamicPoissonsRatio REAL,
                         DynamicPWaveVelocity REAL,
                         DynamicSWaveVelocity REAL,
+                        PredictedPPV REAL,
                         FractureIndex REAL,
                         StaticTensile REAL,
                         StaticCompressive REAL,
@@ -209,6 +216,13 @@ namespace RockOrePropertiesDatabase
                 string checkColumnQuery = "PRAGMA table_info(RockData)";
                 bool hasDynamicPWaveVelocity = false;
                 bool hasDynamicSWaveVelocity = false;
+                bool hasPredictedPPV = false;
+                bool hasWeightStrength = false;
+                bool hasDistance = false;
+                bool hasExplosiveName = false;
+                bool hasExplosiveWeight = false;
+                bool hasKIntercept = false;
+                bool hasMSlope = false;
 
                 using (SQLiteCommand cmd = new SQLiteCommand(checkColumnQuery, conn))
                 using (SQLiteDataReader reader = cmd.ExecuteReader())
@@ -220,6 +234,20 @@ namespace RockOrePropertiesDatabase
                             hasDynamicPWaveVelocity = true;
                         if (columnName == "DynamicSWaveVelocity")
                             hasDynamicSWaveVelocity = true;
+                        if (columnName == "PredictedPPV")
+                            hasPredictedPPV = true;
+                        if (columnName == "WeightStrength")
+                            hasWeightStrength = true;
+                        if (columnName == "Distance")
+                            hasDistance = true;
+                        if (columnName == "ExplosiveName")
+                            hasExplosiveName = true;
+                        if (columnName == "ExplosiveWeight")
+                            hasExplosiveWeight = true;
+                        if (columnName == "KIntercept")
+                            hasKIntercept = true;
+                        if (columnName == "MSlope")
+                            hasMSlope = true;
                     }
                 }
 
@@ -239,6 +267,33 @@ namespace RockOrePropertiesDatabase
                         cmd.ExecuteNonQuery();
                     }
                 }
+
+                if (!hasPredictedPPV)
+                {
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN PredictedPPV REAL", conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                if (!hasWeightStrength)
+                {
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN WeightStrength REAL", conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                if (!hasDistance)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN Distance REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasExplosiveName)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN ExplosiveName TEXT", conn)) cmd.ExecuteNonQuery();
+                if (!hasExplosiveWeight)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN ExplosiveWeight REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasKIntercept)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN KIntercept REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasMSlope)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN MSlope REAL", conn)) cmd.ExecuteNonQuery();
             }
             catch (Exception)
             {
@@ -255,18 +310,20 @@ namespace RockOrePropertiesDatabase
                 string query = @"
                     INSERT INTO RockData (
                         RockName, Alias, RockType, InfoSource,
-                        GeologyDensity, RMR, RQD, SpecificDensity, JRC,
+                        GeologyDensity, RMR, RQD, SpecificDensity, JRC, WeightStrength,
+                        Distance, ExplosiveName, ExplosiveWeight, KIntercept, MSlope,
                         DynamicYoungsModulus, DynamicBulkModulus, DynamicShearModulus,
-                        DynamicPoissonsRatio, DynamicPWaveVelocity, DynamicSWaveVelocity,
+                        DynamicPoissonsRatio, DynamicPWaveVelocity, DynamicSWaveVelocity, PredictedPPV,
                         FractureIndex,
                         StaticTensile, StaticCompressive, DynamicTensile,
                         DynamicCompressive, InSituTensile, InSituCompressive,
                         DateCreated, DateModified
                     ) VALUES (
                         @RockName, @Alias, @RockType, @InfoSource,
-                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC,
+                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC, @WeightStrength,
+                        @Distance, @ExplosiveName, @ExplosiveWeight, @KIntercept, @MSlope,
                         @DynamicYoungsModulus, @DynamicBulkModulus, @DynamicShearModulus,
-                        @DynamicPoissonsRatio, @DynamicPWaveVelocity, @DynamicSWaveVelocity,
+                        @DynamicPoissonsRatio, @DynamicPWaveVelocity, @DynamicSWaveVelocity, @PredictedPPV,
                         @FractureIndex,
                         @StaticTensile, @StaticCompressive, @DynamicTensile,
                         @DynamicCompressive, @InSituTensile, @InSituCompressive,
@@ -294,11 +351,13 @@ namespace RockOrePropertiesDatabase
                     UPDATE RockData SET
                         RockName = @RockName, Alias = @Alias, RockType = @RockType, InfoSource = @InfoSource,
                         GeologyDensity = @GeologyDensity, RMR = @RMR, RQD = @RQD, 
-                        SpecificDensity = @SpecificDensity, JRC = @JRC,
+                        SpecificDensity = @SpecificDensity, JRC = @JRC, WeightStrength = @WeightStrength,
+                        Distance = @Distance, ExplosiveName = @ExplosiveName, ExplosiveWeight = @ExplosiveWeight,
+                        KIntercept = @KIntercept, MSlope = @MSlope,
                         DynamicYoungsModulus = @DynamicYoungsModulus, DynamicBulkModulus = @DynamicBulkModulus,
                         DynamicShearModulus = @DynamicShearModulus, DynamicPoissonsRatio = @DynamicPoissonsRatio,
                         DynamicPWaveVelocity = @DynamicPWaveVelocity, DynamicSWaveVelocity = @DynamicSWaveVelocity,
-                        FractureIndex = @FractureIndex,
+                        PredictedPPV = @PredictedPPV, FractureIndex = @FractureIndex,
                         StaticTensile = @StaticTensile, StaticCompressive = @StaticCompressive,
                         DynamicTensile = @DynamicTensile, DynamicCompressive = @DynamicCompressive,
                         InSituTensile = @InSituTensile, InSituCompressive = @InSituCompressive,
@@ -471,6 +530,12 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@RQD", data.RQD ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@SpecificDensity", data.SpecificDensity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@JRC", data.JRC ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@WeightStrength", data.WeightStrength ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@Distance", data.Distance ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@ExplosiveName", data.ExplosiveName ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@ExplosiveWeight", data.ExplosiveWeight ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@KIntercept", data.KIntercept ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@MSlope", data.MSlope ?? (object)DBNull.Value);
 
             cmd.Parameters.AddWithValue("@DynamicYoungsModulus", data.DynamicYoungsModulus ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicBulkModulus", data.DynamicBulkModulus ?? (object)DBNull.Value);
@@ -478,6 +543,7 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@DynamicPoissonsRatio", data.DynamicPoissonsRatio ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicPWaveVelocity", data.DynamicPWaveVelocity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@DynamicSWaveVelocity", data.DynamicSWaveVelocity ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@PredictedPPV", data.PredictedPPV ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@FractureIndex", data.FractureIndex ?? (object)DBNull.Value);
 
             cmd.Parameters.AddWithValue("@StaticTensile", data.StaticTensile ?? (object)DBNull.Value);
@@ -506,6 +572,12 @@ namespace RockOrePropertiesDatabase
                 RQD = reader.IsDBNull(reader.GetOrdinal("RQD")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("RQD")),
                 SpecificDensity = reader.IsDBNull(reader.GetOrdinal("SpecificDensity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("SpecificDensity")),
                 JRC = reader.IsDBNull(reader.GetOrdinal("JRC")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("JRC")),
+                WeightStrength = reader.IsDBNull(reader.GetOrdinal("WeightStrength")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("WeightStrength")),
+                Distance = reader.IsDBNull(reader.GetOrdinal("Distance")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("Distance")),
+                ExplosiveName = reader.IsDBNull(reader.GetOrdinal("ExplosiveName")) ? null : reader.GetString(reader.GetOrdinal("ExplosiveName")),
+                ExplosiveWeight = reader.IsDBNull(reader.GetOrdinal("ExplosiveWeight")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("ExplosiveWeight")),
+                KIntercept = reader.IsDBNull(reader.GetOrdinal("KIntercept")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("KIntercept")),
+                MSlope = reader.IsDBNull(reader.GetOrdinal("MSlope")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("MSlope")),
 
                 DynamicYoungsModulus = reader.IsDBNull(reader.GetOrdinal("DynamicYoungsModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicYoungsModulus")),
                 DynamicBulkModulus = reader.IsDBNull(reader.GetOrdinal("DynamicBulkModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicBulkModulus")),
@@ -513,6 +585,7 @@ namespace RockOrePropertiesDatabase
                 DynamicPoissonsRatio = reader.IsDBNull(reader.GetOrdinal("DynamicPoissonsRatio")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicPoissonsRatio")),
                 DynamicPWaveVelocity = reader.IsDBNull(reader.GetOrdinal("DynamicPWaveVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicPWaveVelocity")),
                 DynamicSWaveVelocity = reader.IsDBNull(reader.GetOrdinal("DynamicSWaveVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicSWaveVelocity")),
+                PredictedPPV = reader.IsDBNull(reader.GetOrdinal("PredictedPPV")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("PredictedPPV")),
                 FractureIndex = reader.IsDBNull(reader.GetOrdinal("FractureIndex")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("FractureIndex")),
 
                 StaticTensile = reader.IsDBNull(reader.GetOrdinal("StaticTensile")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("StaticTensile")),

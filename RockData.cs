@@ -18,6 +18,12 @@ namespace RockOrePropertiesDatabase
         public double? RQD { get; set; }
         public double? SpecificDensity { get; set; }
         public double? JRC { get; set; }
+        public double? WeightStrength { get; set; }
+        public double? Distance { get; set; }
+        public string ExplosiveName { get; set; }
+        public double? ExplosiveWeight { get; set; }
+        public double? KIntercept { get; set; }
+        public double? MSlope { get; set; }
         
         // Dynamic Characteristics
         public double? DynamicYoungsModulus { get; set; }
@@ -26,6 +32,7 @@ namespace RockOrePropertiesDatabase
         public double? DynamicPoissonsRatio { get; set; }
         public double? DynamicPWaveVelocity { get; set; }
         public double? DynamicSWaveVelocity { get; set; }
+        public double? PredictedPPV { get; set; }
         public double? FractureIndex { get; set; }
 
         // Local Strengths

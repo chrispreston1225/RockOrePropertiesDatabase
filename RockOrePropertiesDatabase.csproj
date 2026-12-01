@@ -17,6 +17,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="Help_0.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Help_1.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="DevExpress.Win.Navigation" Version="26.1.6" />
     <PackageReference Include="DevExpress.Data" Version="26.1.6" />
     <PackageReference Include="DevExpress.Data.Desktop" Version="26.1.6" />
@@ -99,6 +108,10 @@
     <EmbeddedResource Update="UserControl1.resx">
       <DependentUpon>UserControl1.cs</DependentUpon>
     </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include=".session-state\" />
   </ItemGroup>
 
   <Target Name="CopyHelpFiles" AfterTargets="Build">

@@ -46,11 +46,21 @@ namespace RockOrePropertiesDatabase
 
             try
             {
-                // Load USER_GUIDE.md content
-                LoadMarkdownFile("USER_GUIDE.md", "User Guide");
+                // Consolidated complete solution guide (required)
+                LoadMarkdownFile("Help_1.md", "Complete User Guide", true);
 
-                // Load ROCK_MECHANICS_TERMS.md content
-                LoadMarkdownFile("ROCK_MECHANICS_TERMS.md", "Rock Mechanics Terms");
+                // Additional complete guide (optional)
+                LoadMarkdownFile("Help_0.md", "Solution Overview");
+
+                // Core docs (required)
+                LoadMarkdownFile("USER_GUIDE.md", "User Guide", true);
+                LoadMarkdownFile("ROCK_MECHANICS_TERMS.md", "Rock Mechanics Terms", true);
+
+                // Extended docs (optional, loaded when present)
+                LoadMarkdownFile("HELP_MANUAL.md", "Complete Manual");
+                LoadMarkdownFile("KNOWLEDGE_BASE_MANUAL.md", "Knowledge Base");
+                LoadMarkdownFile("ROCK_PROPERTIES_DATABASE_GUIDE.md", "Database Guide");
+                LoadMarkdownFile("Help_Source\\FORMULA_REFERENCE.md", "Formula Reference");
             }
             catch (Exception ex)
             {
@@ -65,49 +75,24 @@ namespace RockOrePropertiesDatabase
         /// <summary>
         /// Loads a markdown file and extracts topics based on headers
         /// </summary>
-        private void LoadMarkdownFile(string relativePath, string sourcePrefix)
+        private void LoadMarkdownFile(string relativePath, string sourcePrefix, bool isRequired = false)
         {
-            string filePath = Path.Combine(Application.StartupPath, relativePath);
+            string filePath = ResolveHelpFilePath(relativePath);
 
-            if (!File.Exists(filePath))
+            if (string.IsNullOrWhiteSpace(filePath))
             {
-                // Try one level up (development environment)
-                filePath = Path.Combine(Application.StartupPath, "..", "..", relativePath);
-
-                if (!File.Exists(filePath))
+                if (isRequired)
                 {
-                    // Try two levels up
-                    filePath = Path.Combine(Application.StartupPath, "..", "..", "..", relativePath);
-
-                    if (!File.Exists(filePath))
-                    {
-                        // Try current directory
-                        string currentDir = Directory.GetCurrentDirectory();
-                        filePath = Path.Combine(currentDir, relativePath);
-
-                        if (!File.Exists(filePath))
-                        {
-                            // Try project root (most common in debug)
-                            string projectRoot = Path.GetFullPath(Path.Combine(Application.StartupPath, "..", ".."));
-                            filePath = Path.Combine(projectRoot, relativePath);
-
-                            if (!File.Exists(filePath))
-                            {
-                                MessageBox.Show(
-                                    $"Could not find help file: {relativePath}\n\n" +
-                                    $"Searched in:\n" +
-                                    $"  • {Path.Combine(Application.StartupPath, relativePath)}\n" +
-                                    $"  • {Path.Combine(currentDir, relativePath)}\n" +
-                                    $"  • {Path.Combine(projectRoot, relativePath)}\n\n" +
-                                    "Help content for this section will not be available.",
-                                    "Help File Not Found",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Warning);
-                                return; // Skip if file doesn't exist
-                            }
-                        }
-                    }
+                    MessageBox.Show(
+                        $"Could not find required help file: {relativePath}\n\n" +
+                        "Core help content will be incomplete.",
+                        "Help File Not Found",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
                 }
+
+                System.Diagnostics.Debug.WriteLine($"Help file not found: {relativePath}");
+                return;
             }
 
             try
@@ -115,21 +100,45 @@ namespace RockOrePropertiesDatabase
                 string content = File.ReadAllText(filePath);
                 ParseMarkdownContent(content, sourcePrefix);
 
-                // Debug: Show successful load
                 System.Diagnostics.Debug.WriteLine($"✓ Loaded {sourcePrefix} from: {filePath}");
             }
             catch (Exception ex)
             {
-                // Show error to user for critical help files
-                MessageBox.Show(
-                    $"Error loading help file: {relativePath}\n\n" +
-                    $"Error: {ex.Message}\n\n" +
-                    $"Path: {filePath}",
-                    "Help Loading Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                if (isRequired)
+                {
+                    MessageBox.Show(
+                        $"Error loading required help file: {relativePath}\n\n" +
+                        $"Error: {ex.Message}\n\n" +
+                        $"Path: {filePath}",
+                        "Help Loading Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+
                 System.Diagnostics.Debug.WriteLine($"✗ Error loading {relativePath}: {ex.Message}");
             }
+        }
+
+        private string ResolveHelpFilePath(string relativePath)
+        {
+            string[] candidatePaths = new[]
+            {
+                Path.Combine(Application.StartupPath, relativePath),
+                Path.Combine(Application.StartupPath, "..", "..", relativePath),
+                Path.Combine(Application.StartupPath, "..", "..", "..", relativePath),
+                Path.Combine(Directory.GetCurrentDirectory(), relativePath),
+                Path.Combine(Path.GetFullPath(Path.Combine(Application.StartupPath, "..", "..")), relativePath)
+            };
+
+            foreach (string path in candidatePaths)
+            {
+                if (File.Exists(path))
+                {
+                    return path;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -417,6 +426,14 @@ namespace RockOrePropertiesDatabase
                     new Font("Segoe UI", 10F), 
                     Color.FromArgb(0, 120, 212), 
                     FontStyle.Regular);
+                AppendText("Help_1.md\n", 
+                    new Font("Segoe UI Semibold", 10F, FontStyle.Bold), 
+                    Color.FromArgb(50, 49, 48), 
+                    FontStyle.Bold);
+                AppendText("  • ", 
+                    new Font("Segoe UI", 10F), 
+                    Color.FromArgb(0, 120, 212), 
+                    FontStyle.Regular);
                 AppendText("USER_GUIDE.md\n", 
                     new Font("Segoe UI Semibold", 10F, FontStyle.Bold), 
                     Color.FromArgb(50, 49, 48), 
@@ -468,6 +485,14 @@ namespace RockOrePropertiesDatabase
                 "- Young's Modulus and elastic properties\n" +
                 "- Wave velocities and strength properties\n" +
                 "- Classification and structural terms\n\n" +
+                "**Complete User Guide**\n" +
+                "Comprehensive end-to-end instructions for every major feature in the complete solution, including:\n" +
+                "- Input groups and required fields\n" +
+                "- Database operations (new/add/update/delete)\n" +
+                "- Calculation interpretation and quality checks\n" +
+                "- Excel export behavior and troubleshooting\n\n" +
+                "**Formula Reference**\n" +
+                "Engineering formulas and constants used throughout the application.\n\n" +
                 "## Quick Start Guide\n\n" +
                 "1. Enter rock or ore name and basic information\n" +
                 "2. Click **Estimate Values** for AI-powered property suggestions\n" +
