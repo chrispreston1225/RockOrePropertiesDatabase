@@ -4988,6 +4988,71 @@ namespace RockOrePropertiesDatabase
             return new OpenAIRockService(apiKey);
         }
 
+        private async void txtInfoSource_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        {
+            string rockName = txtRockName?.Text?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(rockName))
+            {
+                MessageBox.Show(
+                    "Enter or select a Rock/Ore Name before searching for the data source.",
+                    "Rock/Ore Name Required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                txtRockName?.Focus();
+                return;
+            }
+
+            ShowProgressBar();
+            SetProgress(25);
+
+            try
+            {
+                OpenAIRockService service = CreateOpenAIRockService();
+                SetProgress(50);
+
+                string sourceUrl = await service
+                    .GetInformationSourceUrlAsync(rockName)
+                    .ConfigureAwait(true);
+
+                SetProgress(85);
+
+                if (string.IsNullOrWhiteSpace(sourceUrl))
+                {
+                    throw new InvalidOperationException("OpenAI did not return a valid authoritative reference URL.");
+                }
+
+                bool previousLoadingState = isLoadingRecord;
+                isLoadingRecord = true;
+                txtInfoSource.Text = sourceUrl.ToUpperInvariant();
+                isLoadingRecord = previousLoadingState;
+
+                informationSourceCache[rockName] = sourceUrl;
+                if (currentRecord != null)
+                    currentRecord.InfoSource = sourceUrl;
+                if (baselineRecord != null)
+                    baselineRecord.InfoSource = sourceUrl;
+
+                SetProgress(100);
+                HideProgressBar();
+
+                MessageBox.Show(
+                    $"OpenAI reference search completed for '{rockName}'.\n\n{sourceUrl}",
+                    "Information Source Found",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                HideProgressBar();
+                MessageBox.Show(
+                    $"OpenAI could not find an authoritative reference for '{rockName}'.\n\n{ex.Message}",
+                    "Information Source Search",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+        }
+
         private async Task PopulateInformationSourceAsync(string rockName, string existingUrl = null)
         {
             if (string.IsNullOrWhiteSpace(rockName))

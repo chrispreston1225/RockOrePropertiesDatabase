@@ -71,7 +71,7 @@ namespace RockOrePropertiesDatabase
             txtRockName = new ComboBoxEdit();
             txtAlias = new TextEdit();
             txtRockType = new TextEdit();
-            txtInfoSource = new TextEdit();
+            txtInfoSource = new DevExpress.XtraEditors.ButtonEdit();
             lblRockName = new LabelControl();
             lblAlias = new LabelControl();
             lblRockType = new LabelControl();
@@ -375,9 +375,10 @@ namespace RockOrePropertiesDatabase
             gridResults.BorderStyle = BorderStyle.None;
             gridResults.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             gridResults.ColumnHeadersVisible = false;
+            gridResults.Dock = DockStyle.Fill;
             gridResults.EnableHeadersVisualStyles = false;
             gridResults.GridColor = Color.Gainsboro;
-            gridResults.Location = new Point(6, 27);
+            gridResults.Location = new Point(2, 23);
             gridResults.Name = "gridResults";
             gridResults.ReadOnly = true;
             gridResults.RowHeadersVisible = false;
@@ -386,7 +387,7 @@ namespace RockOrePropertiesDatabase
             gridResults.ShowCellToolTips = false;
             gridResults.ShowEditingIcon = false;
             gridResults.ShowRowErrors = false;
-            gridResults.Size = new Size(408, 151);
+            gridResults.Size = new Size(415, 129);
             gridResults.TabIndex = 60;
             gridResults.CellContentClick += gridResults_CellContentClick;
             // 
@@ -619,8 +620,12 @@ namespace RockOrePropertiesDatabase
             txtInfoSource.Properties.Appearance.Options.UseBackColor = true;
             txtInfoSource.Properties.Appearance.Options.UseFont = true;
             txtInfoSource.Properties.CharacterCasing = CharacterCasing.Upper;
+            txtInfoSource.Properties.Buttons.Clear();
+            txtInfoSource.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Ellipsis));
+            txtInfoSource.Properties.Buttons[0].ToolTip = "Search for the rock property data source";
             txtInfoSource.Size = new Size(230, 20);
             txtInfoSource.TabIndex = 9;
+            txtInfoSource.ButtonClick += txtInfoSource_ButtonClick;
             // 
             // lblRockName
             // 
@@ -1574,7 +1579,7 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.ComboBoxEdit txtRockName;
         private DevExpress.XtraEditors.TextEdit txtAlias;
         private DevExpress.XtraEditors.TextEdit txtRockType;
-        private DevExpress.XtraEditors.TextEdit txtInfoSource;
+        private DevExpress.XtraEditors.ButtonEdit txtInfoSource;
         private DevExpress.XtraEditors.LabelControl lblRockName;
         private DevExpress.XtraEditors.LabelControl lblAlias;
         private DevExpress.XtraEditors.LabelControl lblRockType;
