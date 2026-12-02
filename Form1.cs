@@ -26,6 +26,7 @@ namespace RockOrePropertiesDatabase
         private RockPropertiesDatabase rockPropsDb;
         private readonly Dictionary<string, string> informationSourceCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private int informationSourceLookupVersion;
+        private string[] aiExplosiveTradeNames = Array.Empty<string>();
 
         // Cached fonts to avoid creating new font objects on every cell formatting
         private Font normalFont;
@@ -38,14 +39,16 @@ namespace RockOrePropertiesDatabase
 
             // Initialize cached fonts BEFORE InitializeGridView
             normalFont = new Font("Tahoma", 8F, FontStyle.Regular);
-            boldFont9 = new Font("Tahoma", 8F, FontStyle.Bold);
-            boldFont10 = new Font("Tahoma", 8F, FontStyle.Bold);
+            boldFont9 = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            boldFont10 = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
             InitializeGridView();
             dbHelper = new DatabaseHelper();
+            ShowExplosiveCatalogSyncSummary();
             rockPropsDb = new RockPropertiesDatabase();
             PopulateRockNameComboBox();
             LoadSavedRecords();
+            _ = PopulateExplosiveNameComboBoxFromOpenAiAsync();
 
             // Set initial enabled state for record action buttons (no record loaded yet).
             UpdateRecordActionButtons();
@@ -59,6 +62,42 @@ namespace RockOrePropertiesDatabase
             // When a rock/ore type is selected from the combobox, complete its properties
             // from the local database or OpenAI.
             this.txtRockName.Properties.SelectedIndexChanged += txtRockName_SelectedValueChanged;
+
+            // When an explosive tradename is selected, complete explosive properties.
+            this.txtExplosiveName.Properties.SelectedIndexChanged += txtExplosiveName_SelectedValueChanged;
+        }
+
+        private void ShowExplosiveCatalogSyncSummary()
+        {
+            var summary = dbHelper?.LastExplosiveCatalogSyncSummary;
+            if (summary == null)
+                return;
+
+            if (!summary.SourceDatabaseFound)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(summary.ErrorMessage))
+            {
+                MessageBox.Show(
+                    "Explosives catalog sync completed with an error.\n\n" +
+                    $"Error: {summary.ErrorMessage}",
+                    "Explosives Catalog Sync",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            MessageBox.Show(
+                $"Global explosives catalog sync complete.\n\n" +
+                $"Source database: {summary.SourceDatabasePath}\n" +
+                $"Products scanned: {summary.TotalProductsRead}\n" +
+                $"Imported/updated: {summary.ImportedOrUpdatedCount}\n" +
+                $"Excluded military products: {summary.ExcludedMilitaryCount}\n" +
+                $"Excluded primers/detonators: {summary.ExcludedInitiatingCount}\n\n" +
+                "Catalog is separated into BULK and PACKAGED explosives.",
+                "Explosives Catalog Sync",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
 
         /// <summary>
@@ -133,6 +172,79 @@ namespace RockOrePropertiesDatabase
             }
 
             txtRockName.Text = current;
+        }
+
+        /// <summary>
+        /// Populates the Explosive Name combobox from saved records.
+        /// Keeps the combobox editable and preserves any text currently typed by the user.
+        /// </summary>
+        private void SetExplosiveNameItems(IEnumerable<string> names)
+        {
+            txtExplosiveName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
+
+            string current = txtExplosiveName.Text;
+
+            txtExplosiveName.Properties.BeginUpdate();
+            try
+            {
+                txtExplosiveName.Properties.Items.Clear();
+                txtExplosiveName.Properties.Items.AddRange(names.ToArray());
+            }
+            finally
+            {
+                txtExplosiveName.Properties.EndUpdate();
+            }
+
+            txtExplosiveName.Text = current;
+        }
+
+        private void PopulateExplosiveNameComboBox(IEnumerable<RockData> records)
+        {
+            var localExplosiveNames = (records ?? Enumerable.Empty<RockData>())
+                .Select(r => r?.ExplosiveName)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name.Trim());
+
+            var catalogNames = (dbHelper?.GetExplosiveCatalogItems() ?? new List<ExplosiveCatalogItem>())
+                .Select(item => item?.TradeName)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name.Trim());
+
+            var mergedExplosiveNames = localExplosiveNames
+                .Concat(catalogNames)
+                .Concat(aiExplosiveTradeNames ?? Array.Empty<string>())
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name.Trim().ToUpperInvariant())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            SetExplosiveNameItems(mergedExplosiveNames);
+        }
+
+        private async Task PopulateExplosiveNameComboBoxFromOpenAiAsync()
+        {
+            try
+            {
+                var service = CreateOpenAIRockService();
+                List<string> aiNames = await service.GetExplosiveTradeNamesAsync().ConfigureAwait(true);
+
+                if (aiNames != null && aiNames.Count > 0)
+                {
+                    aiExplosiveTradeNames = aiNames
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .Select(name => name.Trim().ToUpperInvariant())
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                        .ToArray();
+
+                    PopulateExplosiveNameComboBox(dbHelper?.GetAllRockData() ?? new List<RockData>());
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"=== OpenAI explosive tradename fetch failed: {ex.Message} ===");
+            }
         }
 
         private void InitializeGridView()
@@ -224,7 +336,8 @@ namespace RockOrePropertiesDatabase
                 Values = "",
                 Units = "",
                 IsBold = true,
-                TextColor = color
+                TextColor = Color.DarkBlue,
+                FontSize = 8.25F
             });
         }
 
@@ -236,8 +349,8 @@ namespace RockOrePropertiesDatabase
                 Values = "",
                 Units = "",
                 IsBold = true,
-                TextColor = color,
-                FontSize = fontSize
+                TextColor = Color.DarkBlue,
+                FontSize = 8.25F
             });
         }
 
@@ -259,6 +372,80 @@ namespace RockOrePropertiesDatabase
                 Values = "",
                 Units = ""
             });
+        }
+
+        private static string ValueOrNA(string value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? "N/A" : value.Trim();
+        }
+
+        private void PopulateResultsGridWithAllParameters()
+        {
+            if (resultsData == null)
+                return;
+
+            resultsData.Clear();
+
+            string savedRecordName = null;
+            if (cboSavedRecords?.SelectedItem is ComboBoxItem selectedItem)
+            {
+                savedRecordName = selectedItem.Text;
+            }
+
+            if (string.IsNullOrWhiteSpace(savedRecordName))
+                savedRecordName = currentRecord?.RockName;
+
+            if (string.IsNullOrWhiteSpace(savedRecordName))
+                savedRecordName = txtRockName.Text;
+
+            AddHeaderRow("DATABASE RECORD", Color.DarkBlue, 8.25F);
+            AddDataRow("  Database Record Name:", ValueOrNA(savedRecordName), "");
+            AddDataRow("  Database Record Id:", currentRecord != null && currentRecord.Id > 0 ? currentRecord.Id.ToString() : "N/A", "");
+            AddHeaderRow("ROCK/ORE INFORMATION", Color.DarkBlue, 8.25F);
+            AddDataRow("  Rock/Ore Name:", ValueOrNA(txtRockName.Text), "");
+            AddDataRow("  Alias:", ValueOrNA(txtAlias.Text), "");
+            AddDataRow("  Rock/Ore Type:", ValueOrNA(txtRockType.Text), "");
+            AddDataRow("  Information Source:", ValueOrNA(txtInfoSource.Text), "");
+            AddHeaderRow("GEOLOGY AND STRUCTURE", Color.DarkBlue, 8.25F);
+            AddDataRow("  Geology Density:", ValueOrNA(txtGeologyDensity.Text), "kg/m³");
+            AddDataRow("  RMR:", ValueOrNA(txtRMR.Text), "");
+            AddDataRow("  RQD:", ValueOrNA(txtRQD.Text), "");
+            AddDataRow("  Specific Volume:", ValueOrNA(txtSpecificVolume.Text), "mL/g");
+            AddDataRow("  JRC:", ValueOrNA(txtJRC.Text), "");
+            AddHeaderRow("ENERGY DISSIPATION CHARACTERISTICS", Color.DarkBlue, 8.25F);
+            AddDataRow("  Weight Strength (Energy):", ValueOrNA(txtWeightStrength.Text), "");
+            AddDataRow("  Distance:", ValueOrNA(txtDistance.Text), "m");
+            AddDataRow("  Explosive Name:", ValueOrNA(txtExplosiveName.Text), "");
+            AddDataRow("  Explosive Density:", ValueOrNA(txtExplosiveDensity.Text), "g/mL");
+            AddDataRow("  Detonation Velocity:", ValueOrNA(txtDetonationVelocity.Text), "m/s");
+            AddDataRow("  K Intercept:", ValueOrNA(txtKIntercept.Text), "");
+            AddDataRow("  m Slope:", ValueOrNA(txtmSlope.Text), "");
+            AddHeaderRow("CALCULATE WAVE VELOCITIES", Color.DarkBlue, 8.25F);
+            AddDataRow("  Young's Modulus:", ValueOrNA(txtYoungsModulus.Text), "GPa");
+            AddDataRow("  Poisson's Ratio:", ValueOrNA(txtPoissonsRatio.Text), "");
+            AddDataRow("  Density:", ValueOrNA(txtDensity.Text), "kg/m³");
+            AddHeaderRow("CALCULATE MODULUS FROM WAVE VELOCITIES", Color.DarkBlue, 8.25F);
+            AddDataRow("  P-Wave Velocity:", ValueOrNA(txtPWaveVelocity.Text), "m/s");
+            AddDataRow("  S-Wave Velocity:", ValueOrNA(txtSWaveVelocity.Text), "m/s");
+            AddDataRow("  Velocity Density:", ValueOrNA(txtVelocityDensity.Text), "kg/m³");
+            AddHeaderRow("DYNAMIC CHARACTERISTICS", Color.DarkBlue, 8.25F);
+            AddDataRow("  Dynamic Young's Modulus:", ValueOrNA(txtDynamicYoungsModulus.Text), "GPa");
+            AddDataRow("  Dynamic Bulk Modulus:", ValueOrNA(txtDynamicBulkModulus.Text), "GPa");
+            AddDataRow("  Dynamic Shear Modulus:", ValueOrNA(txtDynamicShearModulus.Text), "GPa");
+            AddDataRow("  Dynamic Poisson's Ratio:", ValueOrNA(txtDynamicPoissonsRatio.Text), "");
+            AddDataRow("  Fracture Index:", ValueOrNA(txtFractureIndex.Text), "");
+            AddDataRow("  Dynamic P-Wave Velocity:", ValueOrNA(txtDynamicPWaveVelocity.Text), "m/s");
+            AddDataRow("  Dynamic S-Wave Velocity:", ValueOrNA(txtDynamicSWaveVelocity.Text), "m/s");
+            AddDataRow("  Rock Impedance Value:", ValueOrNA(txtImpedanceValue.Text), "MN·s/m^3");
+            AddDataRow("  Explosive Impedance Value:", ValueOrNA(txtImpedanceValueEnergy.Text), "MN·s/m^3");
+            AddDataRow("  Predicted PPV:", ValueOrNA(txtPredictedPPV.Text), "mm/s");
+            AddHeaderRow("LOCAL STRENGTHS", Color.DarkBlue, 8.25F);
+            AddDataRow("  Static Tensile:", ValueOrNA(txtStaticTensile.Text), "MPa");
+            AddDataRow("  Static Compressive:", ValueOrNA(txtStaticCompressive.Text), "MPa");
+            AddDataRow("  Dynamic Tensile:", ValueOrNA(txtDynamicTensile.Text), "MPa");
+            AddDataRow("  Dynamic Compressive:", ValueOrNA(txtDynamicCompressive.Text), "MPa");
+            AddDataRow("  In-Situ Tensile:", ValueOrNA(txtInSituTensile.Text), "MPa");
+            AddDataRow("  In-Situ Compressive:", ValueOrNA(txtInSituCompressive.Text), "MPa");
         }
 
         private void AppendBoldText(string text)
@@ -737,7 +924,7 @@ namespace RockOrePropertiesDatabase
             {
                 double rockImpedance = rockDensity * pWaveVelocity;
                 double rockImpedanceMegaNewtons = rockImpedance / 1_000_000d;
-                txtImpedanceValue.Text = rockImpedanceMegaNewtons.ToString("F6");
+                txtImpedanceValue.Text = rockImpedanceMegaNewtons.ToString("F3");
             }
             else
             {
@@ -749,9 +936,11 @@ namespace RockOrePropertiesDatabase
 
             if (hasExplosiveDensity && hasDetonationVelocity)
             {
-                double explosiveImpedance = explosiveDensity * detonationVelocity;
+                // Explosive density is entered in g/mL (= 1000 kg/m³), so convert to SI before impedance.
+                double explosiveDensityKgPerM3 = explosiveDensity * 1000d;
+                double explosiveImpedance = explosiveDensityKgPerM3 * detonationVelocity;
                 double explosiveImpedanceMegaNewtons = explosiveImpedance / 1_000_000d;
-                txtImpedanceValueEnergy.Text = explosiveImpedanceMegaNewtons.ToString("F6");
+                txtImpedanceValueEnergy.Text = explosiveImpedanceMegaNewtons.ToString("F3");
             }
             else
             {
@@ -1171,6 +1360,8 @@ namespace RockOrePropertiesDatabase
                     AddDataRow("  S-Wave Round Trip:", $"{sWaveRoundTrip:F6}", "seconds");
                 }
 
+                PopulateResultsGridWithAllParameters();
+
                 SetProgress(100);
                 HideProgressBar();
 
@@ -1439,6 +1630,8 @@ namespace RockOrePropertiesDatabase
                 AddDataRow("  Lamé's First Parameter (λ):", $"{lameFirstParameterGPa:F2}", "GPa");
                 AddDataRow("  P-Wave Modulus (M):", $"{pWaveModulusGPa:F2}", "GPa");
                 AddDataRow("  Young's Modulus (E):", $"{youngsModulusGPa:F2}", "GPa");
+
+                PopulateResultsGridWithAllParameters();
 
                 SetProgress(100);
                 HideProgressBar();
@@ -1729,6 +1922,8 @@ namespace RockOrePropertiesDatabase
                 SetProgress(20);
 
                 List<RockData> records = dbHelper.GetAllRockData();
+                SetProgress(40);
+                PopulateExplosiveNameComboBox(records);
                 SetProgress(55);
                 var items = new List<ComboBoxItem>();
 
@@ -1974,6 +2169,9 @@ namespace RockOrePropertiesDatabase
                 // Trigger the calculation which populates the gridview
                 btnCalculateFromVelocity_Click(this, EventArgs.Empty);
             }
+
+            // Ensure the results grid always reflects all parameters from every groupbox.
+            PopulateResultsGridWithAllParameters();
 
             // Reset the loading flag AFTER all calculations are complete
             isLoadingRecord = false;
@@ -4799,6 +4997,259 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private async void btnAIExplosiveType_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Cursor = Cursors.WaitCursor;
+                ShowProgressBar();
+                SetProgress(10);
+
+                string currentExplosiveName = (txtExplosiveName.Text ?? string.Empty).Trim();
+                var service = CreateOpenAIRockService();
+
+                SetProgress(25);
+                List<ExplosivePropertyData> candidates = await BuildExplosiveSelectionDataAsync(service, currentExplosiveName).ConfigureAwait(true);
+
+                if (candidates == null || candidates.Count == 0)
+                {
+                    MessageBox.Show(
+                        "No explosive tradenames are available yet. Enter a tradename and try again.",
+                        "No Explosives Available",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+
+                SetProgress(45);
+                using (var selector = new FormExplosiveSelection(currentExplosiveName, candidates))
+                {
+                    if (selector.ShowDialog(this) != DialogResult.OK || selector.SelectedExplosive == null)
+                        return;
+
+                    ExplosivePropertyData selected = selector.SelectedExplosive;
+
+                    bool needsEnrichment = !selected.DensityOfExplosive.HasValue ||
+                                           !selected.DetonationVelocity.HasValue ||
+                                           !selected.WeightStrength.HasValue;
+
+                    if (needsEnrichment)
+                    {
+                        SetProgress(70);
+                        ExplosivePropertyData aiExplosive = await service.GetExplosivePropertiesAsync(selected.TradeName).ConfigureAwait(true);
+                        if (aiExplosive != null)
+                        {
+                            selected = new ExplosivePropertyData
+                            {
+                                TradeName = string.IsNullOrWhiteSpace(aiExplosive.TradeName) ? selected.TradeName : aiExplosive.TradeName,
+                                Source = aiExplosive.Source ?? selected.Source,
+                                DensityOfExplosive = aiExplosive.DensityOfExplosive ?? selected.DensityOfExplosive,
+                                DetonationVelocity = aiExplosive.DetonationVelocity ?? selected.DetonationVelocity,
+                                WeightStrength = aiExplosive.WeightStrength ?? selected.WeightStrength
+                            };
+                        }
+                    }
+
+                    ApplyExplosiveProperties(selected, selector.SelectedRange);
+                }
+
+                SetProgress(100);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error opening explosive properties selector:\n\n{ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                HideProgressBar();
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private async Task<List<ExplosivePropertyData>> BuildExplosiveSelectionDataAsync(OpenAIRockService service, string currentExplosiveName)
+        {
+            var candidates = new List<ExplosivePropertyData>();
+
+            var localRecords = dbHelper?.GetAllRockData() ?? new List<RockData>();
+            var localCandidates = localRecords
+                .Where(r => !string.IsNullOrWhiteSpace(r?.ExplosiveName))
+                .GroupBy(r => r.ExplosiveName.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(g => g
+                    .OrderByDescending(r => r.DateModified)
+                    .ThenByDescending(r => r.DateCreated)
+                    .First())
+                .Select(r => new ExplosivePropertyData
+                {
+                    TradeName = r.ExplosiveName.Trim().ToUpperInvariant(),
+                    Source = "LOCAL DATABASE",
+                    ProductForm = "UNKNOWN",
+                    DensityOfExplosive = r.ExplosiveWeight,
+                    WeightStrength = r.WeightStrength,
+                    DetonationVelocity = null
+                })
+                .ToList();
+
+            candidates.AddRange(localCandidates);
+
+            var catalogCandidates = dbHelper?.GetExplosiveCatalogItems()
+                .Select(item => new ExplosivePropertyData
+                {
+                    TradeName = item.TradeName?.Trim().ToUpperInvariant(),
+                    Manufacturer = item.Manufacturer,
+                    ExplosiveType = item.ExplosiveType,
+                    ProductForm = string.IsNullOrWhiteSpace(item.ProductForm) ? "UNKNOWN" : item.ProductForm.Trim().ToUpperInvariant(),
+                    Source = string.IsNullOrWhiteSpace(item.Source) ? "GLOBAL EXPLOSIVES CATALOG" : item.Source,
+                    DensityOfExplosive = item.DensityOfExplosive,
+                    DetonationVelocity = item.DetonationVelocity,
+                    WeightStrength = item.WeightStrength
+                })
+                .Where(item => !string.IsNullOrWhiteSpace(item.TradeName))
+                .ToList() ?? new List<ExplosivePropertyData>();
+
+            candidates.AddRange(catalogCandidates);
+
+            if (aiExplosiveTradeNames == null || aiExplosiveTradeNames.Length == 0)
+            {
+                try
+                {
+                    List<string> aiNames = await service.GetExplosiveTradeNamesAsync().ConfigureAwait(true);
+                    if (aiNames != null)
+                    {
+                        aiExplosiveTradeNames = aiNames
+                            .Where(name => !string.IsNullOrWhiteSpace(name))
+                            .Select(name => name.Trim().ToUpperInvariant())
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                            .ToArray();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"=== OpenAI explosive tradename fetch failed: {ex.Message} ===");
+                }
+            }
+
+            candidates.AddRange((aiExplosiveTradeNames ?? Array.Empty<string>())
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => new ExplosivePropertyData
+                {
+                    TradeName = name.Trim().ToUpperInvariant(),
+                    Source = "OPENAI CATALOG",
+                    ProductForm = "UNKNOWN"
+                }));
+
+            if (!string.IsNullOrWhiteSpace(currentExplosiveName))
+            {
+                candidates.Add(new ExplosivePropertyData
+                {
+                    TradeName = currentExplosiveName.Trim().ToUpperInvariant(),
+                    Source = "CURRENT ENTRY",
+                    ProductForm = "UNKNOWN",
+                    DensityOfExplosive = double.TryParse(txtExplosiveDensity.Text, out double density) ? density : (double?)null,
+                    DetonationVelocity = double.TryParse(txtDetonationVelocity.Text, out double velocity) ? velocity : (double?)null,
+                    WeightStrength = double.TryParse(txtWeightStrength.Text, out double ws) ? ws : (double?)null
+                });
+            }
+
+            var merged = candidates
+                .Where(c => !string.IsNullOrWhiteSpace(c.TradeName))
+                .GroupBy(c => c.TradeName.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(group =>
+                {
+                    ExplosivePropertyData best = group
+                        .OrderByDescending(GetExplosiveDataScore)
+                        .ThenBy(c => c.Source)
+                        .First();
+
+                    foreach (var candidate in group)
+                    {
+                        if (!best.DensityOfExplosive.HasValue && candidate.DensityOfExplosive.HasValue)
+                            best.DensityOfExplosive = candidate.DensityOfExplosive;
+
+                        if (!best.DetonationVelocity.HasValue && candidate.DetonationVelocity.HasValue)
+                            best.DetonationVelocity = candidate.DetonationVelocity;
+
+                        if (!best.WeightStrength.HasValue && candidate.WeightStrength.HasValue)
+                            best.WeightStrength = candidate.WeightStrength;
+                    }
+
+                    best.TradeName = best.TradeName.Trim().ToUpperInvariant();
+                    best.ProductForm = string.IsNullOrWhiteSpace(best.ProductForm)
+                        ? "UNKNOWN"
+                        : best.ProductForm.Trim().ToUpperInvariant();
+                    return best;
+                })
+                .OrderBy(c => c.TradeName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return merged;
+        }
+
+        private static int GetExplosiveDataScore(ExplosivePropertyData explosive)
+        {
+            if (explosive == null)
+                return 0;
+
+            int score = 0;
+            if (explosive.DensityOfExplosive.HasValue && explosive.DensityOfExplosive.Value > 0) score++;
+            if (explosive.DetonationVelocity.HasValue && explosive.DetonationVelocity.Value > 0) score++;
+            if (explosive.WeightStrength.HasValue && explosive.WeightStrength.Value > 0) score++;
+            return score;
+        }
+
+        private void ApplyExplosiveProperties(ExplosivePropertyData explosive, string selectedRange)
+        {
+            if (explosive == null)
+                return;
+
+            bool previousLoading = isLoadingRecord;
+            isLoadingRecord = true;
+            try
+            {
+                txtExplosiveName.Text = (explosive.TradeName ?? string.Empty).Trim().ToUpperInvariant();
+
+                if (explosive.DensityOfExplosive.HasValue)
+                    txtExplosiveDensity.Text = explosive.DensityOfExplosive.Value.ToString("F2");
+
+                if (explosive.DetonationVelocity.HasValue)
+                    txtDetonationVelocity.Text = explosive.DetonationVelocity.Value.ToString("F0");
+
+                if (explosive.WeightStrength.HasValue)
+                    txtWeightStrength.Text = explosive.WeightStrength.Value.ToString("F2");
+            }
+            finally
+            {
+                isLoadingRecord = previousLoading;
+            }
+
+            if (!string.IsNullOrWhiteSpace(explosive.TradeName))
+            {
+                aiExplosiveTradeNames = (aiExplosiveTradeNames ?? Array.Empty<string>())
+                    .Concat(new[] { explosive.TradeName.Trim().ToUpperInvariant() })
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+
+                PopulateExplosiveNameComboBox(dbHelper?.GetAllRockData() ?? new List<RockData>());
+            }
+
+            TryCalculateImpedanceValue();
+
+            MessageBox.Show(
+                $"Explosive properties loaded for {txtExplosiveName.Text}.\n\n" +
+                $"Range: {(string.IsNullOrWhiteSpace(selectedRange) ? "TYPICAL" : selectedRange)}\n" +
+                $"Density: {txtExplosiveDensity.Text}\n" +
+                $"Detonation Velocity: {txtDetonationVelocity.Text}\n" +
+                $"Weight Strength: {txtWeightStrength.Text}",
+                "Explosive Properties Loaded",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
         private double GetValueByRange(Range range, string selectedRange)
         {
             if (range == null)
@@ -4912,6 +5363,114 @@ namespace RockOrePropertiesDatabase
             {
                 // Silently handle errors to avoid interrupting user input
                 System.Diagnostics.Debug.WriteLine($"Error populating geological data: {ex.Message}");
+            }
+        }
+
+        private async void txtExplosiveName_SelectedValueChanged(object sender, EventArgs e)
+        {
+            if (isLoadingRecord)
+                return;
+
+            string explosiveName = (txtExplosiveName.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(explosiveName))
+                return;
+
+            bool previousLoadingState = isLoadingRecord;
+            isLoadingRecord = true;
+            unsavedChangesDirty = false;
+
+            try
+            {
+                // Clear prior values so selected explosive values are applied deterministically.
+                txtExplosiveDensity.Text = string.Empty;
+                txtWeightStrength.Text = string.Empty;
+                txtDetonationVelocity.Text = string.Empty;
+
+                // 1) Prefer the synced global explosive catalog values.
+                ExplosiveCatalogItem catalogMatch = (dbHelper?.GetExplosiveCatalogItems() ?? new List<ExplosiveCatalogItem>())
+                    .Where(item => !string.IsNullOrWhiteSpace(item?.TradeName) &&
+                                   string.Equals(item.TradeName.Trim(), explosiveName, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(item => item.DensityOfExplosive.HasValue ? 1 : 0)
+                    .ThenByDescending(item => item.WeightStrength.HasValue ? 1 : 0)
+                    .ThenByDescending(item => item.DetonationVelocity.HasValue ? 1 : 0)
+                    .ThenByDescending(item => item.DateImported)
+                    .FirstOrDefault();
+
+                if (catalogMatch != null)
+                {
+                    if (catalogMatch.DensityOfExplosive.HasValue)
+                        txtExplosiveDensity.Text = catalogMatch.DensityOfExplosive.Value.ToString("F2");
+
+                    if (catalogMatch.WeightStrength.HasValue)
+                        txtWeightStrength.Text = catalogMatch.WeightStrength.Value.ToString("F2");
+
+                    if (catalogMatch.DetonationVelocity.HasValue)
+                        txtDetonationVelocity.Text = catalogMatch.DetonationVelocity.Value.ToString("F0");
+                }
+
+                // 2) Fill any remaining gaps from local saved records.
+                List<RockData> records = dbHelper?.GetAllRockData() ?? new List<RockData>();
+                RockData match = records
+                    .Where(r => !string.IsNullOrWhiteSpace(r?.ExplosiveName) &&
+                                string.Equals(r.ExplosiveName.Trim(), explosiveName, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(r => r.DateModified)
+                    .ThenByDescending(r => r.DateCreated)
+                    .FirstOrDefault();
+
+                if (match != null)
+                {
+                    if (string.IsNullOrWhiteSpace(txtExplosiveDensity.Text) && match.ExplosiveWeight.HasValue)
+                        txtExplosiveDensity.Text = match.ExplosiveWeight.Value.ToString("F2");
+
+                    if (string.IsNullOrWhiteSpace(txtWeightStrength.Text) && match.WeightStrength.HasValue)
+                        txtWeightStrength.Text = match.WeightStrength.Value.ToString("F2");
+                }
+
+                bool hasDensity = double.TryParse(txtExplosiveDensity.Text, out double parsedDensity) && parsedDensity > 0;
+                bool hasWeightStrength = double.TryParse(txtWeightStrength.Text, out double parsedWeightStrength) && parsedWeightStrength > 0;
+                bool hasDetonationVelocity = double.TryParse(txtDetonationVelocity.Text, out double parsedDetonationVelocity) && parsedDetonationVelocity > 0;
+
+                bool needsAiEnrichment = !hasDensity || !hasWeightStrength || !hasDetonationVelocity;
+
+                if (needsAiEnrichment)
+                {
+                    try
+                    {
+                        var service = CreateOpenAIRockService();
+                        ExplosivePropertyData aiExplosive = await service.GetExplosivePropertiesAsync(explosiveName).ConfigureAwait(true);
+
+                        if (aiExplosive != null)
+                        {
+                            if (!hasDensity && aiExplosive.DensityOfExplosive.HasValue)
+                                txtExplosiveDensity.Text = aiExplosive.DensityOfExplosive.Value.ToString("F2");
+
+                            if (!hasDetonationVelocity && aiExplosive.DetonationVelocity.HasValue)
+                                txtDetonationVelocity.Text = aiExplosive.DetonationVelocity.Value.ToString("F0");
+
+                            if (!hasWeightStrength && aiExplosive.WeightStrength.HasValue)
+                                txtWeightStrength.Text = aiExplosive.WeightStrength.Value.ToString("F2");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"=== OpenAI explosive lookup failed for '{explosiveName}': {ex.Message} ===");
+                    }
+                }
+
+                // Ensure explosive impedance is recalculated from selected explosive values.
+                TryCalculateImpedanceValue();
+            }
+            finally
+            {
+                isLoadingRecord = previousLoadingState;
+                unsavedChangesDirty = false;
+                baselineRecord = GetRockDataFromForm();
+                if (currentRecord != null)
+                {
+                    baselineRecord.Id = currentRecord.Id;
+                    baselineRecord.DateCreated = currentRecord.DateCreated;
+                    baselineRecord.DateModified = currentRecord.DateModified;
+                }
             }
         }
 
