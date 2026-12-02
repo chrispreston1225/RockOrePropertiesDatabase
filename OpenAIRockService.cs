@@ -87,6 +87,112 @@ namespace RockOrePropertiesDatabase
         }
 
         /// <summary>
+        /// Requests commercial explosive trade names (excluding primers and detonators)
+        /// and returns a distinct, alphabetically sorted upper-case list.
+        /// </summary>
+        public async Task<List<string>> GetExplosiveTradeNamesAsync()
+        {
+            const string prompt =
+                "List the common commercial explosive trade names used in mining and quarrying. " +
+                "Include ANFO, emulsion, watergel/slurry, and packaged blasting explosives only. " +
+                "Exclude detonators, primers, boosters, detonating cord, and initiation systems. " +
+                "Respond ONLY with a JSON object in the exact form {\"types\":[\"NAME1\",\"NAME2\"]}. " +
+                "Do not include explanations or markdown.";
+
+            var requestBody = new Dictionary<string, object>
+            {
+                ["model"] = Model,
+                ["temperature"] = 0.2,
+                ["messages"] = new object[]
+                {
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "system",
+                        ["content"] = "You are an explosives engineering expert that returns concise, structured JSON data."
+                    },
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "user",
+                        ["content"] = prompt
+                    }
+                }
+            };
+
+            using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _apiKey);
+                request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response = await httpClient.SendAsync(request).ConfigureAwait(false);
+                string responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
+                }
+
+                return ParseRockTypes(responseText);
+            }
+        }
+
+        /// <summary>
+        /// Requests typical explosive properties for a specific commercial explosive trade name.
+        /// </summary>
+        public async Task<ExplosivePropertyData> GetExplosivePropertiesAsync(string explosiveTradeName)
+        {
+            if (string.IsNullOrWhiteSpace(explosiveTradeName))
+                return null;
+
+            string prompt =
+                $"Provide typical mining-blast properties for the commercial explosive trade name '{explosiveTradeName}'. " +
+                "Respond ONLY with a JSON object using this exact schema (numeric values only):\n" +
+                "{\n" +
+                "  \"tradeName\": \"string\",\n" +
+                "  \"densityOfExplosive\": number,      // g/cm^3\n" +
+                "  \"detonationVelocity\": number,      // m/s\n" +
+                "  \"weightStrength\": number           // relative weight strength, ANFO=100\n" +
+                "}\n" +
+                "If a value is unknown, use 0. Exclude detonators, primers, boosters, and initiation systems.";
+
+            var requestBody = new Dictionary<string, object>
+            {
+                ["model"] = Model,
+                ["temperature"] = 0.2,
+                ["messages"] = new object[]
+                {
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "system",
+                        ["content"] = "You are an explosives engineering expert that returns concise, structured JSON data."
+                    },
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "user",
+                        ["content"] = prompt
+                    }
+                }
+            };
+
+            using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _apiKey);
+                request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response = await httpClient.SendAsync(request).ConfigureAwait(false);
+                string responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
+                }
+
+                return ParseExplosiveProperties(explosiveTradeName, responseText);
+            }
+        }
+
+        /// <summary>
         /// Requests the physical/geological properties of a specific rock or ore type
         /// from OpenAI. Returns a populated <see cref="RockPropertyData"/>, or null if
         /// the data could not be retrieved or parsed.
@@ -193,6 +299,47 @@ namespace RockOrePropertiesDatabase
                         JRC = MakeRange(GetDouble(data, "jrc")),
                         KIntercept = MakeRange(GetDouble(data, "kIntercept")),
                         MSlope = MakeRange(GetDouble(data, "mSlope"))
+                    };
+                }
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        private static ExplosivePropertyData ParseExplosiveProperties(string explosiveTradeName, string responseText)
+        {
+            string content = ExtractMessageContent(responseText);
+            if (string.IsNullOrWhiteSpace(content))
+                return null;
+
+            content = StripCodeFences(content);
+
+            try
+            {
+                using (var doc = JsonDocument.Parse(content))
+                {
+                    JsonElement data = doc.RootElement;
+                    if (data.ValueKind != JsonValueKind.Object)
+                        return null;
+
+                    string tradeName = GetString(data, "tradeName");
+                    if (string.IsNullOrWhiteSpace(tradeName))
+                        tradeName = explosiveTradeName;
+
+                    double? density = GetDouble(data, "densityOfExplosive");
+                    double? detonationVelocity = GetDouble(data, "detonationVelocity");
+                    double? weightStrength = GetDouble(data, "weightStrength");
+
+                    return new ExplosivePropertyData
+                    {
+                        TradeName = tradeName.Trim().ToUpperInvariant(),
+                        Source = "OPENAI PROPERTIES",
+                        ProductForm = "UNKNOWN",
+                        DensityOfExplosive = density.HasValue && density.Value > 0 ? density : null,
+                        DetonationVelocity = detonationVelocity.HasValue && detonationVelocity.Value > 0 ? detonationVelocity : null,
+                        WeightStrength = weightStrength.HasValue && weightStrength.Value > 0 ? weightStrength : null
                     };
                 }
             }

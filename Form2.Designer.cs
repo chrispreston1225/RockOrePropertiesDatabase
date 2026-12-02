@@ -32,235 +32,234 @@ namespace RockOrePropertiesDatabase
         /// </summary>
         private void InitializeComponent()
         {
-            this.lblRockName = new System.Windows.Forms.Label();
-            this.lblTitle = new System.Windows.Forms.Label();
-            this.btnOK = new System.Windows.Forms.Button();
-            this.btnCancel = new System.Windows.Forms.Button();
-            this.grpFilters = new DevExpress.XtraEditors.GroupControl();
-            this.cmbRockType = new DevExpress.XtraEditors.ComboBoxEdit();
-            this.cmbCategory = new DevExpress.XtraEditors.ComboBoxEdit();
-            this.lblRockType = new DevExpress.XtraEditors.LabelControl();
-            this.lblCategory = new DevExpress.XtraEditors.LabelControl();
-            this.lstRocks = new System.Windows.Forms.ListBox();
-            this.grpRangeSelection = new System.Windows.Forms.GroupBox();
-            this.rbMin = new System.Windows.Forms.RadioButton();
-            this.rbTypical = new System.Windows.Forms.RadioButton();
-            this.rbMax = new System.Windows.Forms.RadioButton();
-            this.dgvProperties = new System.Windows.Forms.DataGridView();
-            ((System.ComponentModel.ISupportInitialize)(this.grpFilters)).BeginInit();
-            this.grpFilters.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.cmbRockType.Properties)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.cmbCategory.Properties)).BeginInit();
-            this.grpRangeSelection.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvProperties)).BeginInit();
-            this.SuspendLayout();
+            lblRockName = new Label();
+            lblTitle = new Label();
+            btnOK = new Button();
+            btnCancel = new Button();
+            grpFilters = new GroupControl();
+            lblCategory = new LabelControl();
+            lblRockType = new LabelControl();
+            cmbCategory = new ComboBoxEdit();
+            cmbRockType = new ComboBoxEdit();
+            lstRocks = new ListBox();
+            grpRangeSelection = new GroupBox();
+            rbMax = new RadioButton();
+            rbTypical = new RadioButton();
+            rbMin = new RadioButton();
+            dgvProperties = new DataGridView();
+            ((System.ComponentModel.ISupportInitialize)grpFilters).BeginInit();
+            grpFilters.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)cmbCategory.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)cmbRockType.Properties).BeginInit();
+            grpRangeSelection.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvProperties).BeginInit();
+            SuspendLayout();
             // 
             // lblRockName
             // 
-            this.lblRockName.AutoSize = true;
-            this.lblRockName.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRockName.Location = new System.Drawing.Point(20, 50);
-            this.lblRockName.Name = "lblRockName";
-            this.lblRockName.Size = new System.Drawing.Size(86, 13);
-            this.lblRockName.TabIndex = 0;
-            this.lblRockName.Text = "Rock/Ore Name:";
+            lblRockName.AutoSize = true;
+            lblRockName.Font = new Font("Tahoma", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblRockName.Location = new Point(20, 50);
+            lblRockName.Name = "lblRockName";
+            lblRockName.Size = new Size(99, 13);
+            lblRockName.TabIndex = 0;
+            lblRockName.Text = "Rock/Ore Name:";
             // 
             // lblTitle
             // 
-            this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Tahoma", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.Location = new System.Drawing.Point(20, 20);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(191, 17);
-            this.lblTitle.TabIndex = 1;
-            this.lblTitle.Text = "Select Properties Range";
+            lblTitle.AutoSize = true;
+            lblTitle.Font = new Font("Tahoma", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblTitle.Location = new Point(20, 20);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Size = new Size(172, 17);
+            lblTitle.TabIndex = 1;
+            lblTitle.Text = "Select Properties Range";
             // 
             // btnOK
             // 
-            this.btnOK.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this.btnOK.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnOK.Location = new System.Drawing.Point(420, 480);
-            this.btnOK.Name = "btnOK";
-            this.btnOK.Size = new System.Drawing.Size(85, 28);
-            this.btnOK.TabIndex = 2;
-            this.btnOK.Text = "OK";
-            this.btnOK.UseVisualStyleBackColor = true;
-            this.btnOK.Click += new System.EventHandler(this.btnOK_Click);
+            btnOK.DialogResult = DialogResult.OK;
+            btnOK.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnOK.Location = new Point(420, 480);
+            btnOK.Name = "btnOK";
+            btnOK.Size = new Size(85, 28);
+            btnOK.TabIndex = 2;
+            btnOK.Text = "OK";
+            btnOK.UseVisualStyleBackColor = true;
+            btnOK.Click += btnOK_Click;
             // 
             // btnCancel
             // 
-            this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.btnCancel.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCancel.Location = new System.Drawing.Point(515, 480);
-            this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(85, 28);
-            this.btnCancel.TabIndex = 3;
-            this.btnCancel.Text = "Cancel";
-            this.btnCancel.UseVisualStyleBackColor = true;
+            btnCancel.DialogResult = DialogResult.Cancel;
+            btnCancel.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnCancel.Location = new Point(515, 480);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Size = new Size(85, 28);
+            btnCancel.TabIndex = 3;
+            btnCancel.Text = "Cancel";
+            btnCancel.UseVisualStyleBackColor = true;
             // 
             // grpFilters
             // 
-            this.grpFilters.Controls.Add(this.lblCategory);
-            this.grpFilters.Controls.Add(this.lblRockType);
-            this.grpFilters.Controls.Add(this.cmbCategory);
-            this.grpFilters.Controls.Add(this.cmbRockType);
-            this.grpFilters.Location = new System.Drawing.Point(20, 80);
-            this.grpFilters.Name = "grpFilters";
-            this.grpFilters.Size = new System.Drawing.Size(580, 80);
-            this.grpFilters.TabIndex = 4;
-            this.grpFilters.Text = "Filters";
-            // 
-            // cmbRockType
-            // 
-            this.cmbRockType.Location = new System.Drawing.Point(90, 30);
-            this.cmbRockType.Name = "cmbRockType";
-            this.cmbRockType.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbRockType.Properties.Appearance.Options.UseFont = true;
-            this.cmbRockType.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.cmbRockType.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            this.cmbRockType.Size = new System.Drawing.Size(200, 20);
-            this.cmbRockType.TabIndex = 0;
-            this.cmbRockType.SelectedIndexChanged += new System.EventHandler(this.cmbRockType_SelectedIndexChanged);
-            // 
-            // cmbCategory
-            // 
-            this.cmbCategory.Location = new System.Drawing.Point(370, 30);
-            this.cmbCategory.Name = "cmbCategory";
-            this.cmbCategory.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbCategory.Properties.Appearance.Options.UseFont = true;
-            this.cmbCategory.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
-            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.cmbCategory.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            this.cmbCategory.Size = new System.Drawing.Size(200, 20);
-            this.cmbCategory.TabIndex = 1;
-            this.cmbCategory.SelectedIndexChanged += new System.EventHandler(this.cmbCategory_SelectedIndexChanged);
-            // 
-            // lblRockType
-            // 
-            this.lblRockType.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRockType.Appearance.Options.UseFont = true;
-            this.lblRockType.Location = new System.Drawing.Point(20, 33);
-            this.lblRockType.Name = "lblRockType";
-            this.lblRockType.Size = new System.Drawing.Size(56, 13);
-            this.lblRockType.TabIndex = 2;
-            this.lblRockType.Text = "Rock Type:";
+            grpFilters.Controls.Add(lblCategory);
+            grpFilters.Controls.Add(lblRockType);
+            grpFilters.Controls.Add(cmbCategory);
+            grpFilters.Controls.Add(cmbRockType);
+            grpFilters.Location = new Point(20, 80);
+            grpFilters.Name = "grpFilters";
+            grpFilters.Size = new Size(580, 80);
+            grpFilters.TabIndex = 4;
+            grpFilters.Text = "Filters";
             // 
             // lblCategory
             // 
-            this.lblCategory.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCategory.Appearance.Options.UseFont = true;
-            this.lblCategory.Location = new System.Drawing.Point(310, 33);
-            this.lblCategory.Name = "lblCategory";
-            this.lblCategory.Size = new System.Drawing.Size(50, 13);
-            this.lblCategory.TabIndex = 3;
-            this.lblCategory.Text = "Category:";
+            lblCategory.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblCategory.Appearance.Options.UseFont = true;
+            lblCategory.Location = new Point(310, 33);
+            lblCategory.Name = "lblCategory";
+            lblCategory.Size = new Size(49, 13);
+            lblCategory.TabIndex = 3;
+            lblCategory.Text = "Category:";
+            // 
+            // lblRockType
+            // 
+            lblRockType.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblRockType.Appearance.Options.UseFont = true;
+            lblRockType.Location = new Point(20, 33);
+            lblRockType.Name = "lblRockType";
+            lblRockType.Size = new Size(54, 13);
+            lblRockType.TabIndex = 2;
+            lblRockType.Text = "Rock Type:";
+            // 
+            // cmbCategory
+            // 
+            cmbCategory.Location = new Point(370, 30);
+            cmbCategory.Name = "cmbCategory";
+            cmbCategory.Properties.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cmbCategory.Properties.Appearance.Options.UseFont = true;
+            cmbCategory.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            cmbCategory.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            cmbCategory.Size = new Size(200, 20);
+            cmbCategory.TabIndex = 1;
+            cmbCategory.SelectedIndexChanged += cmbCategory_SelectedIndexChanged;
+            // 
+            // cmbRockType
+            // 
+            cmbRockType.Location = new Point(90, 30);
+            cmbRockType.Name = "cmbRockType";
+            cmbRockType.Properties.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            cmbRockType.Properties.Appearance.Options.UseFont = true;
+            cmbRockType.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            cmbRockType.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            cmbRockType.Size = new Size(200, 20);
+            cmbRockType.TabIndex = 0;
+            cmbRockType.SelectedIndexChanged += cmbRockType_SelectedIndexChanged;
             // 
             // lstRocks
             // 
-            this.lstRocks.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lstRocks.FormattingEnabled = true;
-            this.lstRocks.Location = new System.Drawing.Point(20, 170);
-            this.lstRocks.Name = "lstRocks";
-            this.lstRocks.Size = new System.Drawing.Size(580, 160);
-            this.lstRocks.TabIndex = 5;
-            this.lstRocks.SelectedIndexChanged += new System.EventHandler(this.lstRocks_SelectedIndexChanged);
+            lstRocks.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lstRocks.FormattingEnabled = true;
+            lstRocks.ItemHeight = 13;
+            lstRocks.Location = new Point(20, 170);
+            lstRocks.Name = "lstRocks";
+            lstRocks.Size = new Size(580, 160);
+            lstRocks.TabIndex = 5;
+            lstRocks.SelectedIndexChanged += lstRocks_SelectedIndexChanged;
             // 
             // grpRangeSelection
             // 
-            this.grpRangeSelection.Controls.Add(this.rbMax);
-            this.grpRangeSelection.Controls.Add(this.rbTypical);
-            this.grpRangeSelection.Controls.Add(this.rbMin);
-            this.grpRangeSelection.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.grpRangeSelection.Location = new System.Drawing.Point(20, 340);
-            this.grpRangeSelection.Name = "grpRangeSelection";
-            this.grpRangeSelection.Size = new System.Drawing.Size(580, 120);
-            this.grpRangeSelection.TabIndex = 6;
-            this.grpRangeSelection.TabStop = false;
-            this.grpRangeSelection.Text = "Value Range Selection";
-            // 
-            // rbMin
-            // 
-            this.rbMin.AutoSize = true;
-            this.rbMin.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rbMin.Location = new System.Drawing.Point(30, 35);
-            this.rbMin.Name = "rbMin";
-            this.rbMin.Size = new System.Drawing.Size(161, 17);
-            this.rbMin.TabIndex = 0;
-            this.rbMin.Text = "Minimum (Conservative)";
-            this.rbMin.UseVisualStyleBackColor = true;
-            // 
-            // rbTypical
-            // 
-            this.rbTypical.AutoSize = true;
-            this.rbTypical.Checked = true;
-            this.rbTypical.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rbTypical.Location = new System.Drawing.Point(30, 60);
-            this.rbTypical.Name = "rbTypical";
-            this.rbTypical.Size = new System.Drawing.Size(186, 17);
-            this.rbTypical.TabIndex = 1;
-            this.rbTypical.TabStop = true;
-            this.rbTypical.Text = "Typical (Recommended)";
-            this.rbTypical.UseVisualStyleBackColor = true;
+            grpRangeSelection.Controls.Add(rbMax);
+            grpRangeSelection.Controls.Add(rbTypical);
+            grpRangeSelection.Controls.Add(rbMin);
+            grpRangeSelection.Font = new Font("Tahoma", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            grpRangeSelection.Location = new Point(20, 340);
+            grpRangeSelection.Name = "grpRangeSelection";
+            grpRangeSelection.Size = new Size(580, 120);
+            grpRangeSelection.TabIndex = 6;
+            grpRangeSelection.TabStop = false;
+            grpRangeSelection.Text = "Value Range Selection";
             // 
             // rbMax
             // 
-            this.rbMax.AutoSize = true;
-            this.rbMax.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.rbMax.Location = new System.Drawing.Point(30, 85);
-            this.rbMax.Name = "rbMax";
-            this.rbMax.Size = new System.Drawing.Size(148, 17);
-            this.rbMax.TabIndex = 2;
-            this.rbMax.Text = "Maximum (Optimistic)";
-            this.rbMax.UseVisualStyleBackColor = true;
+            rbMax.AutoSize = true;
+            rbMax.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            rbMax.Location = new Point(30, 85);
+            rbMax.Name = "rbMax";
+            rbMax.Size = new Size(126, 17);
+            rbMax.TabIndex = 2;
+            rbMax.Text = "Maximum (Optimistic)";
+            rbMax.UseVisualStyleBackColor = true;
+            // 
+            // rbTypical
+            // 
+            rbTypical.AutoSize = true;
+            rbTypical.Checked = true;
+            rbTypical.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            rbTypical.Location = new Point(30, 60);
+            rbTypical.Name = "rbTypical";
+            rbTypical.Size = new Size(139, 17);
+            rbTypical.TabIndex = 1;
+            rbTypical.TabStop = true;
+            rbTypical.Text = "Typical (Recommended)";
+            rbTypical.UseVisualStyleBackColor = true;
+            // 
+            // rbMin
+            // 
+            rbMin.AutoSize = true;
+            rbMin.Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            rbMin.Location = new Point(30, 35);
+            rbMin.Name = "rbMin";
+            rbMin.Size = new Size(140, 17);
+            rbMin.TabIndex = 0;
+            rbMin.Text = "Minimum (Conservative)";
+            rbMin.UseVisualStyleBackColor = true;
             // 
             // dgvProperties
             // 
-            this.dgvProperties.AllowUserToAddRows = false;
-            this.dgvProperties.AllowUserToDeleteRows = false;
-            this.dgvProperties.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvProperties.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvProperties.Location = new System.Drawing.Point(20, 310);
-            this.dgvProperties.Name = "dgvProperties";
-            this.dgvProperties.ReadOnly = true;
-            this.dgvProperties.RowHeadersVisible = false;
-            this.dgvProperties.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvProperties.Size = new System.Drawing.Size(580, 150);
-            this.dgvProperties.TabIndex = 10;
+            dgvProperties.AllowUserToAddRows = false;
+            dgvProperties.AllowUserToDeleteRows = false;
+            dgvProperties.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvProperties.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvProperties.Location = new Point(20, 310);
+            dgvProperties.Name = "dgvProperties";
+            dgvProperties.ReadOnly = true;
+            dgvProperties.RowHeadersVisible = false;
+            dgvProperties.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvProperties.Size = new Size(580, 150);
+            dgvProperties.TabIndex = 10;
             // 
             // Form2
             // 
-            this.AcceptButton = this.btnOK;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(620, 520);
-            this.Controls.Add(this.dgvProperties);
-            this.Controls.Add(this.grpRangeSelection);
-            this.Controls.Add(this.lstRocks);
-            this.Controls.Add(this.grpFilters);
-            this.Controls.Add(this.btnCancel);
-            this.Controls.Add(this.btnOK);
-            this.Controls.Add(this.lblTitle);
-            this.Controls.Add(this.lblRockName);
-            this.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.Name = "Form2";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Select Properties Range";
-            this.Load += new System.EventHandler(this.Form2_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.grpFilters)).EndInit();
-            this.grpFilters.ResumeLayout(false);
-            this.grpFilters.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.cmbRockType.Properties)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.cmbCategory.Properties)).EndInit();
-            this.grpRangeSelection.ResumeLayout(false);
-            this.grpRangeSelection.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvProperties)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AcceptButton = btnOK;
+            AutoScaleDimensions = new SizeF(6F, 13F);
+            AutoScaleMode = AutoScaleMode.Font;
+            CancelButton = btnCancel;
+            ClientSize = new Size(620, 520);
+            Controls.Add(dgvProperties);
+            Controls.Add(grpRangeSelection);
+            Controls.Add(lstRocks);
+            Controls.Add(grpFilters);
+            Controls.Add(btnCancel);
+            Controls.Add(btnOK);
+            Controls.Add(lblTitle);
+            Controls.Add(lblRockName);
+            Font = new Font("Tahoma", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "Form2";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Select Properties Range";
+            Load += Form2_Load;
+            ((System.ComponentModel.ISupportInitialize)grpFilters).EndInit();
+            grpFilters.ResumeLayout(false);
+            grpFilters.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)cmbCategory.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)cmbRockType.Properties).EndInit();
+            grpRangeSelection.ResumeLayout(false);
+            grpRangeSelection.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvProperties).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
 
         }
 

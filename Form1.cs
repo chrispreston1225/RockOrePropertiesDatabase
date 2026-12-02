@@ -38,7 +38,7 @@ namespace RockOrePropertiesDatabase
             InitializeComponent();
 
             // Initialize cached fonts BEFORE InitializeGridView
-            normalFont = new Font("Tahoma", 8F, FontStyle.Regular);
+            normalFont = new Font("Tahoma", 8.25F, FontStyle.Bold);
             boldFont9 = new Font("Tahoma", 8.25F, FontStyle.Bold);
             boldFont10 = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
@@ -89,7 +89,6 @@ namespace RockOrePropertiesDatabase
 
             MessageBox.Show(
                 $"Global explosives catalog sync complete.\n\n" +
-                $"Source database: {summary.SourceDatabasePath}\n" +
                 $"Products scanned: {summary.TotalProductsRead}\n" +
                 $"Imported/updated: {summary.ImportedOrUpdatedCount}\n" +
                 $"Excluded military products: {summary.ExcludedMilitaryCount}\n" +
@@ -295,7 +294,7 @@ namespace RockOrePropertiesDatabase
 
             // Use cached font instead of creating a new one
             gridResults.DefaultCellStyle.Font = normalFont;
-            gridResults.DefaultCellStyle.ForeColor = Color.Black;
+            gridResults.DefaultCellStyle.ForeColor = Color.DarkBlue;
 
             // Add custom formatting for bold and colored text
             gridResults.CellFormatting += GridViewResults_CellFormatting;
@@ -319,12 +318,12 @@ namespace RockOrePropertiesDatabase
                 else
                     e.CellStyle.Font = boldFont9;
 
-                e.CellStyle.ForeColor = row.TextColor;
+                e.CellStyle.ForeColor = Color.DarkBlue;
             }
             else
             {
                 e.CellStyle.Font = normalFont;
-                e.CellStyle.ForeColor = Color.Black;
+                e.CellStyle.ForeColor = Color.DarkBlue;
             }
         }
 
@@ -3892,113 +3891,105 @@ namespace RockOrePropertiesDatabase
 
             try
             {
-                // Show file dialog to choose save location on LOCAL machine
-                SaveFileDialog saveFileDialog = new SaveFileDialog();
-                saveFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|Excel 97-2003 Workbook (*.xls)|*.xls";
-                saveFileDialog.FilterIndex = 1;
-                saveFileDialog.FileName = $"{currentRecord.RockName ?? "RockData"}_Export_{DateTime.Now:yyyyMMdd_HHmmss}";
-                saveFileDialog.Title = "Export to Excel - Save to Local Machine";
-                saveFileDialog.CheckFileExists = false;
+                bool excelAlreadyRunning = IsExcelRunning() || IsExcelProcessRunning();
+                bool exportToCurrentWorkbook = false;
+                string exportedFilePath = null;
 
-                // Set initial directory to LOCAL Documents folder (NOT OneDrive)
-                string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                string exportFolder = Path.Combine(documentsPath, "RockOreExports");
-
-                // Create the export folder if it doesn't exist
-                try
+                if (excelAlreadyRunning)
                 {
-                    if (!Directory.Exists(exportFolder))
-                    {
-                        Directory.CreateDirectory(exportFolder);
-                    }
-                    saveFileDialog.InitialDirectory = exportFolder;
-                }
-                catch
-                {
-                    // If we can't create the folder, just use Documents
-                    saveFileDialog.InitialDirectory = documentsPath;
-                }
+                    DialogResult destinationChoice = MessageBox.Show(
+                        "Excel appears to already be open.\n\n" +
+                        "Do you want to save this export to the EXISTING open spreadsheet (as a new tab),\n" +
+                        "or save to a NEW spreadsheet file?\n\n" +
+                        "• Yes = Existing open spreadsheet (new tab)\n" +
+                        "• No = New spreadsheet file\n" +
+                        "• Cancel = Abort export",
+                        "Export Destination",
+                        MessageBoxButtons.YesNoCancel,
+                        MessageBoxIcon.Question);
 
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
-                {
-                    string exportedFilePath = saveFileDialog.FileName;
-
-                    // Validate that the path is not a URL (OneDrive/SharePoint)
-                    if (exportedFilePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                        exportedFilePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageBox.Show(
-                            "❌ Cannot Export to Cloud URL\n\n" +
-                            "The selected location is a cloud URL and cannot be used for Excel export.\n\n" +
-                            "Please save to a LOCAL folder instead:\n\n" +
-                            "📁 Recommended locations:\n" +
-                            "• Documents\\RockOreExports (default)\n" +
-                            "• Desktop\n" +
-                            "• Any local drive (C:\\, D:\\, etc.)",
-                            "Cloud Path Not Supported",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
+                    if (destinationChoice == DialogResult.Cancel)
                         return;
-                    }
 
-                    bool fileExists = File.Exists(exportedFilePath);
-
-                    // If file exists, ask whether to add worksheet or overwrite
-                    if (fileExists)
+                    if (destinationChoice == DialogResult.Yes)
                     {
-                        DialogResult addSheetResult = MessageBox.Show(
-                            $"📄 File Already Exists\n\n" +
-                            $"{Path.GetFileName(exportedFilePath)}\n\n" +
-                            "Would you like to add a new worksheet to this file?\n\n" +
-                            "• Click YES to add a new tab\n" +
-                            "• Click NO to cancel and choose a different file",
-                            "Add to Existing Workbook?",
-                            MessageBoxButtons.YesNo,
-                            MessageBoxIcon.Question);
-
-                        if (addSheetResult != DialogResult.Yes)
-                            return;
-                    }
-
-                    // Show progress bar
-                    ShowProgressBar();
-
-                    // Check if Excel is running NOW to determine if we should keep it open
-                    bool isExcelCurrentlyRunning = IsExcelRunning();
-
-                    // Export to the selected file (will add worksheet if file exists)
-                    bool workbookLeftOpen = ExportToExcel(exportedFilePath, isExcelCurrentlyRunning);
-
-                    // Hide progress bar
-                    HideProgressBar();
-
-                    // Show appropriate success message
-                    if (workbookLeftOpen)
-                    {
-                        // Workbook is open in Excel
-                        string message = fileExists
-                            ? $"✅ New worksheet added successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now active in Excel."
-                            : $"✅ Data exported successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now open in Excel.";
-
-                        MessageBox.Show(message, "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        // Always target the currently open Excel instance.
+                        // ExportToExcel will add a new worksheet/tab to the active workbook.
+                        exportToCurrentWorkbook = true;
+                        exportedFilePath = GetActiveWorkbookPath();
                     }
                     else
                     {
-                        // Workbook was closed, ask to open
-                        string message = fileExists
-                            ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?"
-                            : $"Data exported successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?";
+                        if (!TryGetNewExcelExportPath(out exportedFilePath))
+                            return;
+                    }
+                }
+                else
+                {
+                    if (!TryGetNewExcelExportPath(out exportedFilePath))
+                        return;
+                }
 
-                        if (MessageBox.Show(message, "Export Successful", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                bool fileExists = File.Exists(exportedFilePath);
+
+                // If user selected a file path manually and it exists, confirm adding a new worksheet.
+                if (fileExists && !exportToCurrentWorkbook)
+                {
+                    DialogResult addSheetResult = MessageBox.Show(
+                        $"📄 File Already Exists\n\n" +
+                        $"{Path.GetFileName(exportedFilePath)}\n\n" +
+                        "Would you like to add a new worksheet to this file?\n\n" +
+                        "• Click YES to add a new tab\n" +
+                        "• Click NO to cancel and choose a different file",
+                        "Add to Existing Workbook?",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (addSheetResult != DialogResult.Yes)
+                        return;
+                }
+
+                // Show progress bar
+                ShowProgressBar();
+
+                // Export to selected destination.
+                // keepExcelOpen=true only when user explicitly chose the current open workbook.
+                bool workbookLeftOpen = ExportToExcel(exportedFilePath, exportToCurrentWorkbook);
+
+                // Hide progress bar
+                HideProgressBar();
+
+                // Show appropriate success message
+                if (workbookLeftOpen)
+                {
+                    string targetWorkbookName = string.IsNullOrWhiteSpace(exportedFilePath)
+                        ? "Current Workbook"
+                        : Path.GetFileName(exportedFilePath);
+
+                    string message = exportToCurrentWorkbook
+                        ? $"✅ New worksheet added successfully to the current workbook.\n\n{targetWorkbookName}"
+                        : (fileExists
+                            ? $"✅ New worksheet added successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now active in Excel."
+                            : $"✅ Data exported successfully!\n\n{Path.GetFileName(exportedFilePath)}\n\nThe workbook is now open in Excel.");
+
+                    MessageBox.Show(message, "Export Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    // Workbook was closed, ask to open
+                    string message = fileExists
+                        ? $"New worksheet added successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?"
+                        : $"Data exported successfully to:\n{exportedFilePath}\n\nWould you like to open the Excel file now?";
+
+                    if (MessageBox.Show(message, "Export Successful", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    {
+                        try
                         {
-                            try
-                            {
-                                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exportedFilePath) { UseShellExecute = true });
-                            }
-                            catch (Exception openEx)
-                            {
-                                MessageBox.Show($"Could not open the file:\n{openEx.Message}", "Open Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                            }
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exportedFilePath) { UseShellExecute = true });
+                        }
+                        catch (Exception openEx)
+                        {
+                            MessageBox.Show($"Could not open the file:\n{openEx.Message}", "Open Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         }
                     }
                 }
@@ -4028,13 +4019,72 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private bool TryGetNewExcelExportPath(out string exportedFilePath)
+        {
+            exportedFilePath = null;
+
+            using (SaveFileDialog saveFileDialog = new SaveFileDialog())
+            {
+                saveFileDialog.Filter = "Excel Workbook (*.xlsx)|*.xlsx|Excel 97-2003 Workbook (*.xls)|*.xls";
+                saveFileDialog.FilterIndex = 1;
+                saveFileDialog.FileName = $"{currentRecord?.RockName ?? "RockData"}_Export_{DateTime.Now:yyyyMMdd_HHmmss}";
+                saveFileDialog.Title = "Export to Excel - Save to Local Machine";
+                saveFileDialog.CheckFileExists = false;
+
+                // Set initial directory to LOCAL Documents folder (NOT OneDrive)
+                string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                string exportFolder = Path.Combine(documentsPath, "RockOreExports");
+
+                // Create the export folder if it doesn't exist
+                try
+                {
+                    if (!Directory.Exists(exportFolder))
+                    {
+                        Directory.CreateDirectory(exportFolder);
+                    }
+                    saveFileDialog.InitialDirectory = exportFolder;
+                }
+                catch
+                {
+                    // If we can't create the folder, just use Documents
+                    saveFileDialog.InitialDirectory = documentsPath;
+                }
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return false;
+
+                string selectedPath = saveFileDialog.FileName;
+
+                // Validate that the path is not a URL (OneDrive/SharePoint)
+                if (selectedPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    selectedPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(
+                        "❌ Cannot Export to Cloud URL\n\n" +
+                        "The selected location is a cloud URL and cannot be used for Excel export.\n\n" +
+                        "Please save to a LOCAL folder instead:\n\n" +
+                        "📁 Recommended locations:\n" +
+                        "• Documents\\RockOreExports (default)\n" +
+                        "• Desktop\n" +
+                        "• Any local drive (C:\\, D:\\, etc.)",
+                        "Cloud Path Not Supported",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return false;
+                }
+
+                exportedFilePath = selectedPath;
+                return true;
+            }
+        }
+
         [System.Runtime.InteropServices.DllImport("ole32.dll")]
         private static extern int CLSIDFromProgID(
             [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPWStr)] string lpszProgID,
             out Guid lpclsid);
 
-        [System.Runtime.InteropServices.DllImport("oleaut32.dll", PreserveSig = false)]
-        private static extern void GetActiveObjectNative(
+        [System.Runtime.InteropServices.DllImport("oleaut32.dll", EntryPoint = "GetActiveObject", PreserveSig = true)]
+        private static extern int GetActiveObjectNative(
             ref Guid rclsid,
             IntPtr pvReserved,
             [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.IUnknown)] out object ppunk);
@@ -4049,12 +4099,15 @@ namespace RockOrePropertiesDatabase
             if (hr < 0)
                 System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(hr);
 
-            GetActiveObjectNative(ref clsid, IntPtr.Zero, out object obj);
+            hr = GetActiveObjectNative(ref clsid, IntPtr.Zero, out object obj);
+            if (hr < 0)
+                System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(hr);
+
             return obj;
         }
 
         /// <summary>
-        /// Checks if Excel is currently running
+        /// Checks if Excel is currently running as a COM automation instance.
         /// </summary>
         private bool IsExcelRunning()
         {
@@ -4069,9 +4122,24 @@ namespace RockOrePropertiesDatabase
             }
             catch
             {
-                // Excel is not running
+                // Excel COM automation instance not available.
             }
             return false;
+        }
+
+        /// <summary>
+        /// Checks if any Excel process is running.
+        /// </summary>
+        private bool IsExcelProcessRunning()
+        {
+            try
+            {
+                return System.Diagnostics.Process.GetProcessesByName("EXCEL").Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         /// <summary>
@@ -4116,9 +4184,10 @@ namespace RockOrePropertiesDatabase
 
         private bool ExportToExcel(string filePath, bool keepExcelOpen = false)
         {
-            // Validate that the file path is not a URL
-            if (filePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                filePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            // Validate that the file path is not a URL (when a path is provided)
+            if (!string.IsNullOrWhiteSpace(filePath) &&
+                (filePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                 filePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
             {
                 throw new ArgumentException(
                     "Cannot save Excel file to a web URL (OneDrive, SharePoint, etc.).\n\n" +
@@ -4164,7 +4233,8 @@ namespace RockOrePropertiesDatabase
                 // Check if Excel is already running
                 if (keepExcelOpen)
                 {
-                    // Excel is running - connect to existing instance
+                    // User explicitly chose the existing open Excel instance.
+                    // Do not fall back to a new hidden instance.
                     try
                     {
                         currentStep = "Getting active Excel instance";
@@ -4176,15 +4246,9 @@ namespace RockOrePropertiesDatabase
                         currentStep = "Disabling Excel alerts";
                         excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
-                        // If we can't get the existing instance, create a new one
-                        currentStep = "Creating new Excel instance (fallback)";
-                        excelApp = Activator.CreateInstance(excelType);
-                        currentStep = "Setting Excel visibility";
-                        excelApp.GetType().InvokeMember("Visible", BindingFlags.SetProperty, null, excelApp, new object[] { false });
-                        currentStep = "Setting Excel display alerts";
-                        excelApp.GetType().InvokeMember("DisplayAlerts", BindingFlags.SetProperty, null, excelApp, new object[] { false });
+                        throw new Exception("Could not connect to the existing open Excel instance. Please make sure Excel is open with a workbook, then try again.", ex);
                     }
                 }
                 else
@@ -4208,49 +4272,15 @@ namespace RockOrePropertiesDatabase
                 if (useExistingInstance)
                 {
                     currentStep = "Getting active workbook from Excel";
-                    try
-                    {
-                        // Try to get the active workbook that's already open
-                        workbook = excelApp.GetType().InvokeMember("ActiveWorkbook", BindingFlags.GetProperty, null, excelApp, null);
 
-                        if (workbook != null)
-                        {
-                            // Use the active workbook - don't check paths, just use what's open
-                            UpdateProgress(20, "Using active workbook...");
-                        }
-                        else
-                        {
-                            // No active workbook, check if file exists
-                            fileExists = File.Exists(filePath);
-                            if (fileExists)
-                            {
-                                currentStep = "Opening existing file";
-                                UpdateProgress(20, "Opening existing workbook...");
-                                workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
-                            }
-                            else
-                            {
-                                currentStep = "Creating new workbook";
-                                workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
-                            }
-                        }
-                    }
-                    catch
+                    // Must use the currently active workbook when keepExcelOpen is true.
+                    workbook = excelApp.GetType().InvokeMember("ActiveWorkbook", BindingFlags.GetProperty, null, excelApp, null);
+                    if (workbook == null)
                     {
-                        // Fallback: check if file exists
-                        fileExists = File.Exists(filePath);
-                        if (fileExists)
-                        {
-                            currentStep = "Opening existing workbook (fallback)";
-                            UpdateProgress(20, "Opening existing workbook...");
-                            workbook = workbooks.GetType().InvokeMember("Open", BindingFlags.InvokeMethod, null, workbooks, new object[] { filePath });
-                        }
-                        else
-                        {
-                            currentStep = "Creating new workbook (fallback)";
-                            workbook = workbooks.GetType().InvokeMember("Add", BindingFlags.InvokeMethod, null, workbooks, null);
-                        }
+                        throw new Exception("No active workbook is open in Excel. Please open or activate a workbook in Excel, then try export again.");
                     }
+
+                    UpdateProgress(20, "Using active workbook...");
                 }
                 else
                 {
@@ -4459,11 +4489,18 @@ namespace RockOrePropertiesDatabase
                 // Save workbook - different approach based on scenario
                 try
                 {
-                    // If using existing Excel instance, just save the workbook (it already has a path)
+                    // If using existing Excel instance, save when a path exists.
+                    // If workbook is unsaved/new, leave it open with the new tab and let the user save manually.
                     if (useExistingInstance)
                     {
-                        currentStep = "Saving to existing workbook";
-                        workbook.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, workbook, null);
+                        object pathProperty = workbook.GetType().InvokeMember("Path", BindingFlags.GetProperty, null, workbook, null);
+                        string workbookPath = pathProperty as string;
+
+                        if (!string.IsNullOrWhiteSpace(workbookPath))
+                        {
+                            currentStep = "Saving to existing workbook";
+                            workbook.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, workbook, null);
+                        }
                     }
                     else
                     {
@@ -4500,21 +4537,35 @@ namespace RockOrePropertiesDatabase
                 }
                 catch (Exception saveEx)
                 {
-                    currentStep = $"Save failed - attempting alternative method";
-
-                    // Alternative: Try simple SaveAs without file format parameter
-                    try
+                    // For existing open Excel workbooks, the export is already written to a new tab.
+                    // If save fails (for example, unsaved/readonly workbook), keep Excel open and let
+                    // the user save manually from Excel instead of forcing a SaveAs with a null path.
+                    if (useExistingInstance)
                     {
-                        if (File.Exists(filePath))
-                        {
-                            File.Delete(filePath);
-                        }
-                        workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath });
+                        currentStep = "Save failed for existing workbook; leaving workbook open";
+                        System.Diagnostics.Debug.WriteLine($"=== Excel Save warning (existing workbook): {saveEx.Message} ===");
                     }
-                    catch
+                    else
                     {
-                        // Re-throw the original exception with more context
-                        throw new Exception($"Failed to save workbook. Original error: {saveEx.Message}\nFile path: {filePath}", saveEx);
+                        currentStep = "Save failed - attempting alternative method";
+
+                        // Alternative: Try simple SaveAs without file format parameter
+                        try
+                        {
+                            if (string.IsNullOrWhiteSpace(filePath))
+                                throw new Exception("No file path was provided for SaveAs.");
+
+                            if (File.Exists(filePath))
+                            {
+                                File.Delete(filePath);
+                            }
+                            workbook.GetType().InvokeMember("SaveAs", BindingFlags.InvokeMethod, null, workbook, new object[] { filePath });
+                        }
+                        catch
+                        {
+                            // Re-throw the original exception with more context
+                            throw new Exception($"Failed to save workbook. Original error: {saveEx.Message}\nFile path: {filePath}", saveEx);
+                        }
                     }
                 }
 

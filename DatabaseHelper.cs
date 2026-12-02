@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
 using System.IO;
+using System.Linq;
 
 namespace RockOrePropertiesDatabase
 {
@@ -10,6 +11,8 @@ namespace RockOrePropertiesDatabase
     {
         private string connectionString;
         private string dbPath;
+
+        public ExplosiveCatalogSyncSummary LastExplosiveCatalogSyncSummary { get; private set; } = new ExplosiveCatalogSyncSummary();
 
         public DatabaseHelper()
         {
@@ -84,6 +87,8 @@ namespace RockOrePropertiesDatabase
 
             connectionString = $"Data Source={dbPath};Version=3;";
             InitializeDatabase();
+            EnsureExplosiveCatalogTable();
+            SyncExplosiveCatalogFromExplosivesDatabaseAnalyzer();
 
             // DIAGNOSTIC: Verify database has records
             VerifyDatabaseContents();
@@ -300,6 +305,230 @@ namespace RockOrePropertiesDatabase
                 // If migration fails, it's likely because columns already exist or database is new
                 // Safe to ignore
             }
+        }
+
+        private void EnsureExplosiveCatalogTable()
+        {
+            using (SQLiteConnection conn = new SQLiteConnection(connectionString))
+            {
+                conn.Open();
+                string createTableQuery = @"
+                    CREATE TABLE IF NOT EXISTS ExplosiveCatalog (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        TradeName TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                        Manufacturer TEXT,
+                        ExplosiveType TEXT,
+                        ProductForm TEXT,
+                        DensityOfExplosive REAL,
+                        DetonationVelocity REAL,
+                        WeightStrength REAL,
+                        Source TEXT,
+                        DateImported DATETIME
+                    )";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(createTableQuery, conn))
+                {
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public List<ExplosiveCatalogItem> GetExplosiveCatalogItems()
+        {
+            var items = new List<ExplosiveCatalogItem>();
+            using (SQLiteConnection conn = new SQLiteConnection(connectionString))
+            {
+                conn.Open();
+                const string query = @"
+                    SELECT Id, TradeName, Manufacturer, ExplosiveType, ProductForm,
+                           DensityOfExplosive, DetonationVelocity, WeightStrength,
+                           Source, DateImported
+                    FROM ExplosiveCatalog
+                    ORDER BY ProductForm, TradeName";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(query, conn))
+                using (SQLiteDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        items.Add(new ExplosiveCatalogItem
+                        {
+                            Id = Convert.ToInt32(reader["Id"]),
+                            TradeName = reader["TradeName"]?.ToString(),
+                            Manufacturer = reader["Manufacturer"] == DBNull.Value ? null : reader["Manufacturer"].ToString(),
+                            ExplosiveType = reader["ExplosiveType"] == DBNull.Value ? null : reader["ExplosiveType"].ToString(),
+                            ProductForm = reader["ProductForm"] == DBNull.Value ? null : reader["ProductForm"].ToString(),
+                            DensityOfExplosive = reader["DensityOfExplosive"] == DBNull.Value ? (double?)null : Convert.ToDouble(reader["DensityOfExplosive"]),
+                            DetonationVelocity = reader["DetonationVelocity"] == DBNull.Value ? (double?)null : Convert.ToDouble(reader["DetonationVelocity"]),
+                            WeightStrength = reader["WeightStrength"] == DBNull.Value ? (double?)null : Convert.ToDouble(reader["WeightStrength"]),
+                            Source = reader["Source"] == DBNull.Value ? null : reader["Source"].ToString(),
+                            DateImported = reader["DateImported"] == DBNull.Value ? DateTime.Now : Convert.ToDateTime(reader["DateImported"])
+                        });
+                    }
+                }
+            }
+
+            return items;
+        }
+
+        public int SyncExplosiveCatalogFromExplosivesDatabaseAnalyzer()
+        {
+            var summary = new ExplosiveCatalogSyncSummary();
+
+            try
+            {
+                string sourceDbPath = ResolveExplosivesAnalyzerDatabasePath();
+                summary.SourceDatabasePath = sourceDbPath;
+                summary.SourceDatabaseFound = !string.IsNullOrWhiteSpace(sourceDbPath) && File.Exists(sourceDbPath);
+
+                if (!summary.SourceDatabaseFound)
+                {
+                    LastExplosiveCatalogSyncSummary = summary;
+                    return 0;
+                }
+
+                using (var sourceConn = new SQLiteConnection($"Data Source={sourceDbPath};Version=3;"))
+                using (var targetConn = new SQLiteConnection(connectionString))
+                {
+                    sourceConn.Open();
+                    targetConn.Open();
+
+                    const string sourceQuery = @"
+                        SELECT TradeName, Manufacturer, ExplosiveType, DensityOfExplosive,
+                               CriticalDetonationVelocity, IdealDetonationVelocity,
+                               WeightStrength, BulkProduct
+                        FROM ExplosiveProducts
+                        WHERE TradeName IS NOT NULL";
+
+                    using (var tx = targetConn.BeginTransaction())
+                    using (var sourceCmd = new SQLiteCommand(sourceQuery, sourceConn))
+                    using (var sourceReader = sourceCmd.ExecuteReader())
+                    using (var upsertCmd = new SQLiteCommand(@"
+                        INSERT INTO ExplosiveCatalog
+                            (TradeName, Manufacturer, ExplosiveType, ProductForm,
+                             DensityOfExplosive, DetonationVelocity, WeightStrength,
+                             Source, DateImported)
+                        VALUES
+                            (@TradeName, @Manufacturer, @ExplosiveType, @ProductForm,
+                             @DensityOfExplosive, @DetonationVelocity, @WeightStrength,
+                             @Source, @DateImported)
+                        ON CONFLICT(TradeName) DO UPDATE SET
+                            Manufacturer = excluded.Manufacturer,
+                            ExplosiveType = excluded.ExplosiveType,
+                            ProductForm = excluded.ProductForm,
+                            DensityOfExplosive = excluded.DensityOfExplosive,
+                            DetonationVelocity = excluded.DetonationVelocity,
+                            WeightStrength = excluded.WeightStrength,
+                            Source = excluded.Source,
+                            DateImported = excluded.DateImported;", targetConn, tx))
+                    {
+                        int upserted = 0;
+
+                        while (sourceReader.Read())
+                        {
+                            summary.TotalProductsRead++;
+
+                            string tradeName = NormalizeText(sourceReader["TradeName"]?.ToString());
+                            string manufacturer = NormalizeText(sourceReader["Manufacturer"]?.ToString());
+                            string explosiveType = NormalizeText(sourceReader["ExplosiveType"]?.ToString());
+
+                            if (string.IsNullOrWhiteSpace(tradeName))
+                                continue;
+
+                            if (IsMilitaryExplosive(tradeName, explosiveType))
+                            {
+                                summary.ExcludedMilitaryCount++;
+                                continue;
+                            }
+
+                            if (IsExcludedInitiatingType(tradeName, explosiveType))
+                            {
+                                summary.ExcludedInitiatingCount++;
+                                continue;
+                            }
+
+                            bool bulkProduct = sourceReader["BulkProduct"] != DBNull.Value && Convert.ToInt32(sourceReader["BulkProduct"]) == 1;
+                            string productForm = bulkProduct ? "BULK" : "PACKAGED";
+
+                            double? criticalVelocity = sourceReader["CriticalDetonationVelocity"] == DBNull.Value ? (double?)null : Convert.ToDouble(sourceReader["CriticalDetonationVelocity"]);
+                            double? idealVelocity = sourceReader["IdealDetonationVelocity"] == DBNull.Value ? (double?)null : Convert.ToDouble(sourceReader["IdealDetonationVelocity"]);
+                            double? detonationVelocity = idealVelocity ?? criticalVelocity;
+
+                            upsertCmd.Parameters.Clear();
+                            upsertCmd.Parameters.AddWithValue("@TradeName", tradeName.ToUpperInvariant());
+                            upsertCmd.Parameters.AddWithValue("@Manufacturer", (object)manufacturer ?? DBNull.Value);
+                            upsertCmd.Parameters.AddWithValue("@ExplosiveType", (object)explosiveType ?? DBNull.Value);
+                            upsertCmd.Parameters.AddWithValue("@ProductForm", productForm);
+                            upsertCmd.Parameters.AddWithValue("@DensityOfExplosive", sourceReader["DensityOfExplosive"] == DBNull.Value ? (object)DBNull.Value : Convert.ToDouble(sourceReader["DensityOfExplosive"]));
+                            upsertCmd.Parameters.AddWithValue("@DetonationVelocity", detonationVelocity.HasValue ? (object)detonationVelocity.Value : DBNull.Value);
+                            upsertCmd.Parameters.AddWithValue("@WeightStrength", sourceReader["WeightStrength"] == DBNull.Value ? (object)DBNull.Value : Convert.ToDouble(sourceReader["WeightStrength"]));
+                            upsertCmd.Parameters.AddWithValue("@Source", "GLOBAL EXPLOSIVES CATALOG");
+                            upsertCmd.Parameters.AddWithValue("@DateImported", DateTime.Now);
+
+                            if (upsertCmd.ExecuteNonQuery() > 0)
+                                upserted++;
+                        }
+
+                        tx.Commit();
+                        summary.ImportedOrUpdatedCount = upserted;
+                        LastExplosiveCatalogSyncSummary = summary;
+                        return upserted;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                summary.ErrorMessage = ex.Message;
+                LastExplosiveCatalogSyncSummary = summary;
+                System.Diagnostics.Debug.WriteLine($"DatabaseHelper: Explosive catalog sync failed: {ex.Message}");
+                return 0;
+            }
+        }
+
+        private static string ResolveExplosivesAnalyzerDatabasePath()
+        {
+            string root = @"C:\Users\chris\source\repos\chrispreston1225\ExplosivesDatabaseAnalyzer";
+            string[] candidates =
+            {
+                Path.Combine(root, "ExplosivesDatabase.db"),
+                Path.Combine(root, "bin", "Debug", "net8.0-windows", "ExplosivesDatabase.db"),
+                Path.Combine(root, "bin", "Debug", "ExplosivesDatabase.db"),
+                Path.Combine(root, "bin", "Release", "net8.0-windows", "ExplosivesDatabase.db"),
+                Path.Combine(root, "bin", "Release", "ExplosivesDatabase.db")
+            };
+
+            return candidates.FirstOrDefault(File.Exists);
+        }
+
+        private static string NormalizeText(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return null;
+
+            return value.Trim();
+        }
+
+        private static bool IsExcludedInitiatingType(string tradeName, string explosiveType)
+        {
+            string combined = ((tradeName ?? string.Empty) + " " + (explosiveType ?? string.Empty)).ToUpperInvariant();
+
+            return combined.Contains("DETONATOR") ||
+                   combined.Contains("PRIMER") ||
+                   combined.Contains("BOOSTER") ||
+                   combined.Contains("INITIATION") ||
+                   combined.Contains("DETONATING CORD");
+        }
+
+        private static bool IsMilitaryExplosive(string tradeName, string explosiveType)
+        {
+            string combined = ((tradeName ?? string.Empty) + " " + (explosiveType ?? string.Empty)).ToUpperInvariant();
+            string[] militaryTerms =
+            {
+                "MILITARY", "RDX", "HMX", "C4", "C-4", "SEM TEX", "SEMTEX",
+                "TNT", "PETN", "COMPOSITION B", "TRITONAL", "TORPEX", "PBX"
+            };
+
+            return militaryTerms.Any(combined.Contains);
         }
 
         public int AddRockData(RockData data)
