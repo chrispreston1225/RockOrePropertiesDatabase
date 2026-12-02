@@ -5036,11 +5036,10 @@ namespace RockOrePropertiesDatabase
                 SetProgress(100);
                 HideProgressBar();
 
-                MessageBox.Show(
-                    $"OpenAI reference search completed for '{rockName}'.\n\n{sourceUrl}",
-                    "Information Source Found",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sourceUrl)
+                {
+                    UseShellExecute = true
+                });
             }
             catch (Exception ex)
             {

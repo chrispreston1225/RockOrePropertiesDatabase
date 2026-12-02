@@ -71,7 +71,7 @@ namespace RockOrePropertiesDatabase
             txtRockName = new ComboBoxEdit();
             txtAlias = new TextEdit();
             txtRockType = new TextEdit();
-            txtInfoSource = new DevExpress.XtraEditors.ButtonEdit();
+            txtInfoSource = new ButtonEdit();
             lblRockName = new LabelControl();
             lblAlias = new LabelControl();
             lblRockType = new LabelControl();
@@ -619,10 +619,8 @@ namespace RockOrePropertiesDatabase
             txtInfoSource.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtInfoSource.Properties.Appearance.Options.UseBackColor = true;
             txtInfoSource.Properties.Appearance.Options.UseFont = true;
+            txtInfoSource.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
             txtInfoSource.Properties.CharacterCasing = CharacterCasing.Upper;
-            txtInfoSource.Properties.Buttons.Clear();
-            txtInfoSource.Properties.Buttons.Add(new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Ellipsis));
-            txtInfoSource.Properties.Buttons[0].ToolTip = "Search for the rock property data source";
             txtInfoSource.Size = new Size(230, 20);
             txtInfoSource.TabIndex = 9;
             txtInfoSource.ButtonClick += txtInfoSource_ButtonClick;
@@ -653,11 +651,11 @@ namespace RockOrePropertiesDatabase
             // 
             // lblInfoSource
             // 
-            lblInfoSource.Location = new Point(107, 107);
+            lblInfoSource.Location = new Point(120, 107);
             lblInfoSource.Name = "lblInfoSource";
-            lblInfoSource.Size = new Size(37, 13);
+            lblInfoSource.Size = new Size(23, 13);
             lblInfoSource.TabIndex = 8;
-            lblInfoSource.Text = "Source:";
+            lblInfoSource.Text = "URL:";
             // 
             // grpGeology
             // 
@@ -1447,9 +1445,9 @@ namespace RockOrePropertiesDatabase
             labelControl1.Appearance.Options.UseForeColor = true;
             labelControl1.Location = new Point(635, 20);
             labelControl1.Name = "labelControl1";
-            labelControl1.Size = new Size(54, 11);
+            labelControl1.Size = new Size(53, 11);
             labelControl1.TabIndex = 507;
-            labelControl1.Text = "Version AI";
+            labelControl1.Text = "version AI";
             // 
             // Form1
             // 
