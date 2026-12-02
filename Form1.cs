@@ -398,7 +398,8 @@ namespace RockOrePropertiesDatabase
                 !string.IsNullOrWhiteSpace(txtJRC.Text) ||
                 !string.IsNullOrWhiteSpace(txtWeightStrength.Text) ||
                 !string.IsNullOrWhiteSpace(txtExplosiveName.Text) ||
-                !string.IsNullOrWhiteSpace(txtExplosiveWeight.Text) ||
+                !string.IsNullOrWhiteSpace(txtExplosiveDensity.Text) ||
+                !string.IsNullOrWhiteSpace(txtDetonationVelocity.Text) ||
                 !string.IsNullOrWhiteSpace(txtKIntercept.Text) ||
                 !string.IsNullOrWhiteSpace(txtmSlope.Text))
             {
@@ -720,6 +721,42 @@ namespace RockOrePropertiesDatabase
 
             // Final calculation
             return staticCompressiveStrength * expRatio * sqrtTerm * logTerm;
+        }
+
+        /// <summary>
+        /// Attempts to calculate impedance values in MegaNewtons.
+        /// Rock Impedance Formula: Geology Density × P-Wave Velocity.
+        /// Explosive Impedance Formula: Explosive Density × Detonation Velocity.
+        /// </summary>
+        private void TryCalculateImpedanceValue()
+        {
+            bool hasRockDensity = double.TryParse(txtGeologyDensity.Text, out double rockDensity) && rockDensity > 0;
+            bool hasPWaveVelocity = double.TryParse(txtDynamicPWaveVelocity.Text, out double pWaveVelocity) && pWaveVelocity > 0;
+
+            if (hasRockDensity && hasPWaveVelocity)
+            {
+                double rockImpedance = rockDensity * pWaveVelocity;
+                double rockImpedanceMegaNewtons = rockImpedance / 1_000_000d;
+                txtImpedanceValue.Text = rockImpedanceMegaNewtons.ToString("F6");
+            }
+            else
+            {
+                txtImpedanceValue.Clear();
+            }
+
+            bool hasExplosiveDensity = double.TryParse(txtExplosiveDensity.Text, out double explosiveDensity) && explosiveDensity > 0;
+            bool hasDetonationVelocity = double.TryParse(txtDetonationVelocity.Text, out double detonationVelocity) && detonationVelocity > 0;
+
+            if (hasExplosiveDensity && hasDetonationVelocity)
+            {
+                double explosiveImpedance = explosiveDensity * detonationVelocity;
+                double explosiveImpedanceMegaNewtons = explosiveImpedance / 1_000_000d;
+                txtImpedanceValueEnergy.Text = explosiveImpedanceMegaNewtons.ToString("F6");
+            }
+            else
+            {
+                txtImpedanceValueEnergy.Clear();
+            }
         }
 
         /// <summary>
@@ -1064,6 +1101,7 @@ namespace RockOrePropertiesDatabase
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
                 txtDynamicPWaveVelocity.Text = vp.ToString("F2");
                 txtDynamicSWaveVelocity.Text = vs.ToString("F2");
+                TryCalculateImpedanceValue();
 
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
@@ -1189,7 +1227,8 @@ namespace RockOrePropertiesDatabase
                 txtJRC.Clear();
                 txtWeightStrength.Clear();
                 txtExplosiveName.Clear();
-                txtExplosiveWeight.Clear();
+                txtExplosiveDensity.Clear();
+                txtDetonationVelocity.Clear();
                 txtKIntercept.Clear();
                 txtmSlope.Clear();
 
@@ -1212,6 +1251,8 @@ namespace RockOrePropertiesDatabase
                 txtFractureIndex.Clear();
                 txtDynamicPWaveVelocity.Clear();
                 txtDynamicSWaveVelocity.Clear();
+                txtImpedanceValue.Clear();
+                txtImpedanceValueEnergy.Clear();
                 txtPredictedPPV.Clear();
 
                 // Local Strengths (grpLocalStrengths)
@@ -1345,6 +1386,7 @@ namespace RockOrePropertiesDatabase
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
                 txtDynamicPWaveVelocity.Text = vp.ToString("F2");
                 txtDynamicSWaveVelocity.Text = vs.ToString("F2");
+                TryCalculateImpedanceValue();
 
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
@@ -1448,7 +1490,8 @@ namespace RockOrePropertiesDatabase
                 txtJRC.Clear();
                 txtWeightStrength.Clear();
                 txtExplosiveName.Clear();
-                txtExplosiveWeight.Clear();
+                txtExplosiveDensity.Clear();
+                txtDetonationVelocity.Clear();
                 txtKIntercept.Clear();
                 txtmSlope.Clear();
 
@@ -1471,6 +1514,8 @@ namespace RockOrePropertiesDatabase
                 txtFractureIndex.Clear();
                 txtDynamicPWaveVelocity.Clear();
                 txtDynamicSWaveVelocity.Clear();
+                txtImpedanceValue.Clear();
+                txtImpedanceValueEnergy.Clear();
                 txtPredictedPPV.Clear();
 
                 // Local Strengths (grpLocalStrengths)
@@ -1539,6 +1584,7 @@ namespace RockOrePropertiesDatabase
             txtFractureIndex.RightToLeft = RightToLeft.No;
             txtDynamicPWaveVelocity.RightToLeft = RightToLeft.No;
             txtDynamicSWaveVelocity.RightToLeft = RightToLeft.No;
+            txtImpedanceValue.RightToLeft = RightToLeft.No;
             txtPredictedPPV.RightToLeft = RightToLeft.No;
 
             // Local Strength Values groupbox
@@ -2405,11 +2451,18 @@ namespace RockOrePropertiesDatabase
                 txtExplosiveName.Font = new Font(txtExplosiveName.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtExplosiveWeight.Text, recordToCompare.ExplosiveWeight, "F2"))
+            if (IsFieldChanged(txtExplosiveDensity.Text, recordToCompare.ExplosiveWeight, "F2"))
             {
-                changedFields.Add("Explosive Weight");
-                txtExplosiveWeight.ForeColor = Color.Red;
-                txtExplosiveWeight.Font = new Font(txtExplosiveWeight.Font, FontStyle.Bold);
+                changedFields.Add("Explosive Density");
+                txtExplosiveDensity.ForeColor = Color.Red;
+                txtExplosiveDensity.Font = new Font(txtExplosiveDensity.Font, FontStyle.Bold);
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtDetonationVelocity.Text))
+            {
+                changedFields.Add("Detonation Velocity");
+                txtDetonationVelocity.ForeColor = Color.Red;
+                txtDetonationVelocity.Font = new Font(txtDetonationVelocity.Font, FontStyle.Bold);
             }
 
             if (IsFieldChanged(txtKIntercept.Text, recordToCompare.KIntercept, "F2"))
@@ -2520,7 +2573,8 @@ namespace RockOrePropertiesDatabase
             AddNumberChange("Weight Strength", formData.WeightStrength, baseline?.WeightStrength);
             AddNumberChange("Distance", formData.Distance, baseline?.Distance);
             AddTextChange("Explosive Name", formData.ExplosiveName, baseline?.ExplosiveName);
-            AddNumberChange("Explosive Weight", formData.ExplosiveWeight, baseline?.ExplosiveWeight);
+            AddNumberChange("Explosive Density", formData.ExplosiveWeight, baseline?.ExplosiveWeight);
+            AddTextChange("Detonation Velocity", txtDetonationVelocity.Text, "");
             AddNumberChange("K Intercept", formData.KIntercept, baseline?.KIntercept);
             AddNumberChange("m Slope", formData.MSlope, baseline?.MSlope);
 
@@ -2628,8 +2682,10 @@ namespace RockOrePropertiesDatabase
             txtDistance.Font = regularFont;
             txtExplosiveName.ForeColor = Color.Black;
             txtExplosiveName.Font = regularFont;
-            txtExplosiveWeight.ForeColor = Color.Black;
-            txtExplosiveWeight.Font = regularFont;
+            txtExplosiveDensity.ForeColor = Color.Black;
+            txtExplosiveDensity.Font = regularFont;
+            txtDetonationVelocity.ForeColor = Color.Black;
+            txtDetonationVelocity.Font = regularFont;
             txtKIntercept.ForeColor = Color.Black;
             txtKIntercept.Font = regularFont;
             txtmSlope.ForeColor = Color.Black;
@@ -2768,7 +2824,8 @@ namespace RockOrePropertiesDatabase
                     }
                     txtDistance.Text = currentRecord.Distance?.ToString("F2") ?? "1.0";
                     txtExplosiveName.Text = currentRecord.ExplosiveName ?? "";
-                    txtExplosiveWeight.Text = currentRecord.ExplosiveWeight?.ToString("F2") ?? "";
+                    txtExplosiveDensity.Text = currentRecord.ExplosiveWeight?.ToString("F2") ?? "";
+                    txtDetonationVelocity.Clear();
                     txtKIntercept.Text = currentRecord.KIntercept?.ToString("F2") ?? "";
                     txtmSlope.Text = currentRecord.MSlope?.ToString("F2") ?? "";
 
@@ -2779,6 +2836,7 @@ namespace RockOrePropertiesDatabase
                     txtDynamicPoissonsRatio.Text = currentRecord.DynamicPoissonsRatio?.ToString("F4") ?? "";
                     txtDynamicPWaveVelocity.Text = currentRecord.DynamicPWaveVelocity?.ToString("F2") ?? "";
                     txtDynamicSWaveVelocity.Text = currentRecord.DynamicSWaveVelocity?.ToString("F2") ?? "";
+                    TryCalculateImpedanceValue();
                     txtPredictedPPV.Text = currentRecord.PredictedPPV?.ToString("F2") ?? "";
                     txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F4") ?? "";
 
@@ -2831,7 +2889,7 @@ namespace RockOrePropertiesDatabase
                 WeightStrength = double.TryParse(txtWeightStrength.Text, out double ws) ? ws : (double?)null,
                 Distance = double.TryParse(txtDistance.Text, out double distance) ? distance : (double?)null,
                 ExplosiveName = string.IsNullOrWhiteSpace(txtExplosiveName.Text) ? null : txtExplosiveName.Text.Trim(),
-                ExplosiveWeight = double.TryParse(txtExplosiveWeight.Text, out double explosiveWeight) ? explosiveWeight : (double?)null,
+                ExplosiveWeight = double.TryParse(txtExplosiveDensity.Text, out double explosiveWeight) ? explosiveWeight : (double?)null,
                 KIntercept = double.TryParse(txtKIntercept.Text, out double kIntercept) ? kIntercept : (double?)null,
                 MSlope = double.TryParse(txtmSlope.Text, out double mSlope) ? mSlope : (double?)null,
 
@@ -2887,7 +2945,8 @@ namespace RockOrePropertiesDatabase
             txtWeightStrength.Clear();
             txtDistance.Text = "1.0";
             txtExplosiveName.Clear();
-            txtExplosiveWeight.Clear();
+            txtExplosiveDensity.Clear();
+            txtDetonationVelocity.Clear();
             txtKIntercept.Clear();
             txtmSlope.Clear();
 
@@ -2899,6 +2958,8 @@ namespace RockOrePropertiesDatabase
             txtFractureIndex.Clear();
             txtDynamicPWaveVelocity.Clear();
             txtDynamicSWaveVelocity.Clear();
+            txtImpedanceValue.Clear();
+            txtImpedanceValueEnergy.Clear();
             txtPredictedPPV.Clear();
 
             // Local Strengths
@@ -2967,6 +3028,8 @@ namespace RockOrePropertiesDatabase
                 txtVelocityDensity.Text = bulkDensity.ToString("F2");
                 txtDensity.Text = bulkDensity.ToString("F2");
                 isUpdatingDensity = false;
+
+                TryCalculateImpedanceValue();
             }
             else
             {
@@ -2981,6 +3044,8 @@ namespace RockOrePropertiesDatabase
                     txtDensity.Clear();
                     isUpdatingDensity = false;
                 }
+
+                TryCalculateImpedanceValue();
             }
         }
 
@@ -3151,6 +3216,8 @@ namespace RockOrePropertiesDatabase
             {
                 txtDynamicPWaveVelocity.Clear();
             }
+
+            TryCalculateImpedanceValue();
         }
 
         private void txtSWaveVelocity_TextChanged(object sender, EventArgs e)
@@ -3270,9 +3337,16 @@ namespace RockOrePropertiesDatabase
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
         }
 
-        private void txtExplosiveWeight_TextChanged(object sender, EventArgs e)
+        private void txtExplosiveDensity_TextChanged(object sender, EventArgs e)
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateImpedanceValue();
+        }
+
+        private void txtDetonationVelocity_TextChanged(object sender, EventArgs e)
+        {
+            if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateImpedanceValue();
         }
 
         private void txtKIntercept_TextChanged(object sender, EventArgs e)
@@ -4049,11 +4123,12 @@ namespace RockOrePropertiesDatabase
                     new Tuple<string, string, string>("Weight Strength (WS - 100)", FormatValue(currentRecord.WeightStrength), ""),
                     new Tuple<string, string, string>("Distance", FormatValue(currentRecord.Distance), "m"),
                     new Tuple<string, string, string>("Explosive Name", currentRecord.ExplosiveName ?? "", ""),
-                    new Tuple<string, string, string>("Explosive Weight", FormatValue(currentRecord.ExplosiveWeight), "kg"),
+                    new Tuple<string, string, string>("Explosive Density", FormatValue(currentRecord.ExplosiveWeight), ""),
 
                     // Seismic Attenuation Parameters (from form, not in database)
                     new Tuple<string, string, string>("K Intercept", FormatValue(currentRecord.KIntercept), ""),
                     new Tuple<string, string, string>("m Slope", FormatValue(currentRecord.MSlope), ""),
+                    new Tuple<string, string, string>("Detonation Velocity", txtDetonationVelocity.Text ?? "", "m/s"),
 
                     // Dynamic Characteristics
                     new Tuple<string, string, string>("Dynamic Young's Modulus", FormatValue(currentRecord.DynamicYoungsModulus), "GPa"),

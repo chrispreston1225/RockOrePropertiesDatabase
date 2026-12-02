@@ -118,6 +118,7 @@ namespace RockOrePropertiesDatabase
             txtFractureIndex = new TextEdit();
             txtDynamicPWaveVelocity = new TextEdit();
             txtDynamicSWaveVelocity = new TextEdit();
+            txtImpedanceValue = new TextEdit();
             txtPredictedPPV = new TextEdit();
             lblDynamicYoungsModulus = new LabelControl();
             lblDynamicBulkModulus = new LabelControl();
@@ -126,6 +127,7 @@ namespace RockOrePropertiesDatabase
             lblFractureIndex = new LabelControl();
             lblDynamicPWaveVelocity = new LabelControl();
             lblDynamicSWaveVelocity = new LabelControl();
+            lblImpedanceValue = new LabelControl();
             lblPredictedPPV = new LabelControl();
             cboSavedRecords = new ComboBoxEdit();
             btnNewRecord = new SimpleButton();
@@ -136,9 +138,13 @@ namespace RockOrePropertiesDatabase
             btnExporttoExcel = new SimpleButton();
             label1 = new LabelControl();
             txtExplosiveName = new TextEdit();
-            txtExplosiveWeight = new TextEdit();
+            txtExplosiveDensity = new TextEdit();
+            txtDetonationVelocity = new TextEdit();
+            txtImpedanceValueEnergy = new TextEdit();
             lblExplosiveName = new LabelControl();
-            lblExplosiveWeight = new LabelControl();
+            lblExplosiveDensity = new LabelControl();
+            lblDetonationVelocity = new LabelControl();
+            lblImpedanceValueEnergy = new LabelControl();
             grpEnergyDissipation = new GroupControl();
             btnHelp = new Button();
             progressBarSave = new RedProgressBar();
@@ -191,12 +197,15 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtFractureIndex.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtDynamicPWaveVelocity.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtDynamicSWaveVelocity.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtImpedanceValue.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtPredictedPPV.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)cboSavedRecords.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)grpSavedRecords).BeginInit();
             grpSavedRecords.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txtExplosiveName.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)txtExplosiveWeight.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtExplosiveDensity.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtDetonationVelocity.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtImpedanceValueEnergy.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)grpEnergyDissipation).BeginInit();
             grpEnergyDissipation.SuspendLayout();
             SuspendLayout();
@@ -215,10 +224,10 @@ namespace RockOrePropertiesDatabase
             grpInput.Controls.Add(lblYoungsModulus);
             grpInput.Controls.Add(btnCalculate);
             grpInput.Controls.Add(btnClear);
-            grpInput.Location = new Point(12, 462);
+            grpInput.Location = new Point(12, 480);
             grpInput.Name = "grpInput";
             grpInput.RightToLeft = RightToLeft.No;
-            grpInput.Size = new Size(418, 149);
+            grpInput.Size = new Size(418, 141);
             grpInput.TabIndex = 200;
             grpInput.Text = "Calculate Wave Velocities from Modulus";
             // 
@@ -303,9 +312,9 @@ namespace RockOrePropertiesDatabase
             btnCalculate.Appearance.ForeColor = Color.Black;
             btnCalculate.Appearance.Options.UseFont = true;
             btnCalculate.Appearance.Options.UseForeColor = true;
-            btnCalculate.Location = new Point(26, 104);
+            btnCalculate.Location = new Point(29, 104);
             btnCalculate.Name = "btnCalculate";
-            btnCalculate.Size = new Size(153, 35);
+            btnCalculate.Size = new Size(153, 26);
             btnCalculate.TabIndex = 209;
             btnCalculate.Text = "&Calculate";
             btnCalculate.Click += btnCalculate_Click;
@@ -316,9 +325,9 @@ namespace RockOrePropertiesDatabase
             btnClear.Appearance.ForeColor = Color.Black;
             btnClear.Appearance.Options.UseFont = true;
             btnClear.Appearance.Options.UseForeColor = true;
-            btnClear.Location = new Point(185, 104);
+            btnClear.Location = new Point(188, 104);
             btnClear.Name = "btnClear";
-            btnClear.Size = new Size(148, 35);
+            btnClear.Size = new Size(148, 26);
             btnClear.TabIndex = 210;
             btnClear.Text = "Clear All";
             btnClear.Click += btnClear_Click;
@@ -326,7 +335,7 @@ namespace RockOrePropertiesDatabase
             // txtDistance
             // 
             txtDistance.EditValue = "1.0";
-            txtDistance.Location = new Point(142, 104);
+            txtDistance.Location = new Point(114, 130);
             txtDistance.Name = "txtDistance";
             txtDistance.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtDistance.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -347,7 +356,7 @@ namespace RockOrePropertiesDatabase
             lblDistance.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
             lblDistance.AppearanceDisabled.Options.UseTextOptions = true;
             lblDistance.AppearanceDisabled.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
-            lblDistance.Location = new Point(50, 107);
+            lblDistance.Location = new Point(22, 133);
             lblDistance.Name = "lblDistance";
             lblDistance.Size = new Size(86, 13);
             lblDistance.TabIndex = 207;
@@ -360,9 +369,9 @@ namespace RockOrePropertiesDatabase
             grpResults.AppearanceCaption.BorderColor = Color.Gainsboro;
             grpResults.AppearanceCaption.Options.UseBorderColor = true;
             grpResults.Controls.Add(gridResults);
-            grpResults.Location = new Point(436, 614);
+            grpResults.Location = new Point(436, 627);
             grpResults.Name = "grpResults";
-            grpResults.Size = new Size(419, 154);
+            grpResults.Size = new Size(419, 141);
             grpResults.TabIndex = 500;
             grpResults.Text = "Calculated Parameters";
             // 
@@ -387,7 +396,7 @@ namespace RockOrePropertiesDatabase
             gridResults.ShowCellToolTips = false;
             gridResults.ShowEditingIcon = false;
             gridResults.ShowRowErrors = false;
-            gridResults.Size = new Size(415, 129);
+            gridResults.Size = new Size(415, 116);
             gridResults.TabIndex = 60;
             gridResults.CellContentClick += gridResults_CellContentClick;
             // 
@@ -396,11 +405,11 @@ namespace RockOrePropertiesDatabase
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Tahoma", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTitle.ForeColor = Color.DarkBlue;
-            lblTitle.Location = new Point(241, 20);
+            lblTitle.Location = new Point(222, 20);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(388, 23);
+            lblTitle.Size = new Size(424, 23);
             lblTitle.TabIndex = 400;
-            lblTitle.Text = "Rock/Ore Properties Database Analyzer";
+            lblTitle.Text = "Rock and Ore Properties Database Analyzer";
             lblTitle.Click += lblTitle_Click;
             // 
             // pictureBox1
@@ -410,7 +419,7 @@ namespace RockOrePropertiesDatabase
             pictureBox1.InitialImage = (Image)resources.GetObject("pictureBox1.InitialImage");
             pictureBox1.Location = new Point(12, 12);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(116, 50);
+            pictureBox1.Size = new Size(103, 38);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 5;
             pictureBox1.TabStop = false;
@@ -429,9 +438,9 @@ namespace RockOrePropertiesDatabase
             grpVelocityInput.Controls.Add(lblVelocityDensity);
             grpVelocityInput.Controls.Add(lblSWaveVelocity);
             grpVelocityInput.Controls.Add(lblPWaveVelocity);
-            grpVelocityInput.Location = new Point(12, 617);
+            grpVelocityInput.Location = new Point(12, 627);
             grpVelocityInput.Name = "grpVelocityInput";
-            grpVelocityInput.Size = new Size(418, 151);
+            grpVelocityInput.Size = new Size(418, 141);
             grpVelocityInput.TabIndex = 300;
             grpVelocityInput.Text = "Calculate Modulus from Wave Velocities";
             // 
@@ -486,7 +495,7 @@ namespace RockOrePropertiesDatabase
             btnClearVelocity.Appearance.Options.UseForeColor = true;
             btnClearVelocity.Location = new Point(181, 104);
             btnClearVelocity.Name = "btnClearVelocity";
-            btnClearVelocity.Size = new Size(148, 35);
+            btnClearVelocity.Size = new Size(148, 26);
             btnClearVelocity.TabIndex = 310;
             btnClearVelocity.Text = "Clear All";
             btnClearVelocity.Click += btnClearVelocity_Click;
@@ -499,7 +508,7 @@ namespace RockOrePropertiesDatabase
             btnCalculateFromVelocity.Appearance.Options.UseForeColor = true;
             btnCalculateFromVelocity.Location = new Point(22, 104);
             btnCalculateFromVelocity.Name = "btnCalculateFromVelocity";
-            btnCalculateFromVelocity.Size = new Size(153, 35);
+            btnCalculateFromVelocity.Size = new Size(148, 26);
             btnCalculateFromVelocity.TabIndex = 309;
             btnCalculateFromVelocity.Text = "&Calculate";
             btnCalculateFromVelocity.Click += btnCalculateFromVelocity_Click;
@@ -554,7 +563,7 @@ namespace RockOrePropertiesDatabase
             grpRockInfo.Controls.Add(lblAlias);
             grpRockInfo.Controls.Add(lblRockType);
             grpRockInfo.Controls.Add(lblInfoSource);
-            grpRockInfo.Location = new Point(12, 68);
+            grpRockInfo.Location = new Point(12, 56);
             grpRockInfo.Name = "grpRockInfo";
             grpRockInfo.Size = new Size(418, 133);
             grpRockInfo.TabIndex = 1;
@@ -575,7 +584,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtRockName
             // 
-            txtRockName.Location = new Point(150, 26);
+            txtRockName.Location = new Point(114, 26);
             txtRockName.Name = "txtRockName";
             txtRockName.Properties.Appearance.BackColor = Color.White;
             txtRockName.Properties.Appearance.Font = new Font("Tahoma", 8F, FontStyle.Bold);
@@ -583,7 +592,7 @@ namespace RockOrePropertiesDatabase
             txtRockName.Properties.Appearance.Options.UseFont = true;
             txtRockName.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
             txtRockName.Properties.CharacterCasing = CharacterCasing.Upper;
-            txtRockName.Size = new Size(206, 20);
+            txtRockName.Size = new Size(242, 20);
             txtRockName.TabIndex = 3;
             txtRockName.EditValueChanged += txtRockName_TextChanged;
             // 
@@ -627,7 +636,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRockName
             // 
-            lblRockName.Location = new Point(52, 29);
+            lblRockName.Location = new Point(29, 29);
             lblRockName.Name = "lblRockName";
             lblRockName.Size = new Size(79, 13);
             lblRockName.TabIndex = 2;
@@ -676,7 +685,7 @@ namespace RockOrePropertiesDatabase
             grpGeology.Controls.Add(lblRQD);
             grpGeology.Controls.Add(lblSpecificDensity);
             grpGeology.Controls.Add(lblJRC);
-            grpGeology.Location = new Point(12, 207);
+            grpGeology.Location = new Point(12, 195);
             grpGeology.Name = "grpGeology";
             grpGeology.Size = new Size(418, 108);
             grpGeology.TabIndex = 10;
@@ -829,7 +838,7 @@ namespace RockOrePropertiesDatabase
             btnGraphScaledDistance.Appearance.ForeColor = Color.Black;
             btnGraphScaledDistance.Appearance.Options.UseFont = true;
             btnGraphScaledDistance.Appearance.Options.UseForeColor = true;
-            btnGraphScaledDistance.Location = new Point(203, 104);
+            btnGraphScaledDistance.Location = new Point(203, 130);
             btnGraphScaledDistance.Name = "btnGraphScaledDistance";
             btnGraphScaledDistance.Size = new Size(177, 20);
             btnGraphScaledDistance.TabIndex = 27;
@@ -838,7 +847,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblmSlope
             // 
-            lblmSlope.Location = new Point(214, 81);
+            lblmSlope.Location = new Point(238, 107);
             lblmSlope.Name = "lblmSlope";
             lblmSlope.Size = new Size(81, 13);
             lblmSlope.TabIndex = 28;
@@ -846,7 +855,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtKIntercept
             // 
-            txtKIntercept.Location = new Point(142, 78);
+            txtKIntercept.Location = new Point(114, 104);
             txtKIntercept.Name = "txtKIntercept";
             txtKIntercept.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtKIntercept.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -859,7 +868,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblWeightStrength
             // 
-            lblWeightStrength.Location = new Point(50, 56);
+            lblWeightStrength.Location = new Point(233, 56);
             lblWeightStrength.Name = "lblWeightStrength";
             lblWeightStrength.Size = new Size(86, 13);
             lblWeightStrength.TabIndex = 29;
@@ -867,7 +876,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblKIntercept
             // 
-            lblKIntercept.Location = new Point(38, 81);
+            lblKIntercept.Location = new Point(10, 107);
             lblKIntercept.Name = "lblKIntercept";
             lblKIntercept.Size = new Size(98, 13);
             lblKIntercept.TabIndex = 27;
@@ -875,7 +884,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtmSlope
             // 
-            txtmSlope.Location = new Point(301, 78);
+            txtmSlope.Location = new Point(325, 104);
             txtmSlope.Name = "txtmSlope";
             txtmSlope.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtmSlope.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -888,7 +897,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtWeightStrength
             // 
-            txtWeightStrength.Location = new Point(142, 52);
+            txtWeightStrength.Location = new Point(325, 52);
             txtWeightStrength.Name = "txtWeightStrength";
             txtWeightStrength.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtWeightStrength.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -916,7 +925,7 @@ namespace RockOrePropertiesDatabase
             grpLocalStrengths.Controls.Add(lblDynamicCompressive);
             grpLocalStrengths.Controls.Add(lblInSituTensile);
             grpLocalStrengths.Controls.Add(lblInSituCompressive);
-            grpLocalStrengths.Location = new Point(437, 314);
+            grpLocalStrengths.Location = new Point(437, 327);
             grpLocalStrengths.Name = "grpLocalStrengths";
             grpLocalStrengths.Size = new Size(419, 185);
             grpLocalStrengths.TabIndex = 38;
@@ -1059,6 +1068,7 @@ namespace RockOrePropertiesDatabase
             grpDynamicChar.Controls.Add(txtFractureIndex);
             grpDynamicChar.Controls.Add(txtDynamicPWaveVelocity);
             grpDynamicChar.Controls.Add(txtDynamicSWaveVelocity);
+            grpDynamicChar.Controls.Add(txtImpedanceValue);
             grpDynamicChar.Controls.Add(txtPredictedPPV);
             grpDynamicChar.Controls.Add(lblDynamicYoungsModulus);
             grpDynamicChar.Controls.Add(lblDynamicBulkModulus);
@@ -1067,10 +1077,11 @@ namespace RockOrePropertiesDatabase
             grpDynamicChar.Controls.Add(lblFractureIndex);
             grpDynamicChar.Controls.Add(lblDynamicPWaveVelocity);
             grpDynamicChar.Controls.Add(lblDynamicSWaveVelocity);
+            grpDynamicChar.Controls.Add(lblImpedanceValue);
             grpDynamicChar.Controls.Add(lblPredictedPPV);
-            grpDynamicChar.Location = new Point(436, 68);
+            grpDynamicChar.Location = new Point(436, 56);
             grpDynamicChar.Name = "grpDynamicChar";
-            grpDynamicChar.Size = new Size(419, 240);
+            grpDynamicChar.Size = new Size(419, 265);
             grpDynamicChar.TabIndex = 23;
             grpDynamicChar.Text = "Dynamic Characteristics";
             // 
@@ -1160,16 +1171,29 @@ namespace RockOrePropertiesDatabase
             txtDynamicSWaveVelocity.TabIndex = 37;
             txtDynamicSWaveVelocity.TabStop = false;
             // 
+            // txtImpedanceValue
+            // 
+            txtImpedanceValue.Location = new Point(230, 208);
+            txtImpedanceValue.Name = "txtImpedanceValue";
+            txtImpedanceValue.Properties.Appearance.BackColor = Color.LightYellow;
+            txtImpedanceValue.Properties.Appearance.Font = new Font("Tahoma", 8F);
+            txtImpedanceValue.Properties.Appearance.Options.UseBackColor = true;
+            txtImpedanceValue.Properties.Appearance.Options.UseFont = true;
+            txtImpedanceValue.Properties.ReadOnly = true;
+            txtImpedanceValue.Size = new Size(150, 20);
+            txtImpedanceValue.TabIndex = 38;
+            txtImpedanceValue.TabStop = false;
+            // 
             // txtPredictedPPV
             // 
-            txtPredictedPPV.Location = new Point(230, 208);
+            txtPredictedPPV.Location = new Point(231, 234);
             txtPredictedPPV.Name = "txtPredictedPPV";
             txtPredictedPPV.Properties.Appearance.BackColor = Color.LightYellow;
             txtPredictedPPV.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtPredictedPPV.Properties.Appearance.Options.UseBackColor = true;
             txtPredictedPPV.Properties.Appearance.Options.UseFont = true;
             txtPredictedPPV.Size = new Size(150, 20);
-            txtPredictedPPV.TabIndex = 38;
+            txtPredictedPPV.TabIndex = 39;
             // 
             // lblDynamicYoungsModulus
             // 
@@ -1227,9 +1251,17 @@ namespace RockOrePropertiesDatabase
             lblDynamicSWaveVelocity.TabIndex = 36;
             lblDynamicSWaveVelocity.Text = "S-Wave Velocity (m/s):";
             // 
+            // lblImpedanceValue
+            // 
+            lblImpedanceValue.Location = new Point(77, 211);
+            lblImpedanceValue.Name = "lblImpedanceValue";
+            lblImpedanceValue.Size = new Size(147, 13);
+            lblImpedanceValue.TabIndex = 38;
+            lblImpedanceValue.Text = "Impedance Value (MN·s/m^3):";
+            // 
             // lblPredictedPPV
             // 
-            lblPredictedPPV.Location = new Point(42, 211);
+            lblPredictedPPV.Location = new Point(43, 237);
             lblPredictedPPV.Name = "lblPredictedPPV";
             lblPredictedPPV.Size = new Size(182, 13);
             lblPredictedPPV.TabIndex = 39;
@@ -1320,9 +1352,9 @@ namespace RockOrePropertiesDatabase
             grpSavedRecords.Controls.Add(btnAddRecord);
             grpSavedRecords.Controls.Add(btnUpdateRecord);
             grpSavedRecords.Controls.Add(btnDeleteRecord);
-            grpSavedRecords.Location = new Point(438, 505);
+            grpSavedRecords.Location = new Point(436, 518);
             grpSavedRecords.Name = "grpSavedRecords";
-            grpSavedRecords.Size = new Size(418, 103);
+            grpSavedRecords.Size = new Size(420, 103);
             grpSavedRecords.TabIndex = 53;
             grpSavedRecords.Text = "Save All Fields";
             grpSavedRecords.Paint += grpSavedRecords_Paint;
@@ -1352,43 +1384,86 @@ namespace RockOrePropertiesDatabase
             // 
             // txtExplosiveName
             // 
-            txtExplosiveName.Location = new Point(142, 26);
+            txtExplosiveName.Location = new Point(114, 26);
             txtExplosiveName.Name = "txtExplosiveName";
             txtExplosiveName.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtExplosiveName.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtExplosiveName.Properties.Appearance.Options.UseBackColor = true;
             txtExplosiveName.Properties.Appearance.Options.UseFont = true;
-            txtExplosiveName.Size = new Size(238, 20);
+            txtExplosiveName.Size = new Size(266, 20);
             txtExplosiveName.TabIndex = 510;
             txtExplosiveName.EditValueChanged += txtExplosiveName_TextChanged;
             // 
-            // txtExplosiveWeight
+            // txtExplosiveDensity
             // 
-            txtExplosiveWeight.Location = new Point(301, 53);
-            txtExplosiveWeight.Name = "txtExplosiveWeight";
-            txtExplosiveWeight.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
-            txtExplosiveWeight.Properties.Appearance.Font = new Font("Tahoma", 8F);
-            txtExplosiveWeight.Properties.Appearance.Options.UseBackColor = true;
-            txtExplosiveWeight.Properties.Appearance.Options.UseFont = true;
-            txtExplosiveWeight.Size = new Size(55, 20);
-            txtExplosiveWeight.TabIndex = 512;
-            txtExplosiveWeight.EditValueChanged += txtExplosiveWeight_TextChanged;
+            txtExplosiveDensity.Location = new Point(114, 52);
+            txtExplosiveDensity.Name = "txtExplosiveDensity";
+            txtExplosiveDensity.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtExplosiveDensity.Properties.Appearance.Font = new Font("Tahoma", 8F);
+            txtExplosiveDensity.Properties.Appearance.Options.UseBackColor = true;
+            txtExplosiveDensity.Properties.Appearance.Options.UseFont = true;
+            txtExplosiveDensity.Size = new Size(55, 20);
+            txtExplosiveDensity.TabIndex = 512;
+            txtExplosiveDensity.EditValueChanged += txtExplosiveDensity_TextChanged;
+            // 
+            // txtDetonationVelocity
+            // 
+            txtDetonationVelocity.Location = new Point(114, 78);
+            txtDetonationVelocity.Name = "txtDetonationVelocity";
+            txtDetonationVelocity.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
+            txtDetonationVelocity.Properties.Appearance.Font = new Font("Tahoma", 8F);
+            txtDetonationVelocity.Properties.Appearance.Options.UseBackColor = true;
+            txtDetonationVelocity.Properties.Appearance.Options.UseFont = true;
+            txtDetonationVelocity.Size = new Size(55, 20);
+            txtDetonationVelocity.TabIndex = 513;
+            txtDetonationVelocity.EditValueChanged += txtDetonationVelocity_TextChanged;
+            // 
+            // txtImpedanceValueEnergy
+            // 
+            txtImpedanceValueEnergy.Location = new Point(325, 78);
+            txtImpedanceValueEnergy.Name = "txtImpedanceValueEnergy";
+            txtImpedanceValueEnergy.Properties.Appearance.BackColor = Color.LightYellow;
+            txtImpedanceValueEnergy.Properties.Appearance.Font = new Font("Tahoma", 8F);
+            txtImpedanceValueEnergy.Properties.Appearance.Options.UseBackColor = true;
+            txtImpedanceValueEnergy.Properties.Appearance.Options.UseFont = true;
+            txtImpedanceValueEnergy.Properties.ReadOnly = true;
+            txtImpedanceValueEnergy.Size = new Size(55, 20);
+            txtImpedanceValueEnergy.TabIndex = 515;
+            txtImpedanceValueEnergy.TabStop = false;
             // 
             // lblExplosiveName
             // 
-            lblExplosiveName.Location = new Point(57, 30);
+            lblExplosiveName.Location = new Point(29, 29);
             lblExplosiveName.Name = "lblExplosiveName";
             lblExplosiveName.Size = new Size(79, 13);
             lblExplosiveName.TabIndex = 509;
             lblExplosiveName.Text = "Explosive Name:";
             // 
-            // lblExplosiveWeight
+            // lblExplosiveDensity
             // 
-            lblExplosiveWeight.Location = new Point(235, 56);
-            lblExplosiveWeight.Name = "lblExplosiveWeight";
-            lblExplosiveWeight.Size = new Size(60, 13);
-            lblExplosiveWeight.TabIndex = 511;
-            lblExplosiveWeight.Text = "Weight (kg):";
+            lblExplosiveDensity.Location = new Point(68, 56);
+            lblExplosiveDensity.Name = "lblExplosiveDensity";
+            lblExplosiveDensity.Size = new Size(40, 13);
+            lblExplosiveDensity.TabIndex = 511;
+            lblExplosiveDensity.Text = "Density:";
+            // 
+            // lblDetonationVelocity
+            // 
+            lblDetonationVelocity.Location = new Point(39, 81);
+            lblDetonationVelocity.Name = "lblDetonationVelocity";
+            lblDetonationVelocity.Size = new Size(69, 13);
+            lblDetonationVelocity.TabIndex = 514;
+            lblDetonationVelocity.Text = "Velocity (m/s):";
+            // 
+            // lblImpedanceValueEnergy
+            // 
+            lblImpedanceValueEnergy.Appearance.Options.UseTextOptions = true;
+            lblImpedanceValueEnergy.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            lblImpedanceValueEnergy.Location = new Point(201, 81);
+            lblImpedanceValueEnergy.Name = "lblImpedanceValueEnergy";
+            lblImpedanceValueEnergy.Size = new Size(118, 13);
+            lblImpedanceValueEnergy.TabIndex = 516;
+            lblImpedanceValueEnergy.Text = "Impedance (MN·s/m^3):";
             // 
             // grpEnergyDissipation
             // 
@@ -1398,10 +1473,14 @@ namespace RockOrePropertiesDatabase
             grpEnergyDissipation.AppearanceCaption.Options.UseBorderColor = true;
             grpEnergyDissipation.Controls.Add(txtDistance);
             grpEnergyDissipation.Controls.Add(txtExplosiveName);
-            grpEnergyDissipation.Controls.Add(txtExplosiveWeight);
+            grpEnergyDissipation.Controls.Add(txtExplosiveDensity);
+            grpEnergyDissipation.Controls.Add(txtDetonationVelocity);
+            grpEnergyDissipation.Controls.Add(txtImpedanceValueEnergy);
             grpEnergyDissipation.Controls.Add(lblExplosiveName);
             grpEnergyDissipation.Controls.Add(lblDistance);
-            grpEnergyDissipation.Controls.Add(lblExplosiveWeight);
+            grpEnergyDissipation.Controls.Add(lblExplosiveDensity);
+            grpEnergyDissipation.Controls.Add(lblDetonationVelocity);
+            grpEnergyDissipation.Controls.Add(lblImpedanceValueEnergy);
             grpEnergyDissipation.Controls.Add(txtWeightStrength);
             grpEnergyDissipation.Controls.Add(lblWeightStrength);
             grpEnergyDissipation.Controls.Add(txtmSlope);
@@ -1409,9 +1488,9 @@ namespace RockOrePropertiesDatabase
             grpEnergyDissipation.Controls.Add(txtKIntercept);
             grpEnergyDissipation.Controls.Add(lblKIntercept);
             grpEnergyDissipation.Controls.Add(btnGraphScaledDistance);
-            grpEnergyDissipation.Location = new Point(12, 322);
+            grpEnergyDissipation.Location = new Point(12, 309);
             grpEnergyDissipation.Name = "grpEnergyDissipation";
-            grpEnergyDissipation.Size = new Size(418, 134);
+            grpEnergyDissipation.Size = new Size(418, 164);
             grpEnergyDissipation.TabIndex = 508;
             grpEnergyDissipation.Text = "Energy Dissipation Characteristics";
             // 
@@ -1419,7 +1498,7 @@ namespace RockOrePropertiesDatabase
             // 
             btnHelp.Font = new Font("Tahoma", 8F, FontStyle.Bold);
             btnHelp.ForeColor = Color.Black;
-            btnHelp.Location = new Point(783, 38);
+            btnHelp.Location = new Point(783, 26);
             btnHelp.Name = "btnHelp";
             btnHelp.Size = new Size(72, 24);
             btnHelp.TabIndex = 506;
@@ -1443,7 +1522,7 @@ namespace RockOrePropertiesDatabase
             labelControl1.Appearance.ForeColor = Color.DarkBlue;
             labelControl1.Appearance.Options.UseFont = true;
             labelControl1.Appearance.Options.UseForeColor = true;
-            labelControl1.Location = new Point(635, 20);
+            labelControl1.Location = new Point(652, 20);
             labelControl1.Name = "labelControl1";
             labelControl1.Size = new Size(53, 11);
             labelControl1.TabIndex = 507;
@@ -1476,7 +1555,7 @@ namespace RockOrePropertiesDatabase
             IconOptions.Image = (Image)resources.GetObject("Form1.IconOptions.Image");
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Rock/Ore Properties Database Analyzer";
+            Text = "Rock and Ore Properties Database Analyzer";
             Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)grpInput).EndInit();
             grpInput.ResumeLayout(false);
@@ -1532,13 +1611,16 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtFractureIndex.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtDynamicPWaveVelocity.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtDynamicSWaveVelocity.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtImpedanceValue.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtPredictedPPV.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)cboSavedRecords.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)grpSavedRecords).EndInit();
             grpSavedRecords.ResumeLayout(false);
             grpSavedRecords.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)txtExplosiveName.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)txtExplosiveWeight.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtExplosiveDensity.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtDetonationVelocity.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtImpedanceValueEnergy.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)grpEnergyDissipation).EndInit();
             grpEnergyDissipation.ResumeLayout(false);
             grpEnergyDissipation.PerformLayout();
@@ -1619,6 +1701,7 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.TextEdit txtFractureIndex;
         private DevExpress.XtraEditors.TextEdit txtDynamicPWaveVelocity;
         private DevExpress.XtraEditors.TextEdit txtDynamicSWaveVelocity;
+        private DevExpress.XtraEditors.TextEdit txtImpedanceValue;
         private DevExpress.XtraEditors.TextEdit txtPredictedPPV;
         private DevExpress.XtraEditors.LabelControl lblDynamicYoungsModulus;
         private DevExpress.XtraEditors.LabelControl lblDynamicBulkModulus;
@@ -1627,6 +1710,7 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.LabelControl lblFractureIndex;
         private DevExpress.XtraEditors.LabelControl lblDynamicPWaveVelocity;
         private DevExpress.XtraEditors.LabelControl lblDynamicSWaveVelocity;
+        private DevExpress.XtraEditors.LabelControl lblImpedanceValue;
         private DevExpress.XtraEditors.LabelControl lblPredictedPPV;
         private DevExpress.XtraEditors.TextEdit txtWeightStrength;
         private DevExpress.XtraEditors.LabelControl lblWeightStrength;
@@ -1638,9 +1722,13 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.GroupControl grpSavedRecords;
         private DevExpress.XtraEditors.GroupControl grpEnergyDissipation;
         private DevExpress.XtraEditors.TextEdit txtExplosiveName;
-        private DevExpress.XtraEditors.TextEdit txtExplosiveWeight;
+        private DevExpress.XtraEditors.TextEdit txtExplosiveDensity;
+        private DevExpress.XtraEditors.TextEdit txtDetonationVelocity;
+        private DevExpress.XtraEditors.TextEdit txtImpedanceValueEnergy;
         private DevExpress.XtraEditors.LabelControl lblExplosiveName;
-        private DevExpress.XtraEditors.LabelControl lblExplosiveWeight;
+        private DevExpress.XtraEditors.LabelControl lblExplosiveDensity;
+        private DevExpress.XtraEditors.LabelControl lblDetonationVelocity;
+        private DevExpress.XtraEditors.LabelControl lblImpedanceValueEnergy;
         private System.Windows.Forms.Button btnHelp;
         private RockOrePropertiesDatabase.RedProgressBar progressBarSave;
         private DevExpress.XtraEditors.LabelControl label1;
