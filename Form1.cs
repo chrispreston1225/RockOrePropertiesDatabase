@@ -42,7 +42,7 @@ namespace RockOrePropertiesDatabase
             boldFont9 = new Font("Tahoma", 8.25F, FontStyle.Bold);
             boldFont10 = new Font("Tahoma", 8.25F, FontStyle.Bold);
 
-            InitializeGridView();
+            InitializeResultsData();
             dbHelper = new DatabaseHelper();
             ShowExplosiveCatalogSyncSummary();
             rockPropsDb = new RockPropertiesDatabase();
@@ -246,84 +246,28 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        private void InitializeGridView()
+        private void InitializeResultsData()
         {
             resultsData = new BindingList<ResultRow>();
-
-            // Configure DataGridView settings BEFORE setting DataSource
-            gridResults.AutoGenerateColumns = false;
-            gridResults.AllowUserToAddRows = false;
-            gridResults.AllowUserToDeleteRows = false;
-            gridResults.ReadOnly = true;
-            gridResults.RowHeadersVisible = false;
-            gridResults.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridResults.ColumnHeadersVisible = false;
-
-            // FIX: Change AutoSizeColumnsMode to None since headers are invisible and we're setting explicit widths
-            gridResults.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
-
-            // Manually create columns
-            gridResults.Columns.Clear();
-
-            gridResults.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Parameters",
-                DataPropertyName = "Parameters",
-                Width = 200,
-                HeaderText = "Parameters"
-            });
-
-            gridResults.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Values",
-                DataPropertyName = "Values",
-                Width = 100,
-                HeaderText = "Values"
-            });
-
-            gridResults.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "Units",
-                DataPropertyName = "Units",
-                Width = 80,
-                HeaderText = "Units"
-            });
-
-            // Now set the DataSource
-            gridResults.DataSource = resultsData;
-
-            // Use cached font instead of creating a new one
-            gridResults.DefaultCellStyle.Font = normalFont;
-            gridResults.DefaultCellStyle.ForeColor = Color.DarkBlue;
-
-            // Add custom formatting for bold and colored text
-            gridResults.CellFormatting += GridViewResults_CellFormatting;
         }
 
-        private void GridViewResults_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        private void btnViewCalculatedParameters_Click(object sender, EventArgs e)
         {
-            if (resultsData == null || e.RowIndex < 0 || e.RowIndex >= resultsData.Count)
-                return;
+            var rows = resultsData == null
+                ? new List<ResultRow>()
+                : resultsData.Select(row => new ResultRow
+                {
+                    Parameters = row.Parameters,
+                    Values = row.Values,
+                    Units = row.Units,
+                    IsBold = row.IsBold,
+                    TextColor = row.TextColor,
+                    FontSize = row.FontSize
+                }).ToList();
 
-            ResultRow row = resultsData[e.RowIndex];
-
-            if (row == null)
-                return;
-
-            if (row.IsBold)
+            using (FormCalculatedParameters resultsForm = new FormCalculatedParameters(rows, txtInfoSource.Text))
             {
-                // Use cached fonts based on font size
-                if (row.FontSize >= 10F)
-                    e.CellStyle.Font = boldFont10;
-                else
-                    e.CellStyle.Font = boldFont9;
-
-                e.CellStyle.ForeColor = Color.DarkBlue;
-            }
-            else
-            {
-                e.CellStyle.Font = normalFont;
-                e.CellStyle.ForeColor = Color.DarkBlue;
+                resultsForm.ShowDialog(this);
             }
         }
 
@@ -412,7 +356,7 @@ namespace RockOrePropertiesDatabase
             AddDataRow("  Specific Volume:", ValueOrNA(txtSpecificVolume.Text), "mL/g");
             AddDataRow("  JRC:", ValueOrNA(txtJRC.Text), "");
             AddHeaderRow("ENERGY DISSIPATION CHARACTERISTICS", Color.DarkBlue, 8.25F);
-            AddDataRow("  Weight Strength (Energy):", ValueOrNA(txtWeightStrength.Text), "");
+            AddDataRow("  Energy - WS (%):", ValueOrNA(txtWeightStrength.Text), "");
             AddDataRow("  Distance:", ValueOrNA(txtDistance.Text), "m");
             AddDataRow("  Explosive Name:", ValueOrNA(txtExplosiveName.Text), "");
             AddDataRow("  Explosive Density:", ValueOrNA(txtExplosiveDensity.Text), "g/mL");
@@ -6000,11 +5944,7 @@ namespace RockOrePropertiesDatabase
 
         }
 
-        private void gridResults_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
         }
-    }
 
     // Helper class for ComboBox items
     public class ComboBoxItem
