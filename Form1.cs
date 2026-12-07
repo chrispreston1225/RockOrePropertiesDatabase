@@ -21,12 +21,23 @@ namespace RockOrePropertiesDatabase
         private bool isUpdatingComboBox = false;
         private bool isUpdatingDensity = false;
         private bool isLoadingRecord = false;
+        private bool isNewRecordEntryMode = false;
         private bool unsavedChangesDirty = false;
         private BindingList<ResultRow> resultsData;
         private RockPropertiesDatabase rockPropsDb;
         private readonly Dictionary<string, string> informationSourceCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<Control, Color> originalTextEntryBackColors = new Dictionary<Control, Color>();
         private int informationSourceLookupVersion;
         private string[] aiExplosiveTradeNames = Array.Empty<string>();
+
+        private string previousYoungsModulus = string.Empty;
+        private string previousPoissonsRatio = string.Empty;
+        private string previousDensity = string.Empty;
+        private string previousPWaveVelocity = string.Empty;
+        private string previousSWaveVelocity = string.Empty;
+        private string previousVelocityDensity = string.Empty;
+
+        private const double DefaultDistanceMeters = 1.0;
 
         // Cached fonts to avoid creating new font objects on every cell formatting
         private Font normalFont;
@@ -36,6 +47,7 @@ namespace RockOrePropertiesDatabase
         public Form1()
         {
             InitializeComponent();
+            CacheTextEntryBackColors(this);
 
             // Initialize cached fonts BEFORE InitializeGridView
             normalFont = new Font("Tahoma", 8.25F, FontStyle.Bold);
@@ -45,6 +57,7 @@ namespace RockOrePropertiesDatabase
             InitializeResultsData();
             dbHelper = new DatabaseHelper();
             ShowExplosiveCatalogSyncSummary();
+            ApplyDateLabelsToExistingDatabaseRecordNames();
             rockPropsDb = new RockPropertiesDatabase();
             PopulateRockNameComboBox();
             LoadSavedRecords();
@@ -59,12 +72,469 @@ namespace RockOrePropertiesDatabase
             // Wire up rock name field event
             this.txtRockName.EditValueChanged += TxtRockName_EditValueChanged;
 
+            // When New is selected, allow the saved-record name to be typed and propagate it.
+            this.cboSavedRecords.EditValueChanged += CboSavedRecords_EditValueChanged;
+
             // When a rock/ore type is selected from the combobox, complete its properties
             // from the local database or OpenAI.
             this.txtRockName.Properties.SelectedIndexChanged += txtRockName_SelectedValueChanged;
 
             // When an explosive tradename is selected, complete explosive properties.
             this.txtExplosiveName.Properties.SelectedIndexChanged += txtExplosiveName_SelectedValueChanged;
+
+            UpdateExplosiveSelectionCheckbox();
+
+            // Recalculate total explosive mass from geometry and density inputs.
+            this.txtDiameter.EditValueChanged += txtDiameter_TextChanged;
+            this.txtLength.EditValueChanged += txtLength_TextChanged;
+            this.txtTotalMass.EditValueChanged += txtTotalMass_TextChanged;
+            this.txtPredictedPPV.EditValueChanged += txtPredictedPPV_TextChanged;
+
+            SetSavedRecordsEntryMode(isNewRecordMode: false);
+            ApplyTwoDecimalFormattingToTextEdits(this);
+            WireNewEntryChangeIndicators(this);
+
+            txtYoungsModulus.Leave -= ValidateYoungsModulusRangeOnLeave;
+            txtYoungsModulus.Leave += ValidateYoungsModulusRangeOnLeave;
+            txtPoissonsRatio.Leave -= ValidatePoissonsRatioRangeOnLeave;
+            txtPoissonsRatio.Leave += ValidatePoissonsRatioRangeOnLeave;
+            txtDensity.Leave -= ValidateDensityRangeOnLeave;
+            txtDensity.Leave += ValidateDensityRangeOnLeave;
+
+            txtYoungsModulus.Enter -= CaptureYoungsModulusPreviousValue;
+            txtYoungsModulus.Enter += CaptureYoungsModulusPreviousValue;
+            txtPoissonsRatio.Enter -= CapturePoissonsRatioPreviousValue;
+            txtPoissonsRatio.Enter += CapturePoissonsRatioPreviousValue;
+            txtDensity.Enter -= CaptureDensityPreviousValue;
+            txtDensity.Enter += CaptureDensityPreviousValue;
+
+            txtPWaveVelocity.Leave -= ValidatePWaveVelocityRangeOnLeave;
+            txtPWaveVelocity.Leave += ValidatePWaveVelocityRangeOnLeave;
+            txtSWaveVelocity.Leave -= ValidateSWaveVelocityRangeOnLeave;
+            txtSWaveVelocity.Leave += ValidateSWaveVelocityRangeOnLeave;
+            txtVelocityDensity.Leave -= ValidateVelocityDensityRangeOnLeave;
+            txtVelocityDensity.Leave += ValidateVelocityDensityRangeOnLeave;
+
+            txtPWaveVelocity.Enter -= CapturePWaveVelocityPreviousValue;
+            txtPWaveVelocity.Enter += CapturePWaveVelocityPreviousValue;
+            txtSWaveVelocity.Enter -= CaptureSWaveVelocityPreviousValue;
+            txtSWaveVelocity.Enter += CaptureSWaveVelocityPreviousValue;
+            txtVelocityDensity.Enter -= CaptureVelocityDensityPreviousValue;
+            txtVelocityDensity.Enter += CaptureVelocityDensityPreviousValue;
+
+            ApplyRequestedTabOrder();
+        }
+
+        private void ApplyRequestedTabOrder()
+        {
+            int rootTabIndex = 0;
+
+            var groupBoxes = Controls.Cast<Control>()
+                .OfType<DevExpress.XtraEditors.GroupControl>()
+                .Where(group => group != null && group != grpSavedRecords)
+                .OrderBy(group => group.Top)
+                .ThenBy(group => group.Left)
+                .ThenBy(group => group.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (DevExpress.XtraEditors.GroupControl group in groupBoxes)
+            {
+                group.TabIndex = rootTabIndex++;
+
+                if (ReferenceEquals(group, grpGeology))
+                {
+                    ReindexGroupControlsLeftToRightByRow(group);
+                }
+                else
+                {
+                    ReindexGroupControlsLeftToRight(group);
+                }
+            }
+
+            var otherTopLevelControls = Controls.Cast<Control>()
+                .Where(control => control != null)
+                .Where(control => !(control is DevExpress.XtraEditors.GroupControl))
+                .Where(control => control != progressBarSave)
+                .OrderBy(control => control.Top)
+                .ThenBy(control => control.Left)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (Control control in otherTopLevelControls)
+            {
+                control.TabIndex = rootTabIndex++;
+            }
+
+            if (grpSavedRecords != null)
+            {
+                grpSavedRecords.TabIndex = rootTabIndex++;
+                ReindexGroupControlsLeftToRight(grpSavedRecords);
+            }
+
+            if (progressBarSave != null)
+            {
+                progressBarSave.TabIndex = rootTabIndex;
+            }
+        }
+
+        private static void ReindexGroupControlsLeftToRight(Control group)
+        {
+            if (group == null)
+                return;
+
+            int tabIndex = 0;
+            var controls = group.Controls.Cast<Control>()
+                .Where(control => control != null && control.CanSelect)
+                .OrderBy(control => control.Left)
+                .ThenBy(control => control.Top)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (Control control in controls)
+            {
+                control.TabIndex = tabIndex++;
+            }
+        }
+
+        private static void ReindexGroupControlsLeftToRightByRow(Control group)
+        {
+            if (group == null)
+                return;
+
+            int tabIndex = 0;
+            var controls = group.Controls.Cast<Control>()
+                .Where(control => control != null && control.CanSelect)
+                .OrderBy(control => control.Top)
+                .ThenBy(control => control.Left)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (Control control in controls)
+            {
+                control.TabIndex = tabIndex++;
+            }
+        }
+
+        private void ApplyTwoDecimalFormattingToTextEdits(Control root)
+        {
+            foreach (Control control in root.Controls)
+            {
+                if (control is DevExpress.XtraEditors.TextEdit textEdit)
+                {
+                    textEdit.Leave -= NumericTextEdit_Leave;
+                    textEdit.Leave += NumericTextEdit_Leave;
+                }
+
+                if (control.HasChildren)
+                {
+                    ApplyTwoDecimalFormattingToTextEdits(control);
+                }
+            }
+        }
+
+        private void CaptureYoungsModulusPreviousValue(object sender, EventArgs e)
+        {
+            previousYoungsModulus = txtYoungsModulus.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CapturePoissonsRatioPreviousValue(object sender, EventArgs e)
+        {
+            previousPoissonsRatio = txtPoissonsRatio.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureDensityPreviousValue(object sender, EventArgs e)
+        {
+            previousDensity = txtDensity.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CapturePWaveVelocityPreviousValue(object sender, EventArgs e)
+        {
+            previousPWaveVelocity = txtPWaveVelocity.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureSWaveVelocityPreviousValue(object sender, EventArgs e)
+        {
+            previousSWaveVelocity = txtSWaveVelocity.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureVelocityDensityPreviousValue(object sender, EventArgs e)
+        {
+            previousVelocityDensity = txtVelocityDensity.Text?.Trim() ?? string.Empty;
+        }
+
+        private void ValidateYoungsModulusRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateInputRangeOnLeave(
+                txtYoungsModulus,
+                10d,
+                500d,
+                "Young's Modulus",
+                "GPa",
+                2,
+                out _);
+        }
+
+        private void ValidatePoissonsRatioRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateInputRangeOnLeave(
+                txtPoissonsRatio,
+                0.04d,
+                0.50d,
+                "Poisson's Ratio",
+                string.Empty,
+                3,
+                out _);
+        }
+
+        private void ValidateDensityRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateInputRangeOnLeave(
+                txtDensity,
+                1500d,
+                10500d,
+                "Density",
+                "kg/m³",
+                2,
+                out _);
+        }
+
+        private void ValidatePWaveVelocityRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateVelocityInputRangeOnLeave(
+                txtPWaveVelocity,
+                2000d,
+                7300d,
+                "P-Wave Velocity",
+                out _);
+        }
+
+        private void ValidateSWaveVelocityRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateVelocityInputRangeOnLeave(
+                txtSWaveVelocity,
+                1000d,
+                5000d,
+                "S-Wave Velocity",
+                out _);
+        }
+
+        private void ValidateVelocityDensityRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateVelocityInputRangeOnLeave(
+                txtVelocityDensity,
+                1500d,
+                10500d,
+                "Velocity Density",
+                out _);
+        }
+
+        private void ValidateInputRangeOnLeave(
+            DevExpress.XtraEditors.TextEdit textEdit,
+            double generalMin,
+            double generalMax,
+            string fieldName,
+            string units,
+            int decimals,
+            out double value)
+        {
+            value = 0d;
+            string raw = textEdit.Text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(raw))
+                return;
+
+            if (!double.TryParse(raw, out value) || !double.IsFinite(value))
+            {
+                MessageBox.Show($"Please enter a valid numeric value for {fieldName}.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                RestorePreviousInputValue(textEdit);
+                textEdit.Focus();
+                return;
+            }
+
+            GetInputValidationRanges(
+                out double youngsMin,
+                out double youngsMax,
+                out double poissonMin,
+                out double poissonMax,
+                out double densityMin,
+                out double densityMax,
+                out string rangeLabel);
+
+            double low;
+            double high;
+            if (textEdit == txtYoungsModulus)
+            {
+                low = youngsMin;
+                high = youngsMax;
+            }
+            else if (textEdit == txtPoissonsRatio)
+            {
+                low = poissonMin;
+                high = poissonMax;
+            }
+            else
+            {
+                low = densityMin;
+                high = densityMax;
+            }
+
+            low = Math.Max(generalMin, low);
+            high = Math.Min(generalMax, high);
+
+            if (NormalizeValidationRange(ref low, ref high, generalMin, generalMax))
+            {
+                rangeLabel = "general rock/ore limits";
+            }
+
+            if (value < low || value > high)
+            {
+                string unitText = string.IsNullOrWhiteSpace(units) ? string.Empty : $" {units}";
+                MessageBox.Show(
+                    $"{fieldName} is out of range for {rangeLabel}.\n\nAllowed range: {low.ToString($"F{decimals}")} to {high.ToString($"F{decimals}")}{unitText}.",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                RestorePreviousInputValue(textEdit);
+                textEdit.Focus();
+                return;
+            }
+
+            if (textEdit == txtYoungsModulus)
+                previousYoungsModulus = textEdit.Text.Trim();
+            else if (textEdit == txtPoissonsRatio)
+                previousPoissonsRatio = textEdit.Text.Trim();
+            else
+                previousDensity = textEdit.Text.Trim();
+        }
+
+        private void ValidateVelocityInputRangeOnLeave(
+            DevExpress.XtraEditors.TextEdit textEdit,
+            double generalMin,
+            double generalMax,
+            string fieldName,
+            out double value)
+        {
+            value = 0d;
+            string raw = textEdit.Text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(raw))
+                return;
+
+            if (!double.TryParse(raw, out value) || !double.IsFinite(value))
+            {
+                MessageBox.Show($"Please enter a valid numeric value for {fieldName}.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                RestorePreviousInputValue(textEdit);
+                textEdit.Focus();
+                return;
+            }
+
+            GetVelocityInputValidationRanges(
+                out double pWaveMin,
+                out double pWaveMax,
+                out double sWaveMin,
+                out double sWaveMax,
+                out double densityMin,
+                out double densityMax,
+                out string rangeLabel);
+
+            double low;
+            double high;
+            if (textEdit == txtPWaveVelocity)
+            {
+                low = pWaveMin;
+                high = pWaveMax;
+            }
+            else if (textEdit == txtSWaveVelocity)
+            {
+                low = sWaveMin;
+                high = sWaveMax;
+            }
+            else
+            {
+                low = densityMin;
+                high = densityMax;
+            }
+
+            low = Math.Max(generalMin, low);
+            high = Math.Min(generalMax, high);
+
+            if (NormalizeValidationRange(ref low, ref high, generalMin, generalMax))
+            {
+                rangeLabel = "general rock/ore limits";
+            }
+
+            if (value < low || value > high)
+            {
+                string units = textEdit == txtVelocityDensity ? "kg/m³" : "m/s";
+                MessageBox.Show(
+                    $"{fieldName} is out of range for {rangeLabel}.\n\nAllowed range: {low:F2} to {high:F2} {units}.",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                RestorePreviousInputValue(textEdit);
+                textEdit.Focus();
+                return;
+            }
+
+            if (textEdit == txtPWaveVelocity)
+                previousPWaveVelocity = textEdit.Text.Trim();
+            else if (textEdit == txtSWaveVelocity)
+                previousSWaveVelocity = textEdit.Text.Trim();
+            else
+                previousVelocityDensity = textEdit.Text.Trim();
+        }
+
+        private void RestorePreviousInputValue(DevExpress.XtraEditors.TextEdit textEdit)
+        {
+            if (textEdit == txtYoungsModulus)
+                textEdit.Text = previousYoungsModulus;
+            else if (textEdit == txtPoissonsRatio)
+                textEdit.Text = previousPoissonsRatio;
+            else if (textEdit == txtDensity)
+                textEdit.Text = previousDensity;
+            else if (textEdit == txtPWaveVelocity)
+                textEdit.Text = previousPWaveVelocity;
+            else if (textEdit == txtSWaveVelocity)
+                textEdit.Text = previousSWaveVelocity;
+            else if (textEdit == txtVelocityDensity)
+                textEdit.Text = previousVelocityDensity;
+        }
+
+        private static bool NormalizeValidationRange(ref double min, ref double max, double fallbackMin, double fallbackMax)
+        {
+            bool usedFallback = false;
+
+            if (!double.IsFinite(min) || !double.IsFinite(max))
+            {
+                min = fallbackMin;
+                max = fallbackMax;
+                usedFallback = true;
+            }
+
+            min = Math.Max(fallbackMin, min);
+            max = Math.Min(fallbackMax, max);
+
+            if (min > max)
+            {
+                min = fallbackMin;
+                max = fallbackMax;
+                usedFallback = true;
+            }
+
+            return usedFallback;
+        }
+
+        private void NumericTextEdit_Leave(object sender, EventArgs e)
+        {
+            if (sender is not DevExpress.XtraEditors.TextEdit textEdit)
+                return;
+
+            string raw = textEdit.Text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(raw))
+                return;
+
+            if (double.TryParse(raw, out double numericValue))
+            {
+                textEdit.Text = numericValue.ToString("F2");
+            }
         }
 
         private void ShowExplosiveCatalogSyncSummary()
@@ -87,16 +557,10 @@ namespace RockOrePropertiesDatabase
                 return;
             }
 
-            MessageBox.Show(
-                $"Global explosives catalog sync complete.\n\n" +
-                $"Products scanned: {summary.TotalProductsRead}\n" +
-                $"Imported/updated: {summary.ImportedOrUpdatedCount}\n" +
-                $"Excluded military products: {summary.ExcludedMilitaryCount}\n" +
-                $"Excluded primers/detonators: {summary.ExcludedInitiatingCount}\n\n" +
-                "Catalog is separated into BULK and PACKAGED explosives.",
-                "Explosives Catalog Sync",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            using (var syncDialog = new ExplosiveSyncDialog(summary))
+            {
+                syncDialog.ShowDialog(this);
+            }
         }
 
         /// <summary>
@@ -158,12 +622,14 @@ namespace RockOrePropertiesDatabase
         private void SetRockNameItems(IEnumerable<string> names)
         {
             string current = txtRockName.Text;
+            string[] rockNames = (names ?? Enumerable.Empty<string>()).ToArray();
 
             txtRockName.Properties.BeginUpdate();
             try
             {
                 txtRockName.Properties.Items.Clear();
-                txtRockName.Properties.Items.AddRange(names.ToArray());
+                txtRockName.Properties.Items.Add(string.Empty);
+                txtRockName.Properties.Items.AddRange(rockNames);
             }
             finally
             {
@@ -171,6 +637,15 @@ namespace RockOrePropertiesDatabase
             }
 
             txtRockName.Text = current;
+        }
+
+        private void PersistRockPropertyToCatalog(RockPropertyData rock)
+        {
+            if (rockPropsDb == null || rock == null || string.IsNullOrWhiteSpace(rock.RockName))
+                return;
+
+            rockPropsDb.UpsertRockProperty(rock);
+            SetRockNameItems(GetLocalRockNames());
         }
 
         /// <summary>
@@ -182,12 +657,14 @@ namespace RockOrePropertiesDatabase
             txtExplosiveName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
 
             string current = txtExplosiveName.Text;
+            string[] explosiveNames = (names ?? Enumerable.Empty<string>()).ToArray();
 
             txtExplosiveName.Properties.BeginUpdate();
             try
             {
                 txtExplosiveName.Properties.Items.Clear();
-                txtExplosiveName.Properties.Items.AddRange(names.ToArray());
+                txtExplosiveName.Properties.Items.Add(string.Empty);
+                txtExplosiveName.Properties.Items.AddRange(explosiveNames);
             }
             finally
             {
@@ -195,6 +672,7 @@ namespace RockOrePropertiesDatabase
             }
 
             txtExplosiveName.Text = current;
+            UpdateExplosiveSelectionCheckbox();
         }
 
         private void PopulateExplosiveNameComboBox(IEnumerable<RockData> records)
@@ -253,6 +731,8 @@ namespace RockOrePropertiesDatabase
 
         private void btnViewCalculatedParameters_Click(object sender, EventArgs e)
         {
+            PopulateResultsGridWithAllParameters();
+
             var rows = resultsData == null
                 ? new List<ResultRow>()
                 : resultsData.Select(row => new ResultRow
@@ -265,7 +745,29 @@ namespace RockOrePropertiesDatabase
                     FontSize = row.FontSize
                 }).ToList();
 
-            using (FormCalculatedParameters resultsForm = new FormCalculatedParameters(rows, txtInfoSource.Text))
+            string rockName = txtRockName.Text?.Trim().ToUpperInvariant();
+            RockPropertyData selectedRock = string.IsNullOrWhiteSpace(rockName)
+                ? null
+                : rockPropsDb.GetByName(rockName);
+
+            var inputValues = new FormCalculatedParameters.RockPropertyInputValues
+            {
+                PWaveVelocity = txtPWaveVelocity.Text,
+                SWaveVelocity = txtSWaveVelocity.Text,
+                PoissonsRatio = txtPoissonsRatio.Text,
+                Density = txtDensity.Text,
+                StaticTensile = txtStaticTensile.Text,
+                StaticCompressive = txtStaticCompressive.Text,
+                DynamicTensile = txtDynamicTensile.Text,
+                DynamicCompressive = txtDynamicCompressive.Text,
+                RMR = txtRMR.Text,
+                RQD = txtRQD.Text,
+                JRC = txtJRC.Text,
+                KIntercept = txtKIntercept.Text,
+                MSlope = txtmSlope.Text
+            };
+
+            using (FormCalculatedParameters resultsForm = new FormCalculatedParameters(rows, txtInfoSource.Text, selectedRock, inputValues, txtRockName.Text))
             {
                 resultsForm.ShowDialog(this);
             }
@@ -356,11 +858,21 @@ namespace RockOrePropertiesDatabase
             AddDataRow("  Specific Volume:", ValueOrNA(txtSpecificVolume.Text), "mL/g");
             AddDataRow("  JRC:", ValueOrNA(txtJRC.Text), "");
             AddHeaderRow("ENERGY DISSIPATION CHARACTERISTICS", Color.DarkBlue, 8.25F);
-            AddDataRow("  Energy - WS (%):", ValueOrNA(txtWeightStrength.Text), "");
-            AddDataRow("  Distance:", ValueOrNA(txtDistance.Text), "m");
             AddDataRow("  Explosive Name:", ValueOrNA(txtExplosiveName.Text), "");
+            AddDataRow("  Diameter:", ValueOrNA(txtDiameter.Text), "mm");
+            AddDataRow("  Length:", ValueOrNA(txtLength.Text), "mm");
+            AddDataRow("  L/D Ratio:", ValueOrNA(txtLDRatio.Text), "");
             AddDataRow("  Explosive Density:", ValueOrNA(txtExplosiveDensity.Text), "g/mL");
+            AddDataRow("  Energy - WS (%):", ValueOrNA(txtWeightStrength.Text), "");
+            AddDataRow("  Energy - BS (%):", ValueOrNA(txtBulkStrength.Text), "");
+            AddDataRow("  Total Mass:", ValueOrNA(txtTotalMass.Text), "kg");
+            AddDataRow("  Charge per Delay:", ValueOrNA(txtChargePerDelay.Text), "kg");
+            AddDataRow("  Total Q:", ValueOrNA(txtTotalQ.Text), "MJ");
             AddDataRow("  Detonation Velocity:", ValueOrNA(txtDetonationVelocity.Text), "m/s");
+            AddDataRow("  Detonation Pressure:", ValueOrNA(txtDetonationPressure.Text), "GPa");
+            AddDataRow("  Gas Pressure:", ValueOrNA(txtGasPressure.Text), "GPa");
+            AddDataRow("  Explosive Impedance:", ValueOrNA(txtImpedanceValueEnergy.Text), "MN·s/m^3");
+            AddDataRow("  Distance:", ValueOrNA(txtDistance.Text), "m");
             AddDataRow("  K Intercept:", ValueOrNA(txtKIntercept.Text), "");
             AddDataRow("  m Slope:", ValueOrNA(txtmSlope.Text), "");
             AddHeaderRow("CALCULATE WAVE VELOCITIES", Color.DarkBlue, 8.25F);
@@ -416,53 +928,64 @@ namespace RockOrePropertiesDatabase
             // Close only opens the dialog after a real post-selection field change.
             if (unsavedChangesDirty)
             {
-                // Build the message with changed fields information
-                string message = "You have unsaved changes.\n\n";
-
                 List<string> changedFields = GetChangedFieldDetails();
-                if (changedFields.Count > 0)
+
+                DialogResult result;
+                using (var unsavedDialog = new UnsavedChangesDialog(changedFields))
                 {
-                    message += "Changed fields:\n";
-                    foreach (string field in changedFields)
-                    {
-                        message += $"  • {field}\n";
-                    }
-                    message += "\n";
+                    unsavedDialog.Owner = this;
+                    result = unsavedDialog.ShowDialog(this);
                 }
-
-                message += "Would you like to save to the database before closing?";
-
-                DialogResult result = MessageBox.Show(
-                    message,
-                    "Unsaved Changes",
-                    MessageBoxButtons.YesNoCancel,
-                    MessageBoxIcon.Warning);
 
                 if (result == DialogResult.Yes)
                 {
-                    // Try to save the record
                     try
                     {
-                        // Check if this is a new record or update
+                        RockData recordToSave = GetRockDataFromForm();
+                        int? excludeId = (currentRecord != null && currentRecord.Id > 0) ? currentRecord.Id : (int?)null;
+                        if (!TryApplyExplosiveSaveChoice(recordToSave, excludeId, out bool includeExplosiveCalculations))
+                        {
+                            e.Cancel = true;
+                            return;
+                        }
+
+                        bool createdNewRecord = false;
+
                         if (currentRecord == null || currentRecord.Id == 0)
                         {
-                            // New record - use Add functionality
-                            btnAddRecord_Click(sender, EventArgs.Empty);
+                            recordToSave.DateCreated = DateTime.Now;
+                            recordToSave.DateModified = DateTime.Now;
+                            int newId = dbHelper.AddRockData(recordToSave);
+                            recordToSave.Id = newId;
+                            currentRecord = recordToSave;
+                            createdNewRecord = newId > 0;
+                        }
+                        else if (includeExplosiveCalculations)
+                        {
+                            recordToSave.Id = 0;
+                            recordToSave.DateCreated = DateTime.Now;
+                            recordToSave.DateModified = DateTime.Now;
+                            int newId = dbHelper.AddRockData(recordToSave);
+                            recordToSave.Id = newId;
+                            currentRecord = recordToSave;
+                            createdNewRecord = newId > 0;
                         }
                         else
                         {
-                            // Existing record - save changes inline
-                            RockData updatedRecord = GetRockDataFromForm();
-                            updatedRecord.Id = currentRecord.Id;
-                            updatedRecord.DateCreated = currentRecord.DateCreated;
-                            updatedRecord.DateModified = DateTime.Now;
-                            dbHelper.UpdateRockData(updatedRecord);
-                            baselineRecord = GetRockDataFromForm();
-                            baselineRecord.Id = updatedRecord.Id;
-                            baselineRecord.DateCreated = updatedRecord.DateCreated;
-                            baselineRecord.DateModified = updatedRecord.DateModified;
-                            unsavedChangesDirty = false;
+                            recordToSave.Id = currentRecord.Id;
+                            recordToSave.DateCreated = currentRecord.DateCreated;
+                            recordToSave.DateModified = DateTime.Now;
+                            dbHelper.UpdateRockData(recordToSave);
+                            currentRecord = recordToSave;
                         }
+
+                        if (createdNewRecord)
+                        {
+                            RefreshCompleteDatabase();
+                        }
+
+                        baselineRecord = CloneRockData(currentRecord);
+                        unsavedChangesDirty = false;
                     }
                     catch (Exception ex)
                     {
@@ -470,7 +993,7 @@ namespace RockOrePropertiesDatabase
                             "Save Error",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Error);
-                        e.Cancel = true; // Cancel the close operation
+                        e.Cancel = true;
                     }
                 }
                 else if (result == DialogResult.Cancel)
@@ -527,6 +1050,7 @@ namespace RockOrePropertiesDatabase
                 !string.IsNullOrWhiteSpace(txtRQD.Text) ||
                 !string.IsNullOrWhiteSpace(txtJRC.Text) ||
                 !string.IsNullOrWhiteSpace(txtWeightStrength.Text) ||
+                !string.IsNullOrWhiteSpace(txtBulkStrength.Text) ||
                 !string.IsNullOrWhiteSpace(txtExplosiveName.Text) ||
                 !string.IsNullOrWhiteSpace(txtExplosiveDensity.Text) ||
                 !string.IsNullOrWhiteSpace(txtDetonationVelocity.Text) ||
@@ -867,7 +1391,7 @@ namespace RockOrePropertiesDatabase
             {
                 double rockImpedance = rockDensity * pWaveVelocity;
                 double rockImpedanceMegaNewtons = rockImpedance / 1_000_000d;
-                txtImpedanceValue.Text = rockImpedanceMegaNewtons.ToString("F3");
+                txtImpedanceValue.Text = rockImpedanceMegaNewtons.ToString("F2");
             }
             else
             {
@@ -883,12 +1407,144 @@ namespace RockOrePropertiesDatabase
                 double explosiveDensityKgPerM3 = explosiveDensity * 1000d;
                 double explosiveImpedance = explosiveDensityKgPerM3 * detonationVelocity;
                 double explosiveImpedanceMegaNewtons = explosiveImpedance / 1_000_000d;
-                txtImpedanceValueEnergy.Text = explosiveImpedanceMegaNewtons.ToString("F3");
+                txtImpedanceValueEnergy.Text = explosiveImpedanceMegaNewtons.ToString("F2");
+
+                // Common engineering estimates:
+                // Pdet (Pa) = 0.25 * rho * D^2 (SI), then converted to GPa.
+                double detonationPressureGPa = (0.25d * explosiveDensityKgPerM3 * detonationVelocity * detonationVelocity) / 1_000_000_000d;
+                double gasPressureGPa = 0.3d * detonationPressureGPa;
+
+                txtDetonationPressure.Text = detonationPressureGPa.ToString("F2");
+                txtGasPressure.Text = gasPressureGPa.ToString("F2");
             }
             else
             {
                 txtImpedanceValueEnergy.Clear();
+                txtDetonationPressure.Clear();
+                txtGasPressure.Clear();
             }
+        }
+
+        private void TryCalculateLDRatio()
+        {
+            bool hasDiameter = double.TryParse(txtDiameter.Text, out double diameterMillimeters) && diameterMillimeters > 0;
+            bool hasLength = double.TryParse(txtLength.Text, out double lengthMeters) && lengthMeters > 0;
+
+            if (!hasDiameter || !hasLength)
+            {
+                txtLDRatio.Clear();
+                return;
+            }
+
+            double diameterMeters = diameterMillimeters / 1000d;
+            double ldRatio = lengthMeters / diameterMeters;
+            txtLDRatio.Text = ldRatio.ToString("F2");
+        }
+
+        private void TryCalculateTotalMass()
+        {
+            bool hasDiameter = double.TryParse(txtDiameter.Text, out double diameterMillimeters) && diameterMillimeters > 0;
+            bool hasLength = double.TryParse(txtLength.Text, out double lengthMeters) && lengthMeters > 0;
+            bool hasDensity = double.TryParse(txtExplosiveDensity.Text, out double densityGramsPerMilliliter) && densityGramsPerMilliliter > 0;
+
+            if (!hasDiameter || !hasLength || !hasDensity)
+            {
+                txtTotalMass.Clear();
+                txtChargePerDelay.Clear();
+                TryCalculateTotalEnergy();
+                return;
+            }
+
+            double radiusMeters = (diameterMillimeters / 1000d) / 2d;
+            double cylinderVolumeCubicMeters = Math.PI * radiusMeters * radiusMeters * lengthMeters;
+            double densityKilogramsPerCubicMeter = densityGramsPerMilliliter * 1000d;
+            double totalMassKilograms = cylinderVolumeCubicMeters * densityKilogramsPerCubicMeter;
+
+            txtTotalMass.Text = totalMassKilograms.ToString("F2");
+            txtChargePerDelay.Text = totalMassKilograms.ToString("F2");
+            TryCalculateTotalEnergy();
+        }
+
+        private void TryCalculateBulkStrength()
+        {
+            bool hasWeightStrength = double.TryParse(txtWeightStrength.Text, out double weightStrengthPercent) && weightStrengthPercent > 0;
+            bool hasExplosiveDensity = double.TryParse(txtExplosiveDensity.Text, out double explosiveDensity) && explosiveDensity > 0;
+
+            if (!hasWeightStrength || !hasExplosiveDensity)
+            {
+                txtBulkStrength.Clear();
+                return;
+            }
+
+            double bulkStrengthPercent = weightStrengthPercent * explosiveDensity / 0.83d;
+            txtBulkStrength.Text = bulkStrengthPercent.ToString("F2");
+        }
+
+        private void TryCalculateTotalEnergy()
+        {
+            bool hasWeightStrength = double.TryParse(txtWeightStrength.Text, out double weightStrengthPercent) && weightStrengthPercent > 0;
+            bool hasTotalMass = double.TryParse(txtTotalMass.Text, out double totalMassKilograms) && totalMassKilograms > 0;
+
+            if (!hasWeightStrength || !hasTotalMass)
+            {
+                txtTotalQ.Clear();
+                return;
+            }
+
+            double energyCalPerGram = (weightStrengthPercent / 100d) * 880d;
+            double energyMegajoulesPerKilogram = energyCalPerGram * 0.004184d;
+            double totalEnergyMegajoules = energyMegajoulesPerKilogram * totalMassKilograms;
+
+            txtTotalQ.Text = totalEnergyMegajoules.ToString("F2");
+        }
+
+        private void TryCalculatePredictedPpv()
+        {
+            bool hasKIntercept = double.TryParse(txtKIntercept.Text, out double kIntercept) && kIntercept > 0;
+            bool hasMSlope = double.TryParse(txtmSlope.Text, out double mSlope);
+            bool hasDistance = double.TryParse(txtDistance.Text, out double distance) && distance > 0;
+            bool hasTotalMass = double.TryParse(txtTotalMass.Text, out double totalMass) && totalMass > 0;
+            bool hasChargePerDelay = double.TryParse(txtChargePerDelay.Text, out double parsedChargePerDelay) && parsedChargePerDelay > 0;
+
+            if (!hasKIntercept || !hasMSlope || !hasDistance || (!hasChargePerDelay && !hasTotalMass))
+            {
+                txtPredictedPPV.Clear();
+                TryCalculateStressMpa();
+                return;
+            }
+
+            // Standard scaled-distance form uses distance divided by sqrt(charge).
+            // Use explicit Charge/Delay when provided; otherwise fall back to total mass.
+            double chargePerDelayKilograms = hasChargePerDelay ? parsedChargePerDelay : totalMass;
+            double scaledDistance = distance / Math.Sqrt(chargePerDelayKilograms);
+            if (scaledDistance <= 0)
+            {
+                txtPredictedPPV.Clear();
+                TryCalculateStressMpa();
+                return;
+            }
+
+            double predictedPpv = kIntercept * Math.Pow(scaledDistance, -mSlope);
+            txtPredictedPPV.Text = predictedPpv.ToString("F2");
+            TryCalculateStressMpa();
+        }
+
+        private void TryCalculateStressMpa()
+        {
+            bool hasRockDensity = double.TryParse(txtGeologyDensity.Text, out double rockDensity) && rockDensity > 0;
+            bool hasPWaveVelocity = double.TryParse(txtPWaveVelocity.Text, out double pWaveVelocity) && pWaveVelocity > 0;
+            bool hasPredictedPpv = double.TryParse(txtPredictedPPV.Text, out double predictedPpvMmPerSecond) && predictedPpvMmPerSecond > 0;
+
+            if (!hasRockDensity || !hasPWaveVelocity || !hasPredictedPpv)
+            {
+                txtStressMPa.Clear();
+                return;
+            }
+
+            double predictedPpvMetersPerSecond = predictedPpvMmPerSecond / 1000d;
+            double stressPa = rockDensity * pWaveVelocity * predictedPpvMetersPerSecond;
+            double stressMpa = stressPa / 1_000_000d;
+            txtStressMPa.Text = stressMpa.ToString("F2");
         }
 
         /// <summary>
@@ -1101,6 +1757,155 @@ namespace RockOrePropertiesDatabase
 
 
 
+        private void GetInputValidationRanges(
+            out double youngsMin,
+            out double youngsMax,
+            out double poissonMin,
+            out double poissonMax,
+            out double densityMin,
+            out double densityMax,
+            out string rangeLabel)
+        {
+            // Keep hard validation anchored to global limits so a selected rock/ore
+            // cannot collapse allowed input to unrealistically narrow windows.
+            youngsMin = 10d;
+            youngsMax = 500d;
+            poissonMin = 0.04d;
+            poissonMax = 0.50d;
+            densityMin = 1500d;
+            densityMax = 10500d;
+            rangeLabel = "general rock/ore limits";
+
+            NormalizeValidationRange(ref youngsMin, ref youngsMax, 10d, 500d);
+            NormalizeValidationRange(ref poissonMin, ref poissonMax, 0.04d, 0.50d);
+            NormalizeValidationRange(ref densityMin, ref densityMax, 1500d, 10500d);
+        }
+
+        private void GetVelocityInputValidationRanges(
+            out double pWaveMin,
+            out double pWaveMax,
+            out double sWaveMin,
+            out double sWaveMax,
+            out double densityMin,
+            out double densityMax,
+            out string rangeLabel)
+        {
+            // Keep hard validation anchored to global limits so a selected rock/ore
+            // cannot collapse allowed velocity/density inputs to narrow windows.
+            pWaveMin = 2000d;
+            pWaveMax = 7300d;
+            sWaveMin = 1000d;
+            sWaveMax = 5000d;
+            densityMin = 1500d;
+            densityMax = 10500d;
+            rangeLabel = "general rock/ore limits";
+
+            NormalizeValidationRange(ref pWaveMin, ref pWaveMax, 2000d, 7300d);
+            NormalizeValidationRange(ref sWaveMin, ref sWaveMax, 1000d, 5000d);
+            NormalizeValidationRange(ref densityMin, ref densityMax, 1500d, 10500d);
+        }
+
+        private static bool TryGetRockSpecificInputRanges(
+            RockPropertyData rock,
+            out double youngsMin,
+            out double youngsMax,
+            out double poissonMin,
+            out double poissonMax,
+            out double densityMin,
+            out double densityMax)
+        {
+            youngsMin = 0d;
+            youngsMax = 0d;
+            poissonMin = 0d;
+            poissonMax = 0d;
+            densityMin = 0d;
+            densityMax = 0d;
+
+            if (rock?.PWaveVelocity == null || rock.SWaveVelocity == null || rock.Density == null)
+                return false;
+
+            densityMin = Math.Min(rock.Density.Min, rock.Density.Max);
+            densityMax = Math.Max(rock.Density.Min, rock.Density.Max);
+            if (densityMin <= 0 || densityMax <= 0)
+                return false;
+
+            double[] vpValues = { rock.PWaveVelocity.Min, rock.PWaveVelocity.Max };
+            double[] vsValues = { rock.SWaveVelocity.Min, rock.SWaveVelocity.Max };
+            double[] densityValues = { densityMin, densityMax };
+
+            List<double> poissonValues = new List<double>();
+            List<double> youngsValues = new List<double>();
+
+            foreach (double vp in vpValues)
+            {
+                foreach (double vs in vsValues)
+                {
+                    if (TryCalculatePoissonsRatioFromWaveVelocities(vp, vs, out double poisson))
+                    {
+                        poissonValues.Add(poisson);
+                    }
+
+                    foreach (double density in densityValues)
+                    {
+                        if (TryCalculateYoungsModulusFromWaveVelocities(vp, vs, density, out double youngs))
+                        {
+                            youngsValues.Add(youngs);
+                        }
+                    }
+                }
+            }
+
+            if (poissonValues.Count == 0 || youngsValues.Count == 0)
+                return false;
+
+            poissonMin = poissonValues.Min();
+            poissonMax = poissonValues.Max();
+            youngsMin = youngsValues.Min();
+            youngsMax = youngsValues.Max();
+
+            return youngsMin > 0 && youngsMax > 0 && poissonMin >= 0 && poissonMax <= 0.5;
+        }
+
+        private static bool TryCalculatePoissonsRatioFromWaveVelocities(double vp, double vs, out double poissonsRatio)
+        {
+            poissonsRatio = 0d;
+            if (vp <= 0 || vs <= 0 || vp <= vs)
+                return false;
+
+            double vp2 = vp * vp;
+            double vs2 = vs * vs;
+            double denominator = 2d * (vp2 - vs2);
+            if (Math.Abs(denominator) < 1e-9)
+                return false;
+
+            poissonsRatio = (vp2 - (2d * vs2)) / denominator;
+            return !double.IsNaN(poissonsRatio)
+                && !double.IsInfinity(poissonsRatio)
+                && poissonsRatio >= 0d
+                && poissonsRatio <= 0.5d;
+        }
+
+        private static bool TryCalculateYoungsModulusFromWaveVelocities(double vp, double vs, double density, out double youngsModulusGPa)
+        {
+            youngsModulusGPa = 0d;
+            if (density <= 0 || vp <= 0 || vs <= 0 || vp <= vs)
+                return false;
+
+            double vp2 = vp * vp;
+            double vs2 = vs * vs;
+            double denominator = vp2 - vs2;
+            if (Math.Abs(denominator) < 1e-9)
+                return false;
+
+            double numerator = density * vs2 * (3d * vp2 - (4d * vs2));
+            double youngsPa = numerator / denominator;
+            if (youngsPa <= 0 || double.IsNaN(youngsPa) || double.IsInfinity(youngsPa))
+                return false;
+
+            youngsModulusGPa = youngsPa / 1e9;
+            return youngsModulusGPa > 0;
+        }
+
         // NOTE: TryCalculateDynamicStrengths() method has been REMOVED
         // Dynamic Tensile is ONLY calculated in txtStaticTensile_TextChanged
         // Dynamic Compressive is ONLY calculated in txtStaticCompressive_TextChanged
@@ -1119,9 +1924,7 @@ namespace RockOrePropertiesDatabase
                 if (!double.TryParse(txtYoungsModulus.Text, out double youngsModulusGPa))
                 {
                     MessageBox.Show("Please enter a valid numeric value for Young's Modulus.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    txtYoungsModulus.Clear();
-                    txtPoissonsRatio.Clear();
-                    txtDensity.Clear();
+                    RestorePreviousInputValue(txtYoungsModulus);
                     txtYoungsModulus.Focus();
                     return;
                 }
@@ -1129,9 +1932,7 @@ namespace RockOrePropertiesDatabase
                 if (!double.TryParse(txtPoissonsRatio.Text, out double poissonsRatio))
                 {
                     MessageBox.Show("Please enter a valid numeric value for Poisson's Ratio.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    txtYoungsModulus.Clear();
-                    txtPoissonsRatio.Clear();
-                    txtDensity.Clear();
+                    RestorePreviousInputValue(txtPoissonsRatio);
                     txtPoissonsRatio.Focus();
                     return;
                 }
@@ -1139,55 +1940,65 @@ namespace RockOrePropertiesDatabase
                 if (!double.TryParse(txtDensity.Text, out double density))
                 {
                     MessageBox.Show("Please enter a valid numeric value for Density.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    txtYoungsModulus.Clear();
-                    txtPoissonsRatio.Clear();
-                    txtDensity.Clear();
+                    RestorePreviousInputValue(txtDensity);
                     txtDensity.Focus();
                     return;
                 }
 
-                if (!double.TryParse(txtDistance.Text, out double distance))
+                double distance = GetDistanceOrDefault(applyToTextBox: true);
+
+                // Validate ranges (rock/ore-specific when available; otherwise global).
+                GetInputValidationRanges(
+                    out double youngsMin,
+                    out double youngsMax,
+                    out double poissonMin,
+                    out double poissonMax,
+                    out double densityMin,
+                    out double densityMax,
+                    out string rangeLabel);
+
+                bool usedGeneralRange = false;
+                usedGeneralRange |= NormalizeValidationRange(ref youngsMin, ref youngsMax, 10d, 500d);
+                usedGeneralRange |= NormalizeValidationRange(ref poissonMin, ref poissonMax, 0.04d, 0.50d);
+                usedGeneralRange |= NormalizeValidationRange(ref densityMin, ref densityMax, 1500d, 10500d);
+                if (usedGeneralRange)
                 {
-                    MessageBox.Show("Please enter a valid numeric value for Distance.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    txtDistance.Focus();
-                    return;
+                    rangeLabel = "general rock/ore limits";
                 }
 
-                // Validate ranges
-                if (youngsModulusGPa < 10 || youngsModulusGPa > 500)
+                if (youngsModulusGPa < youngsMin || youngsModulusGPa > youngsMax)
                 {
-                    MessageBox.Show("Young's Modulus must be between 10 and 500 GPa.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtYoungsModulus.Clear();
-                    txtPoissonsRatio.Clear();
-                    txtDensity.Clear();
+                    MessageBox.Show(
+                        $"Young's Modulus is out of range for {rangeLabel}.\n\nAllowed range: {youngsMin:F2} to {youngsMax:F2} GPa.",
+                        "Validation Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtYoungsModulus);
                     txtYoungsModulus.Focus();
                     return;
                 }
 
-                if (poissonsRatio < 0.04 || poissonsRatio > 0.50)
+                if (poissonsRatio < poissonMin || poissonsRatio > poissonMax)
                 {
-                    MessageBox.Show("Poisson's Ratio must be between 0.04 and 0.50.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtYoungsModulus.Clear();
-                    txtPoissonsRatio.Clear();
-                    txtDensity.Clear();
+                    MessageBox.Show(
+                        $"Poisson's Ratio is out of range for {rangeLabel}.\n\nAllowed range: {poissonMin:F3} to {poissonMax:F3}.",
+                        "Validation Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtPoissonsRatio);
                     txtPoissonsRatio.Focus();
                     return;
                 }
 
-                if (density < 1500 || density > 10500)
+                if (density < densityMin || density > densityMax)
                 {
-                    MessageBox.Show("Density must be between 1500 and 10500 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtYoungsModulus.Clear();
-                    txtPoissonsRatio.Clear();
-                    txtDensity.Clear();
+                    MessageBox.Show(
+                        $"Density is out of range for {rangeLabel}.\n\nAllowed range: {densityMin:F2} to {densityMax:F2} kg/m³.",
+                        "Validation Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtDensity);
                     txtDensity.Focus();
-                    return;
-                }
-
-                if (distance < 0)
-                {
-                    MessageBox.Show("Distance must be a positive value.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    txtDistance.Focus();
                     return;
                 }
 
@@ -1228,7 +2039,7 @@ namespace RockOrePropertiesDatabase
 
                 // Propagate values to Dynamic Characteristics groupbox
                 txtDynamicYoungsModulus.Text = youngsModulusGPa.ToString("F2");
-                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F2");
                 txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
                 txtDynamicPWaveVelocity.Text = vp.ToString("F2");
@@ -1237,7 +2048,7 @@ namespace RockOrePropertiesDatabase
 
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
-                txtFractureIndex.Text = fractureIndex.ToString("F4");
+                txtFractureIndex.Text = fractureIndex.ToString("F2");
 
                 // Trigger Local Strength calculations (grpLocalStrengths) now that the
                 // Dynamic Characteristics (Fracture Index, Poisson's Ratio, moduli) are known
@@ -1362,7 +2173,15 @@ namespace RockOrePropertiesDatabase
                 txtWeightStrength.Clear();
                 txtExplosiveName.Clear();
                 txtExplosiveDensity.Clear();
+                txtDiameter.Clear();
+                txtLength.Clear();
+                txtLDRatio.Clear();
+                txtTotalQ.Clear();
+                txtTotalMass.Clear();
                 txtDetonationVelocity.Clear();
+                txtDetonationPressure.Clear();
+                txtGasPressure.Clear();
+                txtImpedanceValueEnergy.Clear();
                 txtKIntercept.Clear();
                 txtmSlope.Clear();
 
@@ -1370,7 +2189,7 @@ namespace RockOrePropertiesDatabase
                 txtYoungsModulus.Clear();
                 txtPoissonsRatio.Clear();
                 txtDensity.Clear();
-                txtDistance.Text = "1.0";
+                txtDistance.Text = "1.00";
 
                 // Calculate Modulus from Wave Velocities (grpVelocityInput)
                 txtPWaveVelocity.Clear();
@@ -1388,6 +2207,7 @@ namespace RockOrePropertiesDatabase
                 txtImpedanceValue.Clear();
                 txtImpedanceValueEnergy.Clear();
                 txtPredictedPPV.Clear();
+                txtStressMPa.Clear();
 
                 // Local Strengths (grpLocalStrengths)
                 txtStaticTensile.Clear();
@@ -1421,6 +2241,7 @@ namespace RockOrePropertiesDatabase
                 if (!double.TryParse(txtPWaveVelocity.Text, out double vp))
                 {
                     MessageBox.Show("Please enter a valid numeric value for P-Wave Velocity.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    RestorePreviousInputValue(txtPWaveVelocity);
                     txtPWaveVelocity.Focus();
                     return;
                 }
@@ -1428,6 +2249,7 @@ namespace RockOrePropertiesDatabase
                 if (!double.TryParse(txtSWaveVelocity.Text, out double vs))
                 {
                     MessageBox.Show("Please enter a valid numeric value for S-Wave Velocity.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    RestorePreviousInputValue(txtSWaveVelocity);
                     txtSWaveVelocity.Focus();
                     return;
                 }
@@ -1435,28 +2257,50 @@ namespace RockOrePropertiesDatabase
                 if (!double.TryParse(txtVelocityDensity.Text, out double density))
                 {
                     MessageBox.Show("Please enter a valid numeric value for Density.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    RestorePreviousInputValue(txtVelocityDensity);
                     txtVelocityDensity.Focus();
                     return;
                 }
 
-                // Validate ranges
-                if (vp < 2000 || vp > 7300)
+                GetVelocityInputValidationRanges(
+                    out double pWaveMin,
+                    out double pWaveMax,
+                    out double sWaveMin,
+                    out double sWaveMax,
+                    out double densityMin,
+                    out double densityMax,
+                    out string rangeLabel);
+
+                bool usedGeneralVelocityRange = false;
+                usedGeneralVelocityRange |= NormalizeValidationRange(ref pWaveMin, ref pWaveMax, 2000d, 7300d);
+                usedGeneralVelocityRange |= NormalizeValidationRange(ref sWaveMin, ref sWaveMax, 1000d, 5000d);
+                usedGeneralVelocityRange |= NormalizeValidationRange(ref densityMin, ref densityMax, 1500d, 10500d);
+                if (usedGeneralVelocityRange)
                 {
-                    MessageBox.Show("P-Wave Velocity must be between 2000 and 7300 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    rangeLabel = "general rock/ore limits";
+                }
+
+                // Validate ranges
+                if (vp < pWaveMin || vp > pWaveMax)
+                {
+                    MessageBox.Show($"P-Wave Velocity is out of range for {rangeLabel}.\n\nAllowed range: {pWaveMin:F2} to {pWaveMax:F2} m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtPWaveVelocity);
                     txtPWaveVelocity.Focus();
                     return;
                 }
 
-                if (vs < 1000 || vs > 5000)
+                if (vs < sWaveMin || vs > sWaveMax)
                 {
-                    MessageBox.Show("S-Wave Velocity must be between 1000 and 5000 m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"S-Wave Velocity is out of range for {rangeLabel}.\n\nAllowed range: {sWaveMin:F2} to {sWaveMax:F2} m/s.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtSWaveVelocity);
                     txtSWaveVelocity.Focus();
                     return;
                 }
 
-                if (density < 1500 || density > 10500)
+                if (density < densityMin || density > densityMax)
                 {
-                    MessageBox.Show("Density must be between 1500 and 10500 kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Velocity Density is out of range for {rangeLabel}.\n\nAllowed range: {densityMin:F2} to {densityMax:F2} kg/m³.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtVelocityDensity);
                     txtVelocityDensity.Focus();
                     return;
                 }
@@ -1465,9 +2309,15 @@ namespace RockOrePropertiesDatabase
                 if (vp <= vs)
                 {
                     MessageBox.Show("P-Wave Velocity must be greater than S-Wave Velocity.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    RestorePreviousInputValue(txtPWaveVelocity);
+                    RestorePreviousInputValue(txtSWaveVelocity);
                     txtPWaveVelocity.Focus();
                     return;
                 }
+
+                previousPWaveVelocity = txtPWaveVelocity.Text?.Trim() ?? string.Empty;
+                previousSWaveVelocity = txtSWaveVelocity.Text?.Trim() ?? string.Empty;
+                previousVelocityDensity = txtVelocityDensity.Text?.Trim() ?? string.Empty;
 
                 // Calculate Poisson's ratio from velocity ratio
                 // ν = (Vp² - 2Vs²) / (2(Vp² - Vs²))
@@ -1496,7 +2346,7 @@ namespace RockOrePropertiesDatabase
 
                 // Propagate calculated properties to the elastic properties input section
                 txtYoungsModulus.Text = youngsModulusGPa.ToString("F2");
-                txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtPoissonsRatio.Text = poissonsRatio.ToString("F2");
                 isUpdatingDensity = true;
                 txtDensity.Text = density.ToString("F2");
                 txtGeologyDensity.Text = density.ToString("F2");
@@ -1506,7 +2356,7 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(density);
-                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                    txtSpecificVolume.Text = specificVolume.ToString("F2");
                 }
                 catch (ArgumentException)
                 {
@@ -1515,7 +2365,7 @@ namespace RockOrePropertiesDatabase
 
                 // Propagate values to Dynamic Characteristics groupbox
                 txtDynamicYoungsModulus.Text = youngsModulusGPa.ToString("F2");
-                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F2");
                 txtDynamicBulkModulus.Text = bulkModulusGPa.ToString("F2");
                 txtDynamicShearModulus.Text = shearModulusGPa.ToString("F2");
                 txtDynamicPWaveVelocity.Text = vp.ToString("F2");
@@ -1524,7 +2374,7 @@ namespace RockOrePropertiesDatabase
 
                 // Calculate Fracture Index
                 double fractureIndex = ComputeFractureIndex(youngsModulusGPa, bulkModulusGPa, poissonsRatio);
-                txtFractureIndex.Text = fractureIndex.ToString("F4");
+                txtFractureIndex.Text = fractureIndex.ToString("F2");
 
                 // Trigger Local Strength calculations (grpLocalStrengths) now that the
                 // Dynamic Characteristics (Fracture Index, Poisson's Ratio, moduli) are known
@@ -1627,7 +2477,15 @@ namespace RockOrePropertiesDatabase
                 txtWeightStrength.Clear();
                 txtExplosiveName.Clear();
                 txtExplosiveDensity.Clear();
+                txtDiameter.Clear();
+                txtLength.Clear();
+                txtLDRatio.Clear();
+                txtTotalQ.Clear();
+                txtTotalMass.Clear();
                 txtDetonationVelocity.Clear();
+                txtDetonationPressure.Clear();
+                txtGasPressure.Clear();
+                txtImpedanceValueEnergy.Clear();
                 txtKIntercept.Clear();
                 txtmSlope.Clear();
 
@@ -1635,7 +2493,7 @@ namespace RockOrePropertiesDatabase
                 txtYoungsModulus.Clear();
                 txtPoissonsRatio.Clear();
                 txtDensity.Clear();
-                txtDistance.Text = "1.0";
+                txtDistance.Text = "1.00";
 
                 // Calculate Modulus from Wave Velocities (grpVelocityInput)
                 txtPWaveVelocity.Clear();
@@ -1653,6 +2511,7 @@ namespace RockOrePropertiesDatabase
                 txtImpedanceValue.Clear();
                 txtImpedanceValueEnergy.Clear();
                 txtPredictedPPV.Clear();
+                txtStressMPa.Clear();
 
                 // Local Strengths (grpLocalStrengths)
                 txtStaticTensile.Clear();
@@ -1704,6 +2563,7 @@ namespace RockOrePropertiesDatabase
             txtSpecificVolume.RightToLeft = RightToLeft.No;
             txtJRC.RightToLeft = RightToLeft.No;
             txtWeightStrength.RightToLeft = RightToLeft.No;
+            txtBulkStrength.RightToLeft = RightToLeft.No;
 
             // Calculate Modulus from Wave Velocities groupbox
             grpVelocityInput.RightToLeft = RightToLeft.No;
@@ -1722,6 +2582,7 @@ namespace RockOrePropertiesDatabase
             txtDynamicSWaveVelocity.RightToLeft = RightToLeft.No;
             txtImpedanceValue.RightToLeft = RightToLeft.No;
             txtPredictedPPV.RightToLeft = RightToLeft.No;
+            txtStressMPa.RightToLeft = RightToLeft.No;
 
             // Local Strength Values groupbox
             grpLocalStrengths.RightToLeft = RightToLeft.No;
@@ -1791,60 +2652,33 @@ namespace RockOrePropertiesDatabase
 
         }
 
-        /// <summary>
-        /// Graphs the scaled distance relationship using the current K (intercept) and m (slope)
-        /// seismic attenuation parameters from the Geology and Structure group.
-        /// </summary>
-        private void btnGraphScaledDistance_Click(object sender, EventArgs e)
-        {
-            if (!double.TryParse(txtKIntercept.Text, out double kIntercept))
-            {
-                MessageBox.Show(
-                    "Please enter a valid K (Intercept) value before graphing scaled distance.",
-                    "Graph Scaled Distance",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                txtKIntercept.Focus();
-                return;
-            }
-
-            if (!double.TryParse(txtmSlope.Text, out double mSlope))
-            {
-                MessageBox.Show(
-                    "Please enter a valid m (Slope) value before graphing scaled distance.",
-                    "Graph Scaled Distance",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                txtmSlope.Focus();
-                return;
-            }
-
-            // TODO: Implement scaled distance graphing using kIntercept and mSlope.
-            MessageBox.Show(
-                $"Graphing scaled distance\n\nK (Intercept): {kIntercept:F2}\nm (Slope): {mSlope:F2}",
-                "Graph Scaled Distance",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-        }
-
         private void txtRockName_TextChanged(object sender, EventArgs e)
         {
-            // Prevent re-entrancy
-            if (isUpdatingComboBox)
+            if (isUpdatingComboBox || isLoadingRecord)
                 return;
 
-            // If user starts typing and no record is loaded, clear combobox selection
+            string enteredRockName = (txtRockName.Text ?? string.Empty).Trim();
+
+            if (string.IsNullOrWhiteSpace(enteredRockName))
+            {
+                PrepareForNewRockEntry(clearRockName: true, preserveRockName: null);
+                return;
+            }
+
+            if (currentRecord != null &&
+                !string.Equals(enteredRockName, currentRecord.RockName?.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                PrepareForNewRockEntry(clearRockName: true, preserveRockName: enteredRockName);
+                return;
+            }
+
             if (currentRecord == null)
             {
                 try
                 {
                     isUpdatingComboBox = true;
-
-                    // Clear selection to indicate new record mode
                     if (cboSavedRecords.SelectedIndex != -1)
-                    {
                         cboSavedRecords.SelectedIndex = -1;
-                    }
                 }
                 finally
                 {
@@ -1853,7 +2687,43 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void PrepareForNewRockEntry(bool clearRockName, string preserveRockName = null)
+        {
+            if (isLoadingRecord)
+                return;
+
+            bool previousLoadingState = isLoadingRecord;
+            isLoadingRecord = true;
+            try
+            {
+                ClearAllFields();
+
+                if (!clearRockName)
+                    txtRockName.Clear();
+                else if (!string.IsNullOrWhiteSpace(preserveRockName))
+                    txtRockName.Text = preserveRockName.ToUpperInvariant();
+
+                currentRecord = null;
+                baselineRecord = null;
+                unsavedChangesDirty = false;
+                SetSavedRecordsEntryMode(isNewRecordMode: true);
+                UpdateRecordActionButtons();
+            }
+            finally
+            {
+                isLoadingRecord = previousLoadingState;
+            }
+        }
+
         // Database Methods
+        private void RefreshCompleteDatabase()
+        {
+            if (dbHelper == null)
+                return;
+
+            LoadSavedRecords();
+        }
+
         private void LoadSavedRecords()
         {
             try
@@ -1921,6 +2791,8 @@ namespace RockOrePropertiesDatabase
                     ComboBoxItem selectedItem = cboSavedRecords.SelectedItem as ComboBoxItem;
                     if (selectedItem != null)
                     {
+                        SetSavedRecordsEntryMode(isNewRecordMode: false);
+
                         int id = selectedItem.Value;
                         LoadRecord(id);
 
@@ -1967,27 +2839,41 @@ namespace RockOrePropertiesDatabase
         /// </summary>
         private void UpdateRecordActionButtons()
         {
-            bool hasRecord = currentRecord != null && currentRecord.Id > 0;
-
-            // Enable Update/Delete also when an identical record exists in the database
-            // and its properties have been changed on the form.
-            bool matchingChangedRecord = HasMatchingChangedRecord();
-
-            bool enableEdit = hasRecord || matchingChangedRecord;
-
             if (btnNewRecord != null)
+            {
+                btnNewRecord.Visible = true;
                 btnNewRecord.Enabled = true;
+            }
+
+            if (btnAddRecord != null)
+            {
+                btnAddRecord.Visible = true;
+                btnAddRecord.Enabled = true;
+            }
 
             if (btnUpdateRecord != null)
-                btnUpdateRecord.Enabled = enableEdit;
+            {
+                btnUpdateRecord.Visible = true;
+                btnUpdateRecord.Enabled = true;
+            }
 
             if (btnDeleteRecord != null)
-                btnDeleteRecord.Enabled = enableEdit;
+            {
+                btnDeleteRecord.Visible = true;
+                btnDeleteRecord.Enabled = true;
+            }
 
-            // Keep Export to Excel always enabled - the user may wish to export/print
-            // the current properties to a spreadsheet regardless of record state.
+            if (btnSave != null)
+            {
+                btnSave.Visible = true;
+                btnSave.Enabled = true;
+            }
+
             if (btnExporttoExcel != null)
+            {
+                btnExporttoExcel.Visible = true;
                 btnExporttoExcel.Enabled = true;
+            }
         }
 
         /// <summary>
@@ -2003,12 +2889,7 @@ namespace RockOrePropertiesDatabase
                     return false;
 
                 string rockName = (txtRockName.Text ?? string.Empty).Trim();
-                if (string.IsNullOrWhiteSpace(rockName))
-                    return false;
-
-                RockData existing = dbHelper.GetAllRockData()?
-                    .FirstOrDefault(r => string.Equals((r.RockName ?? string.Empty).Trim(), rockName, StringComparison.OrdinalIgnoreCase));
-
+                RockData existing = FindMatchingRecord(rockName);
                 if (existing == null)
                     return false;
 
@@ -2019,6 +2900,43 @@ namespace RockOrePropertiesDatabase
             {
                 System.Diagnostics.Debug.WriteLine($"HasMatchingChangedRecord error: {ex.Message}");
                 return false;
+            }
+        }
+
+        private RockData FindMatchingRecord(string rockName)
+        {
+            if (dbHelper == null || string.IsNullOrWhiteSpace(rockName))
+                return null;
+
+            return dbHelper.GetAllRockData()?.FirstOrDefault(record =>
+                string.Equals((record.RockName ?? string.Empty).Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            if (dbHelper == null)
+            {
+                MessageBox.Show("Database helper is not initialized.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtRockName.Text))
+            {
+                MessageBox.Show("Please enter a Rock/Ore Name before saving.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtRockName.Focus();
+                return;
+            }
+
+            bool hasLoadedRecord = currentRecord != null && currentRecord.Id > 0;
+            RockData matchingRecord = FindMatchingRecord(txtRockName.Text);
+
+            if (hasLoadedRecord || matchingRecord != null)
+            {
+                btnUpdateRecord_Click(sender, e);
+            }
+            else
+            {
+                btnAddRecord_Click(sender, e);
             }
         }
 
@@ -2040,6 +2958,7 @@ namespace RockOrePropertiesDatabase
                 && NullableEquals(a.SpecificDensity, b.SpecificDensity)
                 && NullableEquals(a.JRC, b.JRC)
                 && NullableEquals(a.WeightStrength, b.WeightStrength)
+                && NullableEquals(a.BulkStrength, b.BulkStrength)
                 && NullableEquals(a.Distance, b.Distance)
                 && string.Equals(a.ExplosiveName, b.ExplosiveName, StringComparison.Ordinal)
                 && NullableEquals(a.ExplosiveWeight, b.ExplosiveWeight)
@@ -2094,7 +3013,7 @@ namespace RockOrePropertiesDatabase
             {
                 // Populate the Calculate Wave Velocities section inputs
                 txtYoungsModulus.Text = youngsModulus.ToString("F2");
-                txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtPoissonsRatio.Text = poissonsRatio.ToString("F2");
                 txtDensity.Text = density.ToString("F2");
 
                 // Trigger the calculation which populates the gridview
@@ -2128,24 +3047,70 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void CboSavedRecords_EditValueChanged(object sender, EventArgs e)
+        {
+            if (isUpdatingComboBox || isLoadingRecord || cboSavedRecords.SelectedIndex >= 0)
+                return;
+
+            if (cboSavedRecords.Properties.TextEditStyle == DevExpress.XtraEditors.Controls.TextEditStyles.Standard)
+            {
+                string typedName = (cboSavedRecords.Text ?? string.Empty).Trim();
+                if (!string.Equals(txtRockName.Text?.Trim(), typedName, StringComparison.Ordinal))
+                {
+                    txtRockName.Text = typedName;
+                }
+            }
+        }
+
         private void btnNewRecord_Click(object sender, EventArgs e)
         {
             try
             {
+                DialogResult createNewTypeResult = MessageBox.Show(
+                    "Create a new Rock/Ore type?",
+                    "New Rock/Ore Type",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (createNewTypeResult != DialogResult.Yes)
+                {
+                    return;
+                }
+
+                DialogResult includeEnergyResult = MessageBox.Show(
+                    "Include Energy Dissipation Characteristics as part of this new record?",
+                    "Energy Dissipation Characteristics",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                bool includeEnergyDissipationCharacteristics = includeEnergyResult == DialogResult.Yes;
+
                 // Clear all fields and prepare for new record entry
                 ClearAllFields();
                 baselineRecord = null;
 
-                // Clear the combobox selection
+                txtRockName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
+
+                // Clear the combobox selection and allow a new database name to be typed.
                 if (cboSavedRecords != null)
                 {
                     isUpdatingComboBox = true;
+                    SetSavedRecordsEntryMode(
+                        isNewRecordMode: true,
+                        applyTextEntryHighlighting: includeEnergyDissipationCharacteristics);
                     cboSavedRecords.SelectedIndex = -1;
+                    cboSavedRecords.Text = string.Empty;
                     isUpdatingComboBox = false;
+                    cboSavedRecords.Focus();
+                }
+
+                if (!includeEnergyDissipationCharacteristics)
+                {
+                    PrepareForNewExplosiveEntry(clearExplosiveName: true, preserveExplosiveName: null);
                 }
 
                 // Set default values for distance fields
-                txtDistance.Text = "1.0";
+                txtDistance.Text = "1.00";
 
                 // Set focus to Rock Name for data entry
                 SetProgress(100);
@@ -2155,6 +3120,151 @@ namespace RockOrePropertiesDatabase
             catch (Exception ex)
             {
                 MessageBox.Show($"Error preparing new record: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void SetSavedRecordsEntryMode(bool isNewRecordMode, bool applyTextEntryHighlighting = true)
+        {
+            isNewRecordEntryMode = isNewRecordMode;
+
+            if (isNewRecordMode)
+            {
+                ClearFieldHighlights();
+            }
+            else
+            {
+                ResetTextEntryFontStyles(this);
+            }
+
+            if (cboSavedRecords != null)
+            {
+                cboSavedRecords.Properties.TextEditStyle = isNewRecordMode
+                    ? DevExpress.XtraEditors.Controls.TextEditStyles.Standard
+                    : DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+
+                cboSavedRecords.Properties.ReadOnly = false;
+                cboSavedRecords.Properties.AutoComplete = !isNewRecordMode;
+                cboSavedRecords.Properties.ImmediatePopup = !isNewRecordMode;
+
+                if (cboSavedRecords.Properties.Buttons.Count > 0)
+                {
+                    cboSavedRecords.Properties.Buttons[0].Visible = !isNewRecordMode;
+                }
+            }
+
+            if (txtRockName != null)
+            {
+                txtRockName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
+                txtRockName.Properties.AutoComplete = !isNewRecordMode;
+                txtRockName.Properties.ImmediatePopup = !isNewRecordMode;
+
+                if (txtRockName.Properties.Buttons.Count > 0)
+                {
+                    txtRockName.Properties.Buttons[0].Visible = !isNewRecordMode;
+                }
+            }
+
+            ApplyTextEntryBackgroundColors(isNewRecordMode && applyTextEntryHighlighting);
+        }
+
+        private void CacheTextEntryBackColors(Control parent)
+        {
+            if (parent == null)
+                return;
+
+            foreach (Control control in parent.Controls)
+            {
+                if (control is DevExpress.XtraEditors.BaseEdit editor && IsTextEntryEditor(editor))
+                {
+                    if (!originalTextEntryBackColors.ContainsKey(control))
+                    {
+                        originalTextEntryBackColors[control] = editor.Properties.Appearance.BackColor;
+                    }
+                }
+
+                if (control.HasChildren)
+                {
+                    CacheTextEntryBackColors(control);
+                }
+            }
+        }
+
+        private void ApplyTextEntryBackgroundColors(bool isNewRecordMode)
+        {
+            Color newEntryColor = Color.FromArgb(192, 255, 255);
+
+            foreach (var colorEntry in originalTextEntryBackColors)
+            {
+                Control control = colorEntry.Key;
+                if (control == null || control.IsDisposed)
+                    continue;
+
+                if (control is DevExpress.XtraEditors.BaseEdit editor)
+                {
+                    editor.Properties.Appearance.BackColor = isNewRecordMode ? newEntryColor : colorEntry.Value;
+                    editor.Properties.Appearance.Options.UseBackColor = true;
+                    editor.Refresh();
+                }
+            }
+        }
+
+        private static bool IsTextEntryEditor(DevExpress.XtraEditors.BaseEdit editor)
+        {
+            return editor is DevExpress.XtraEditors.TextEdit
+                || editor is DevExpress.XtraEditors.ComboBoxEdit
+                || editor is DevExpress.XtraEditors.ButtonEdit
+                || editor is DevExpress.XtraEditors.MemoEdit;
+        }
+
+        private void WireNewEntryChangeIndicators(Control parent)
+        {
+            if (parent == null)
+                return;
+
+            foreach (Control control in parent.Controls)
+            {
+                if (control is DevExpress.XtraEditors.BaseEdit editor && IsTextEntryEditor(editor))
+                {
+                    editor.EditValueChanged -= OnNewEntryFieldEdited;
+                    editor.EditValueChanged += OnNewEntryFieldEdited;
+                }
+
+                if (control.HasChildren)
+                {
+                    WireNewEntryChangeIndicators(control);
+                }
+            }
+        }
+
+        private void OnNewEntryFieldEdited(object sender, EventArgs e)
+        {
+            if (isLoadingRecord || !isNewRecordEntryMode)
+                return;
+
+            if (sender is DevExpress.XtraEditors.BaseEdit editor)
+            {
+                editor.ForeColor = Color.Black;
+                editor.Font = new Font(editor.Font, FontStyle.Bold);
+            }
+        }
+
+        private void ResetTextEntryFontStyles(Control parent)
+        {
+            if (parent == null)
+                return;
+
+            foreach (Control control in parent.Controls)
+            {
+                if (control is DevExpress.XtraEditors.BaseEdit editor && IsTextEntryEditor(editor))
+                {
+                    editor.ForeColor = Color.Black;
+                    editor.Font = new Font(editor.Font, FontStyle.Regular);
+                }
+
+                if (control.HasChildren)
+                {
+                    ResetTextEntryFontStyles(control);
+                }
             }
         }
 
@@ -2215,43 +3325,18 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                // Check for duplicate records
-                string rockName = txtRockName.Text.Trim();
-                string alias = txtAlias.Text.Trim();
-
-                List<RockData> duplicates = dbHelper.FindDuplicates(rockName, alias);
-
-                if (duplicates.Count > 0)
+                RockData newRecord = GetRockDataFromForm();
+                if (!TryApplyExplosiveSaveChoice(newRecord, null, out _))
                 {
-                    // Build message showing existing duplicate records
-                    StringBuilder duplicateMessage = new StringBuilder();
-                    duplicateMessage.AppendLine($"A record with the name '{rockName}' already exists in the database:");
-                    duplicateMessage.AppendLine();
-
-                    foreach (var duplicate in duplicates)
-                    {
-                        duplicateMessage.AppendLine($"  • ID: {duplicate.Id} - {duplicate.RockName}");
-                        if (!string.IsNullOrWhiteSpace(duplicate.Alias))
-                        {
-                            duplicateMessage.AppendLine($"    Alias: {duplicate.Alias}");
-                        }
-                        duplicateMessage.AppendLine($"    Last Modified: {duplicate.DateModified:yyyy-MM-dd HH:mm:ss}");
-                        duplicateMessage.AppendLine();
-                    }
-
-                    duplicateMessage.AppendLine("Do you want to add this record anyway?");
-
-                    DialogResult result = MessageBox.Show(
-                        duplicateMessage.ToString(),
-                        "Duplicate Record Detected",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Warning);
-
-                    if (result == DialogResult.No)
-                    {
-                        return;
-                    }
+                    return;
                 }
+
+                if (cboSavedRecords != null)
+                {
+                    cboSavedRecords.Text = newRecord.RockName;
+                }
+
+                string rockName = newRecord.RockName;
 
                 // Show progress bar
                 ShowProgressBar();
@@ -2260,7 +3345,6 @@ namespace RockOrePropertiesDatabase
                 System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Starting Add Record for '{rockName}' ===");
 
                 SetProgress(25);
-                RockData newRecord = GetRockDataFromForm();
                 newRecord.DateCreated = DateTime.Now;
                 newRecord.DateModified = DateTime.Now;
 
@@ -2269,10 +3353,7 @@ namespace RockOrePropertiesDatabase
                 int newId = dbHelper.AddRockData(newRecord);
                 newRecord.Id = newId;
                 currentRecord = newRecord;
-                baselineRecord = GetRockDataFromForm();
-                baselineRecord.Id = newRecord.Id;
-                baselineRecord.DateCreated = newRecord.DateCreated;
-                baselineRecord.DateModified = newRecord.DateModified;
+                baselineRecord = CloneRockData(newRecord);
                 unsavedChangesDirty = false;
                 SetProgress(80);
                 System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Record Added Successfully! New ID: {newId} ===");
@@ -2283,13 +3364,8 @@ namespace RockOrePropertiesDatabase
 
                 MessageBox.Show($"Record added successfully!\nRecord ID: {newId}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                System.Diagnostics.Debug.WriteLine($"=== btnAddRecord - Clearing all fields for new record entry ===");
-
-                // Clear all fields to prepare for next record entry
-                ClearAllFields();
-
-                // Reload saved records to include the newly added record
-                LoadSavedRecords();
+                // Refresh the complete database view after saving the new record.
+                RefreshCompleteDatabase();
 
                 // Select the newly added record in the dropdown
                 if (cboSavedRecords != null)
@@ -2332,16 +3408,23 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                // Validate that a record is currently loaded
                 if (currentRecord == null || currentRecord.Id == 0)
                 {
-                    MessageBox.Show(
-                        "No record is currently loaded for update.\n\n" +
-                        "Please select an existing record from the dropdown or use the 'Add' button to create a new record.",
-                        "No Record Selected",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
+                    string rockName = txtRockName.Text?.Trim();
+                    RockData matchingRecord = FindMatchingRecord(rockName);
+                    if (matchingRecord == null)
+                    {
+                        MessageBox.Show(
+                            "No record is currently loaded for update.\n\n" +
+                            "Select an existing record or enter the name of an existing saved record.",
+                            "No Record Selected",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    currentRecord = matchingRecord;
+                    baselineRecord = CloneRockData(matchingRecord);
                 }
 
                 // Validate that Rock Name is provided
@@ -2356,8 +3439,8 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                // Detect which fields have been changed
-                List<string> changedFields = DetectChangedFields();
+                // Detect every changed form field, including calculated and numeric fields.
+                List<string> changedFields = GetChangedFieldDetails();
 
                 if (changedFields.Count == 0)
                 {
@@ -2371,27 +3454,30 @@ namespace RockOrePropertiesDatabase
                     return;
                 }
 
-                // Build confirmation message showing all changed fields
-                StringBuilder confirmMessage = new StringBuilder();
-                confirmMessage.AppendLine($"Update Record: {currentRecord.RockName}");
-                confirmMessage.AppendLine($"Record ID: {currentRecord.Id}");
-                confirmMessage.AppendLine();
-                confirmMessage.AppendLine($"The following {changedFields.Count} field(s) will be updated:");
-                confirmMessage.AppendLine();
+                RockData updatedRecord = GetRockDataFromForm();
 
-                foreach (string field in changedFields)
+                bool saveAsNewRecord;
+                if (chkExplosive == null || !chkExplosive.Checked)
                 {
-                    confirmMessage.AppendLine($"  • {field}");
+                    // Rock-property edits use the Update button to modify the original record.
+                    saveAsNewRecord = false;
+                    updatedRecord.RockName = currentRecord.RockName;
+                }
+                else if (!TryApplyExplosiveSaveChoice(updatedRecord, currentRecord.Id, out saveAsNewRecord))
+                {
+                    return;
                 }
 
-                confirmMessage.AppendLine();
-                confirmMessage.AppendLine("Do you want to save these changes to the database?");
-
-                DialogResult result = MessageBox.Show(
-                    confirmMessage.ToString(),
-                    "Confirm Update",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
+                DialogResult result;
+                using (var confirmDialog = new ConfirmUpdateDialog(
+                    changedFields,
+                    saveAsNewRecord,
+                    currentRecord?.Id ?? 0,
+                    updatedRecord.RockName))
+                {
+                    confirmDialog.Owner = this;
+                    result = confirmDialog.ShowDialog(this);
+                }
 
                 if (result == DialogResult.No)
                 {
@@ -2402,25 +3488,59 @@ namespace RockOrePropertiesDatabase
                 ShowProgressBar();
                 SetProgress(20);
 
-                // Get updated record from form
-                RockData updatedRecord = GetRockDataFromForm();
-                updatedRecord.Id = currentRecord.Id;
-                updatedRecord.DateCreated = currentRecord.DateCreated;
                 updatedRecord.DateModified = DateTime.Now;
 
+                bool success;
+                if (saveAsNewRecord)
+                {
+                    updatedRecord.Id = 0;
+                    updatedRecord.DateCreated = DateTime.Now;
+                    int copyId = dbHelper.AddRockData(updatedRecord);
+                    success = copyId > 0;
+                    if (success)
+                    {
+                        updatedRecord.Id = copyId;
+                    }
+                }
+                else
+                {
+                    updatedRecord.Id = currentRecord.Id;
+                    updatedRecord.DateCreated = currentRecord.DateCreated;
+                    success = dbHelper.UpdateRockData(updatedRecord);
+                }
+
                 SetProgress(55);
-                // Update the database
-                bool success = dbHelper.UpdateRockData(updatedRecord);
                 if (success)
                 {
-                    updatedRecord.DateModified = updatedRecord.DateModified;
-                    baselineRecord = GetRockDataFromForm();
-                    unsavedChangesDirty = false;
-                    baselineRecord.Id = updatedRecord.Id;
-                    baselineRecord.DateCreated = updatedRecord.DateCreated;
-                    baselineRecord.DateModified = updatedRecord.DateModified;
-                    currentRecord = updatedRecord;
-                    unsavedChangesDirty = false;
+                    // Reload from the database to ensure every saved field is represented
+                    // exactly as persisted, rather than relying only on the form payload.
+                    RockData persistedRecord = dbHelper.GetRockDataById(updatedRecord.Id);
+                    if (persistedRecord == null)
+                    {
+                        success = false;
+                    }
+                    else
+                    {
+                        List<string> mismatchedFields = GetPersistedMismatchFields(updatedRecord, persistedRecord, changedFields);
+                        if (mismatchedFields.Count > 0)
+                        {
+                            success = false;
+                            string mismatchList = string.Join("\n• ", mismatchedFields);
+                            MessageBox.Show(
+                                "The following updated field(s) were not persisted as expected:\n\n• " + mismatchList + "\n\n" +
+                                "Please review the values and retry the update.",
+                                "Update Verification Failed",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Error);
+                        }
+                    }
+
+                    if (success)
+                    {
+                        currentRecord = persistedRecord;
+                        baselineRecord = CloneRockData(persistedRecord);
+                        unsavedChangesDirty = false;
+                    }
                 }
                 SetProgress(90);
 
@@ -2430,38 +3550,53 @@ namespace RockOrePropertiesDatabase
 
                 if (success)
                 {
-                    // Update the current record reference
-                    currentRecord = updatedRecord;
-
                     // Clear all red/bold highlighting since changes are now saved
                     ClearFieldHighlights();
 
-                    MessageBox.Show(
-                        $"✅ Record Updated Successfully!\n\n" +
-                        $"Record ID: {currentRecord.Id}\n" +
-                        $"Rock/Ore: {currentRecord.RockName}\n" +
-                        $"Fields Updated: {changedFields.Count}\n" +
-                        $"Last Modified: {currentRecord.DateModified:yyyy-MM-dd HH:mm:ss}",
-                        "Update Successful",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    int persistedRecordId = currentRecord?.Id ?? updatedRecord.Id;
+                    string persistedRockName = currentRecord?.RockName ?? updatedRecord.RockName ?? string.Empty;
+                    DateTime persistedDateModified = currentRecord?.DateModified ?? updatedRecord.DateModified;
 
-                    // Reload the saved records list to reflect the update
-                    LoadSavedRecords();
+                    using (var successDialog = new UpdateSuccessDialog(
+                        saveAsNewRecord,
+                        persistedRecordId,
+                        persistedRockName,
+                        changedFields.Count,
+                        persistedDateModified))
+                    {
+                        successDialog.Owner = this;
+                        successDialog.ShowDialog(this);
+                    }
 
-                    // Re-select the current record to keep it active
+                    // Reload and refresh the complete saved-record database view.
+                    RefreshCompleteDatabase();
+
+                    // Re-select the updated record to keep it active and restore currentRecord.
                     if (cboSavedRecords != null)
                     {
                         for (int i = 0; i < cboSavedRecords.Properties.Items.Count; i++)
                         {
                             ComboBoxItem item = cboSavedRecords.Properties.Items[i] as ComboBoxItem;
-                            if (item != null && item.Value == currentRecord.Id)
+                            if (item != null && item.Value == persistedRecordId)
                             {
                                 cboSavedRecords.SelectedIndex = i;
                                 break;
                             }
                         }
                     }
+
+                    if (dbHelper != null && (currentRecord == null || currentRecord.Id != persistedRecordId))
+                    {
+                        RockData refreshedRecord = dbHelper.GetRockDataById(persistedRecordId);
+                        if (refreshedRecord != null)
+                        {
+                            currentRecord = refreshedRecord;
+                            baselineRecord = CloneRockData(refreshedRecord);
+                            unsavedChangesDirty = false;
+                        }
+                    }
+
+                    PopulateResultsGridWithAllParameters();
 
                     // Refresh record action button states after update.
                     UpdateRecordActionButtons();
@@ -2557,7 +3692,7 @@ namespace RockOrePropertiesDatabase
                 txtRQD.Font = new Font(txtRQD.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtSpecificVolume.Text, recordToCompare.SpecificDensity, "F3"))
+            if (IsFieldChanged(txtSpecificVolume.Text, recordToCompare.SpecificDensity, "F2"))
             {
                 changedFields.Add("Specific Density");
                 txtSpecificVolume.ForeColor = Color.Red;
@@ -2576,6 +3711,13 @@ namespace RockOrePropertiesDatabase
                 changedFields.Add("Weight Strength");
                 txtWeightStrength.ForeColor = Color.Red;
                 txtWeightStrength.Font = new Font(txtWeightStrength.Font, FontStyle.Bold);
+            }
+
+            if (IsFieldChanged(txtBulkStrength.Text, recordToCompare.BulkStrength, "F2"))
+            {
+                changedFields.Add("Bulk Strength");
+                txtBulkStrength.ForeColor = Color.Red;
+                txtBulkStrength.Font = new Font(txtBulkStrength.Font, FontStyle.Bold);
             }
 
             if (IsFieldChanged(txtDistance.Text, recordToCompare.Distance, "F2"))
@@ -2598,6 +3740,21 @@ namespace RockOrePropertiesDatabase
                 txtExplosiveDensity.ForeColor = Color.Red;
                 txtExplosiveDensity.Font = new Font(txtExplosiveDensity.Font, FontStyle.Bold);
             }
+
+            if (IsFieldChanged(txtDiameter.Text, recordToCompare.Diameter, "F2"))
+                changedFields.Add("Diameter");
+            if (IsFieldChanged(txtLength.Text, recordToCompare.Length, "F2"))
+                changedFields.Add("Length");
+            if (IsFieldChanged(txtLDRatio.Text, recordToCompare.LDRatio, "F2"))
+                changedFields.Add("LD Ratio");
+            if (IsFieldChanged(txtTotalQ.Text, recordToCompare.TotalQ, "F2"))
+                changedFields.Add("Total Q");
+            if (IsFieldChanged(txtTotalMass.Text, recordToCompare.TotalMass, "F2"))
+                changedFields.Add("Total Mass");
+            if (IsFieldChanged(txtDetonationPressure.Text, recordToCompare.DetonationPressure, "F2"))
+                changedFields.Add("Detonation Pressure");
+            if (IsFieldChanged(txtGasPressure.Text, recordToCompare.GasPressure, "F2"))
+                changedFields.Add("Gas Pressure");
 
             if (!string.IsNullOrWhiteSpace(txtDetonationVelocity.Text))
             {
@@ -2639,7 +3796,7 @@ namespace RockOrePropertiesDatabase
                 txtPredictedPPV.Font = new Font(txtPredictedPPV.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtDynamicPoissonsRatio.Text, recordToCompare.DynamicPoissonsRatio, "F4"))
+            if (IsFieldChanged(txtDynamicPoissonsRatio.Text, recordToCompare.DynamicPoissonsRatio, "F2"))
             {
                 changedFields.Add("Dynamic Poisson's Ratio");
                 txtDynamicPoissonsRatio.ForeColor = Color.Red;
@@ -2709,24 +3866,32 @@ namespace RockOrePropertiesDatabase
             AddNumberChange("Bulk Density", formData.GeologyDensity, baseline?.GeologyDensity);
             AddNumberChange("RMR", formData.RMR, baseline?.RMR);
             AddNumberChange("RQD", formData.RQD, baseline?.RQD);
-            AddNumberChange("Specific Volume", formData.SpecificDensity, baseline?.SpecificDensity, "F3");
+            AddNumberChange("Specific Volume", formData.SpecificDensity, baseline?.SpecificDensity, "F2");
             AddNumberChange("JRC", formData.JRC, baseline?.JRC);
             AddNumberChange("Weight Strength", formData.WeightStrength, baseline?.WeightStrength);
+            AddNumberChange("Bulk Strength", formData.BulkStrength, baseline?.BulkStrength);
             AddNumberChange("Distance", formData.Distance, baseline?.Distance);
             AddTextChange("Explosive Name", formData.ExplosiveName, baseline?.ExplosiveName);
             AddNumberChange("Explosive Density", formData.ExplosiveWeight, baseline?.ExplosiveWeight);
-            AddTextChange("Detonation Velocity", txtDetonationVelocity.Text, "");
+            AddNumberChange("Diameter", formData.Diameter, baseline?.Diameter);
+            AddNumberChange("Length", formData.Length, baseline?.Length);
+            AddNumberChange("LD Ratio", formData.LDRatio, baseline?.LDRatio);
+            AddNumberChange("Total Q", formData.TotalQ, baseline?.TotalQ);
+            AddNumberChange("Total Mass", formData.TotalMass, baseline?.TotalMass);
+            AddNumberChange("Detonation Velocity", formData.DetonationVelocity, baseline?.DetonationVelocity);
+            AddNumberChange("Detonation Pressure", formData.DetonationPressure, baseline?.DetonationPressure);
+            AddNumberChange("Gas Pressure", formData.GasPressure, baseline?.GasPressure);
             AddNumberChange("K Intercept", formData.KIntercept, baseline?.KIntercept);
             AddNumberChange("m Slope", formData.MSlope, baseline?.MSlope);
 
             AddNumberChange("Dynamic Young's Modulus", formData.DynamicYoungsModulus, baseline?.DynamicYoungsModulus);
             AddNumberChange("Dynamic Bulk Modulus", formData.DynamicBulkModulus, baseline?.DynamicBulkModulus);
             AddNumberChange("Dynamic Shear Modulus", formData.DynamicShearModulus, baseline?.DynamicShearModulus);
-            AddNumberChange("Dynamic Poisson's Ratio", formData.DynamicPoissonsRatio, baseline?.DynamicPoissonsRatio, "F4");
+            AddNumberChange("Dynamic Poisson's Ratio", formData.DynamicPoissonsRatio, baseline?.DynamicPoissonsRatio, "F2");
             AddNumberChange("Dynamic P-Wave Velocity", formData.DynamicPWaveVelocity, baseline?.DynamicPWaveVelocity);
             AddNumberChange("Dynamic S-Wave Velocity", formData.DynamicSWaveVelocity, baseline?.DynamicSWaveVelocity);
             AddNumberChange("Predicted PPV", formData.PredictedPPV, baseline?.PredictedPPV);
-            AddNumberChange("Fracture Index", formData.FractureIndex, baseline?.FractureIndex, "F4");
+            AddNumberChange("Fracture Index", formData.FractureIndex, baseline?.FractureIndex, "F2");
 
             AddNumberChange("Static Tensile Strength", formData.StaticTensile, baseline?.StaticTensile);
             AddNumberChange("Static Compressive Strength", formData.StaticCompressive, baseline?.StaticCompressive);
@@ -2735,8 +3900,492 @@ namespace RockOrePropertiesDatabase
             AddNumberChange("In-Situ Tensile Strength", formData.InSituTensile, baseline?.InSituTensile);
             AddNumberChange("In-Situ Compressive Strength", formData.InSituCompressive, baseline?.InSituCompressive);
 
-
             return changes;
+        }
+
+        private List<string> GetPersistedMismatchFields(RockData expectedRecord, RockData persistedRecord, IEnumerable<string> changedFieldDetails)
+        {
+            var mismatches = new List<string>();
+            if (expectedRecord == null || persistedRecord == null || changedFieldDetails == null)
+                return mismatches;
+
+            Dictionary<string, string> expectedValues = BuildPersistenceVerificationValues(expectedRecord);
+            Dictionary<string, string> persistedValues = BuildPersistenceVerificationValues(persistedRecord);
+
+            foreach (string fieldDetail in changedFieldDetails)
+            {
+                string fieldName = ExtractChangedFieldName(fieldDetail);
+                if (string.IsNullOrWhiteSpace(fieldName))
+                    continue;
+
+                if (!expectedValues.TryGetValue(fieldName, out string expectedValue) ||
+                    !persistedValues.TryGetValue(fieldName, out string persistedValue))
+                {
+                    continue;
+                }
+
+                if (!string.Equals(expectedValue, persistedValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    mismatches.Add(fieldName);
+                }
+            }
+
+            return mismatches
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private static string ExtractChangedFieldName(string changeDetail)
+        {
+            if (string.IsNullOrWhiteSpace(changeDetail))
+                return string.Empty;
+
+            int separatorIndex = changeDetail.IndexOf(':');
+            return separatorIndex >= 0
+                ? changeDetail.Substring(0, separatorIndex).Trim()
+                : changeDetail.Trim();
+        }
+
+        private static Dictionary<string, string> BuildPersistenceVerificationValues(RockData record)
+        {
+            return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Rock/Ore Name"] = NormalizeVerificationText(record?.RockName),
+                ["Alias"] = NormalizeVerificationText(record?.Alias),
+                ["Rock/Ore Type"] = NormalizeVerificationText(record?.RockType),
+                ["Information Source"] = NormalizeVerificationText(record?.InfoSource),
+                ["Bulk Density"] = FormatVerificationNumber(record?.GeologyDensity),
+                ["RMR"] = FormatVerificationNumber(record?.RMR),
+                ["RQD"] = FormatVerificationNumber(record?.RQD),
+                ["Specific Volume"] = FormatVerificationNumber(record?.SpecificDensity),
+                ["JRC"] = FormatVerificationNumber(record?.JRC),
+                ["Weight Strength"] = FormatVerificationNumber(record?.WeightStrength),
+                ["Bulk Strength"] = FormatVerificationNumber(record?.BulkStrength),
+                ["Distance"] = FormatVerificationNumber(record?.Distance),
+                ["Explosive Name"] = NormalizeVerificationText(record?.ExplosiveName),
+                ["Explosive Density"] = FormatVerificationNumber(record?.ExplosiveWeight),
+                ["Diameter"] = FormatVerificationNumber(record?.Diameter),
+                ["Length"] = FormatVerificationNumber(record?.Length),
+                ["LD Ratio"] = FormatVerificationNumber(record?.LDRatio),
+                ["Total Q"] = FormatVerificationNumber(record?.TotalQ),
+                ["Total Mass"] = FormatVerificationNumber(record?.TotalMass),
+                ["Detonation Velocity"] = FormatVerificationNumber(record?.DetonationVelocity),
+                ["Detonation Pressure"] = FormatVerificationNumber(record?.DetonationPressure),
+                ["Gas Pressure"] = FormatVerificationNumber(record?.GasPressure),
+                ["K Intercept"] = FormatVerificationNumber(record?.KIntercept),
+                ["m Slope"] = FormatVerificationNumber(record?.MSlope),
+                ["Dynamic Young's Modulus"] = FormatVerificationNumber(record?.DynamicYoungsModulus),
+                ["Dynamic Bulk Modulus"] = FormatVerificationNumber(record?.DynamicBulkModulus),
+                ["Dynamic Shear Modulus"] = FormatVerificationNumber(record?.DynamicShearModulus),
+                ["Dynamic Poisson's Ratio"] = FormatVerificationNumber(record?.DynamicPoissonsRatio, "F2"),
+                ["Dynamic P-Wave Velocity"] = FormatVerificationNumber(record?.DynamicPWaveVelocity),
+                ["Dynamic S-Wave Velocity"] = FormatVerificationNumber(record?.DynamicSWaveVelocity),
+                ["Predicted PPV"] = FormatVerificationNumber(record?.PredictedPPV),
+                ["Fracture Index"] = FormatVerificationNumber(record?.FractureIndex, "F2"),
+                ["Static Tensile Strength"] = FormatVerificationNumber(record?.StaticTensile),
+                ["Static Compressive Strength"] = FormatVerificationNumber(record?.StaticCompressive),
+                ["Dynamic Tensile Strength"] = FormatVerificationNumber(record?.DynamicTensile),
+                ["Dynamic Compressive Strength"] = FormatVerificationNumber(record?.DynamicCompressive),
+                ["In-Situ Tensile Strength"] = FormatVerificationNumber(record?.InSituTensile),
+                ["In-Situ Compressive Strength"] = FormatVerificationNumber(record?.InSituCompressive)
+            };
+        }
+
+        private static string NormalizeVerificationText(string value)
+        {
+            return (value ?? string.Empty).Trim();
+        }
+
+        private static string FormatVerificationNumber(double? value, string format = "F2")
+        {
+            return value.HasValue ? value.Value.ToString(format) : "-";
+        }
+
+        private bool ContainsEnergyDissipationChanges(IEnumerable<string> changedFieldDetails)
+        {
+            if (changedFieldDetails == null)
+                return false;
+
+            string[] energyDissipationFieldNames =
+            {
+                "Distance",
+                "Weight Strength",
+                "Bulk Strength",
+                "Explosive Name",
+                "Explosive Density",
+                "Detonation Velocity",
+                "K Intercept",
+                "m Slope",
+                "Diameter",
+                "Length",
+                "Total Q",
+                "Total Mass",
+                "Detonation Pressure",
+                "Gas Pressure",
+                "Explosive Impedance Value"
+            };
+
+            foreach (string fieldChange in changedFieldDetails)
+            {
+                if (string.IsNullOrWhiteSpace(fieldChange))
+                    continue;
+
+                int separatorIndex = fieldChange.IndexOf(':');
+                string fieldName = separatorIndex >= 0
+                    ? fieldChange.Substring(0, separatorIndex).Trim()
+                    : fieldChange.Trim();
+
+                foreach (string energyFieldName in energyDissipationFieldNames)
+                {
+                    if (string.Equals(fieldName, energyFieldName, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool TryApplyExplosiveSaveChoice(RockData record, int? excludeRecordId, out bool includeExplosiveCalculations)
+        {
+            includeExplosiveCalculations = true;
+
+            if (record == null)
+                return false;
+
+            string baseRockName = (txtRockName.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(baseRockName))
+            {
+                MessageBox.Show("Please enter a Rock/Ore Name before saving.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtRockName.Focus();
+                return false;
+            }
+
+            bool explosiveSelected = chkExplosive != null && chkExplosive.Checked;
+            bool hasLoadedRecord = currentRecord != null && currentRecord.Id > 0;
+            List<string> changedFieldDetails = GetChangedFieldDetails();
+            bool hasChanges = changedFieldDetails.Count > 0;
+
+            if (!explosiveSelected && hasLoadedRecord && hasChanges)
+            {
+                DialogResult decision;
+                using (var saveChoiceDialog = new SaveRockOreChangesDialog(changedFieldDetails))
+                {
+                    saveChoiceDialog.Owner = this;
+                    decision = saveChoiceDialog.ShowDialog(this);
+                }
+
+                if (decision == DialogResult.Cancel)
+                    return false;
+
+                if (decision == DialogResult.Yes)
+                {
+                    includeExplosiveCalculations = false;
+                    record.RockName = currentRecord.RockName;
+                    return true;
+                }
+
+                includeExplosiveCalculations = true;
+                string requestedName = (txtRockName.Text ?? string.Empty).Trim();
+                string candidateName;
+
+                if (!string.IsNullOrWhiteSpace(requestedName) &&
+                    !string.Equals(requestedName, currentRecord.RockName, StringComparison.OrdinalIgnoreCase))
+                {
+                    candidateName = requestedName;
+                }
+                else
+                {
+                    candidateName = GetNextAvailableRecordName(currentRecord.RockName, null);
+                }
+
+                record.RockName = GetNextAvailableRecordName(candidateName, excludeRecordId);
+                txtRockName.Text = record.RockName;
+                return true;
+            }
+
+            if (explosiveSelected)
+            {
+                baseRockName = EnsureExplosiveSuffix(baseRockName);
+            }
+
+            record.RockName = GetNextAvailableRecordName(baseRockName, excludeRecordId);
+            txtRockName.Text = record.RockName;
+            return true;
+        }
+
+        private bool HasEnergyDissipationValues()
+        {
+            return !string.IsNullOrWhiteSpace(txtExplosiveName.Text)
+                || !string.IsNullOrWhiteSpace(txtExplosiveDensity.Text)
+                || !string.IsNullOrWhiteSpace(txtDetonationVelocity.Text)
+                || !string.IsNullOrWhiteSpace(txtDetonationPressure.Text)
+                || !string.IsNullOrWhiteSpace(txtGasPressure.Text)
+                || !string.IsNullOrWhiteSpace(txtImpedanceValueEnergy.Text)
+                || !string.IsNullOrWhiteSpace(txtDiameter.Text)
+                || !string.IsNullOrWhiteSpace(txtLength.Text)
+                || !string.IsNullOrWhiteSpace(txtLDRatio.Text)
+                || !string.IsNullOrWhiteSpace(txtTotalQ.Text)
+                || !string.IsNullOrWhiteSpace(txtTotalMass.Text)
+                || !string.IsNullOrWhiteSpace(txtWeightStrength.Text)
+                || !string.IsNullOrWhiteSpace(txtBulkStrength.Text)
+                || !string.IsNullOrWhiteSpace(txtDistance.Text)
+                || !string.IsNullOrWhiteSpace(txtKIntercept.Text)
+                || !string.IsNullOrWhiteSpace(txtmSlope.Text)
+                || !string.IsNullOrWhiteSpace(txtPredictedPPV.Text)
+                || !string.IsNullOrWhiteSpace(txtFractureIndex.Text);
+        }
+
+        private static string EnsureExplosiveSuffix(string rockName)
+        {
+            if (string.IsNullOrWhiteSpace(rockName))
+                return rockName;
+
+            string normalized = RemoveExplosiveSuffix(rockName);
+            return $"{normalized}_Explosive";
+        }
+
+        private static string RemoveExplosiveSuffix(string rockName)
+        {
+            if (string.IsNullOrWhiteSpace(rockName))
+                return rockName;
+
+            string withoutDateSuffix = RemoveDateAndDuplicateSuffix(rockName);
+            return System.Text.RegularExpressions.Regex.Replace(
+                withoutDateSuffix,
+                @"_Explosive$",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+        }
+
+        private static string RemoveDateAndDuplicateSuffix(string recordName)
+        {
+            if (string.IsNullOrWhiteSpace(recordName))
+                return string.Empty;
+
+            string trimmed = recordName.Trim();
+            return System.Text.RegularExpressions.Regex.Replace(
+                trimmed,
+                @"_\(\d{2}/\d{2}/\d{2}\)(?:_\d+)?$",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+        }
+
+        private static string NormalizeRecordBaseName(string recordName)
+        {
+            if (string.IsNullOrWhiteSpace(recordName))
+                return string.Empty;
+
+            string withoutCopySuffix = System.Text.RegularExpressions.Regex.Replace(
+                recordName.Trim(),
+                @"\s+copy\s+\d+$",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+
+            return RemoveDateAndDuplicateSuffix(withoutCopySuffix);
+        }
+
+        private string GetIncrementedCopyNameIfDuplicate(string requestedName)
+        {
+            string trimmedRequested = (requestedName ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(trimmedRequested) || dbHelper == null)
+                return trimmedRequested;
+
+            List<RockData> allRecords = dbHelper.GetAllRockData() ?? new List<RockData>();
+            HashSet<string> existingRoots = new HashSet<string>(
+                allRecords
+                    .Where(record => !string.IsNullOrWhiteSpace(record?.RockName))
+                    .Select(record => RemoveDateAndDuplicateSuffix(record.RockName).Trim()),
+                StringComparer.OrdinalIgnoreCase);
+
+            string baseName = System.Text.RegularExpressions.Regex.Replace(
+                trimmedRequested,
+                @"\s+copy\s+\d+$",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+
+            if (!existingRoots.Contains(baseName))
+                return trimmedRequested;
+
+            int copyIndex = 2;
+            string candidate;
+            do
+            {
+                candidate = $"{baseName} copy {copyIndex}";
+                copyIndex++;
+            }
+            while (existingRoots.Contains(candidate));
+
+            return candidate;
+        }
+
+        private static string BuildDatedRecordName(string baseName, DateTime labelDate)
+        {
+            return $"{baseName}_({labelDate:dd/MM/yy})";
+        }
+
+        private void ApplyDateLabelsToExistingDatabaseRecordNames()
+        {
+            if (dbHelper == null)
+                return;
+
+            try
+            {
+                List<RockData> records = dbHelper.GetAllRockData() ?? new List<RockData>();
+                if (records.Count == 0)
+                    return;
+
+                var orderedRecords = records
+                    .OrderBy(record => record.DateCreated == DateTime.MinValue ? DateTime.MaxValue : record.DateCreated)
+                    .ThenBy(record => record.Id)
+                    .ToList();
+
+                var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                bool renamedAny = false;
+
+                foreach (RockData record in orderedRecords)
+                {
+                    string normalizedBaseName = NormalizeRecordBaseName(record.RockName);
+                    if (string.IsNullOrWhiteSpace(normalizedBaseName))
+                        normalizedBaseName = $"Record_{record.Id}";
+
+                    DateTime dateLabel = record.DateCreated != DateTime.MinValue ? record.DateCreated : DateTime.Now;
+                    string datedBaseName = BuildDatedRecordName(normalizedBaseName, dateLabel);
+                    string candidateName = datedBaseName;
+
+                    int duplicateIndex = 2;
+                    while (usedNames.Contains(candidateName))
+                    {
+                        candidateName = $"{datedBaseName}_{duplicateIndex}";
+                        duplicateIndex++;
+                    }
+
+                    usedNames.Add(candidateName);
+
+                    string currentName = (record.RockName ?? string.Empty).Trim();
+                    if (!string.Equals(currentName, candidateName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        record.RockName = candidateName;
+                        record.DateModified = DateTime.Now;
+                        dbHelper.UpdateRockData(record);
+                        renamedAny = true;
+                    }
+                }
+
+                if (renamedAny)
+                {
+                    System.Diagnostics.Debug.WriteLine("Applied date labels to existing database record names.");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to apply date labels to existing records: {ex.Message}");
+            }
+        }
+
+        private void StripExplosiveFields(RockData record)
+        {
+            record.ExplosiveName = null;
+            record.ExplosiveWeight = null;
+            record.Diameter = null;
+            record.Length = null;
+            record.LDRatio = null;
+            record.TotalQ = null;
+            record.TotalMass = null;
+            record.DetonationVelocity = null;
+            record.DetonationPressure = null;
+            record.GasPressure = null;
+            record.ExplosiveImpedance = null;
+            record.KIntercept = null;
+            record.MSlope = null;
+            record.Distance = DefaultDistanceMeters;
+            record.WeightStrength = null;
+            record.BulkStrength = null;
+            record.PredictedPPV = null;
+            record.FractureIndex = null;
+        }
+
+        private string GetNextAvailableRecordName(string baseName, int? excludeRecordId)
+        {
+            if (dbHelper == null)
+                return baseName;
+
+            List<RockData> allRecords = dbHelper.GetAllRockData();
+            HashSet<string> existingNames = new HashSet<string>(
+                allRecords.Where(record => !excludeRecordId.HasValue || record.Id != excludeRecordId.Value)
+                          .Where(record => !string.IsNullOrWhiteSpace(record.RockName))
+                          .Select(record => record.RockName.Trim()),
+                StringComparer.OrdinalIgnoreCase);
+
+            string normalizedBaseName = NormalizeRecordBaseName(baseName);
+            if (string.IsNullOrWhiteSpace(normalizedBaseName))
+                normalizedBaseName = (baseName ?? string.Empty).Trim();
+
+            string datedBaseName = BuildDatedRecordName(normalizedBaseName, DateTime.Now);
+            if (!existingNames.Contains(datedBaseName))
+                return datedBaseName;
+
+            int duplicateIndex = 2;
+            string candidateName;
+            do
+            {
+                candidateName = $"{datedBaseName}_{duplicateIndex}";
+                duplicateIndex++;
+            }
+            while (existingNames.Contains(candidateName));
+
+            return candidateName;
+        }
+
+        private static RockData CloneRockData(RockData source)
+        {
+            if (source == null)
+                return null;
+
+            return new RockData
+            {
+                Id = source.Id,
+                RockName = source.RockName,
+                Alias = source.Alias,
+                RockType = source.RockType,
+                InfoSource = source.InfoSource,
+                GeologyDensity = source.GeologyDensity,
+                RMR = source.RMR,
+                RQD = source.RQD,
+                SpecificDensity = source.SpecificDensity,
+                JRC = source.JRC,
+                WeightStrength = source.WeightStrength,
+                BulkStrength = source.BulkStrength,
+                Distance = source.Distance,
+                ExplosiveName = source.ExplosiveName,
+                ExplosiveWeight = source.ExplosiveWeight,
+                Diameter = source.Diameter,
+                Length = source.Length,
+                LDRatio = source.LDRatio,
+                TotalQ = source.TotalQ,
+                TotalMass = source.TotalMass,
+                DetonationVelocity = source.DetonationVelocity,
+                DetonationPressure = source.DetonationPressure,
+                GasPressure = source.GasPressure,
+                ExplosiveImpedance = source.ExplosiveImpedance,
+                KIntercept = source.KIntercept,
+                MSlope = source.MSlope,
+                DynamicYoungsModulus = source.DynamicYoungsModulus,
+                DynamicBulkModulus = source.DynamicBulkModulus,
+                DynamicShearModulus = source.DynamicShearModulus,
+                DynamicPoissonsRatio = source.DynamicPoissonsRatio,
+                DynamicPWaveVelocity = source.DynamicPWaveVelocity,
+                DynamicSWaveVelocity = source.DynamicSWaveVelocity,
+                PredictedPPV = source.PredictedPPV,
+                FractureIndex = source.FractureIndex,
+                StaticTensile = source.StaticTensile,
+                StaticCompressive = source.StaticCompressive,
+                DynamicTensile = source.DynamicTensile,
+                DynamicCompressive = source.DynamicCompressive,
+                InSituTensile = source.InSituTensile,
+                InSituCompressive = source.InSituCompressive,
+                DateCreated = source.DateCreated,
+                DateModified = source.DateModified
+            };
         }
 
         private static double? ParseNullable(string text)
@@ -2776,8 +4425,8 @@ namespace RockOrePropertiesDatabase
                 if (double.TryParse(fieldFormatted, out double fieldFormattedValue) &&
                     double.TryParse(dbFormatted, out double dbFormattedValue))
                 {
-                    // Use a small epsilon for comparison (0.01 for F2 format, 0.0001 for F4 format)
-                    double epsilon = format == "F4" ? 0.0001 : (format == "F3" ? 0.001 : 0.01);
+                    // Use a small epsilon for comparison in two-decimal mode.
+                    double epsilon = 0.01;
                     return Math.Abs(fieldFormattedValue - dbFormattedValue) > epsilon;
                 }
 
@@ -2819,6 +4468,8 @@ namespace RockOrePropertiesDatabase
             txtJRC.Font = regularFont;
             txtWeightStrength.ForeColor = Color.Black;
             txtWeightStrength.Font = regularFont;
+            txtBulkStrength.ForeColor = Color.Black;
+            txtBulkStrength.Font = regularFont;
             txtDistance.ForeColor = Color.Black;
             txtDistance.Font = regularFont;
             txtExplosiveName.ForeColor = Color.Black;
@@ -2877,8 +4528,15 @@ namespace RockOrePropertiesDatabase
 
                 if (currentRecord == null || currentRecord.Id == 0)
                 {
-                    MessageBox.Show("Please select a record to delete.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    RockData matchingRecord = FindMatchingRecord(txtRockName.Text);
+                    if (matchingRecord == null)
+                    {
+                        MessageBox.Show("Please select or enter the name of a record to delete.", "No Record Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    currentRecord = matchingRecord;
+                    baselineRecord = CloneRockData(matchingRecord);
                 }
 
                 DialogResult result = MessageBox.Show(
@@ -2905,9 +4563,9 @@ namespace RockOrePropertiesDatabase
                         ClearAllFields();
 
                         // Set default values for distance fields
-                        txtDistance.Text = "1.0";
+                        txtDistance.Text = "1.00";
 
-                        LoadSavedRecords();
+                        RefreshCompleteDatabase();
 
                         // Refresh record action button states after delete (no record loaded).
                         UpdateRecordActionButtons();
@@ -2950,23 +4608,33 @@ namespace RockOrePropertiesDatabase
                     txtRockType.Text = currentRecord.RockType ?? "";
                     txtInfoSource.Text = string.IsNullOrWhiteSpace(currentRecord.InfoSource)
                         ? ""
-                        : currentRecord.InfoSource.ToUpperInvariant();
+                        : currentRecord.InfoSource.Trim().ToUpperInvariant();
 
                     // Geology and Structure
                     txtGeologyDensity.Text = currentRecord.GeologyDensity?.ToString("F2") ?? "";
                     txtRMR.Text = currentRecord.RMR?.ToString("F2") ?? "";
                     txtRQD.Text = currentRecord.RQD?.ToString("F2") ?? "";
-                    txtSpecificVolume.Text = currentRecord.SpecificDensity?.ToString("F3") ?? "";
+                    txtSpecificVolume.Text = currentRecord.SpecificDensity?.ToString("F2") ?? "";
                     txtJRC.Text = currentRecord.JRC?.ToString("F2") ?? "";
                     txtWeightStrength.Text = currentRecord.WeightStrength?.ToString("F2") ?? "";
-                    if (!currentRecord.Distance.HasValue)
+                    txtBulkStrength.Text = currentRecord.BulkStrength?.ToString("F2") ?? "";
+                    if (!currentRecord.Distance.HasValue || currentRecord.Distance.Value <= 0)
                     {
-                        currentRecord.Distance = 1.0;
+                        currentRecord.Distance = DefaultDistanceMeters;
                     }
-                    txtDistance.Text = currentRecord.Distance?.ToString("F2") ?? "1.0";
+                    txtDistance.Text = currentRecord.Distance?.ToString("F2") ?? DefaultDistanceMeters.ToString("F2");
                     txtExplosiveName.Text = currentRecord.ExplosiveName ?? "";
+                    UpdateExplosiveSelectionCheckbox();
                     txtExplosiveDensity.Text = currentRecord.ExplosiveWeight?.ToString("F2") ?? "";
-                    txtDetonationVelocity.Clear();
+                    txtDiameter.Text = currentRecord.Diameter?.ToString("F2") ?? "";
+                    txtLength.Text = currentRecord.Length?.ToString("F2") ?? "";
+                    txtLDRatio.Text = currentRecord.LDRatio?.ToString("F2") ?? "";
+                    txtTotalQ.Text = currentRecord.TotalQ?.ToString("F2") ?? "";
+                    txtTotalMass.Text = currentRecord.TotalMass?.ToString("F2") ?? "";
+                    txtDetonationVelocity.Text = currentRecord.DetonationVelocity?.ToString("F2") ?? "";
+                    txtDetonationPressure.Text = currentRecord.DetonationPressure?.ToString("F2") ?? "";
+                    txtGasPressure.Text = currentRecord.GasPressure?.ToString("F2") ?? "";
+                    txtImpedanceValueEnergy.Text = currentRecord.ExplosiveImpedance?.ToString("F2") ?? "";
                     txtKIntercept.Text = currentRecord.KIntercept?.ToString("F2") ?? "";
                     txtmSlope.Text = currentRecord.MSlope?.ToString("F2") ?? "";
 
@@ -2974,12 +4642,13 @@ namespace RockOrePropertiesDatabase
                     txtDynamicYoungsModulus.Text = currentRecord.DynamicYoungsModulus?.ToString("F2") ?? "";
                     txtDynamicBulkModulus.Text = currentRecord.DynamicBulkModulus?.ToString("F2") ?? "";
                     txtDynamicShearModulus.Text = currentRecord.DynamicShearModulus?.ToString("F2") ?? "";
-                    txtDynamicPoissonsRatio.Text = currentRecord.DynamicPoissonsRatio?.ToString("F4") ?? "";
+                    txtDynamicPoissonsRatio.Text = currentRecord.DynamicPoissonsRatio?.ToString("F2") ?? "";
                     txtDynamicPWaveVelocity.Text = currentRecord.DynamicPWaveVelocity?.ToString("F2") ?? "";
                     txtDynamicSWaveVelocity.Text = currentRecord.DynamicSWaveVelocity?.ToString("F2") ?? "";
                     TryCalculateImpedanceValue();
                     txtPredictedPPV.Text = currentRecord.PredictedPPV?.ToString("F2") ?? "";
-                    txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F4") ?? "";
+                    TryCalculateStressMpa();
+                    txtFractureIndex.Text = currentRecord.FractureIndex?.ToString("F2") ?? "";
 
                     // Local Strengths
                     txtStaticTensile.Text = currentRecord.StaticTensile?.ToString("F2") ?? "";
@@ -3028,9 +4697,19 @@ namespace RockOrePropertiesDatabase
                 SpecificDensity = double.TryParse(txtSpecificVolume.Text, out double sd) ? sd : (double?)null,
                 JRC = double.TryParse(txtJRC.Text, out double jrc) ? jrc : (double?)null,
                 WeightStrength = double.TryParse(txtWeightStrength.Text, out double ws) ? ws : (double?)null,
-                Distance = double.TryParse(txtDistance.Text, out double distance) ? distance : (double?)null,
+                BulkStrength = double.TryParse(txtBulkStrength.Text, out double bs) ? bs : (double?)null,
+                Distance = GetDistanceOrDefault(applyToTextBox: true),
                 ExplosiveName = string.IsNullOrWhiteSpace(txtExplosiveName.Text) ? null : txtExplosiveName.Text.Trim(),
                 ExplosiveWeight = double.TryParse(txtExplosiveDensity.Text, out double explosiveWeight) ? explosiveWeight : (double?)null,
+                Diameter = double.TryParse(txtDiameter.Text, out double diameter) ? diameter : (double?)null,
+                Length = double.TryParse(txtLength.Text, out double length) ? length : (double?)null,
+                LDRatio = double.TryParse(txtLDRatio.Text, out double ldRatio) ? ldRatio : (double?)null,
+                TotalQ = double.TryParse(txtTotalQ.Text, out double totalQ) ? totalQ : (double?)null,
+                TotalMass = double.TryParse(txtTotalMass.Text, out double totalMass) ? totalMass : (double?)null,
+                DetonationVelocity = double.TryParse(txtDetonationVelocity.Text, out double detonationVelocity) ? detonationVelocity : (double?)null,
+                DetonationPressure = double.TryParse(txtDetonationPressure.Text, out double detonationPressure) ? detonationPressure : (double?)null,
+                GasPressure = double.TryParse(txtGasPressure.Text, out double gasPressure) ? gasPressure : (double?)null,
+                ExplosiveImpedance = double.TryParse(txtImpedanceValueEnergy.Text, out double explosiveImpedance) ? explosiveImpedance : (double?)null,
                 KIntercept = double.TryParse(txtKIntercept.Text, out double kIntercept) ? kIntercept : (double?)null,
                 MSlope = double.TryParse(txtmSlope.Text, out double mSlope) ? mSlope : (double?)null,
 
@@ -3070,6 +4749,12 @@ namespace RockOrePropertiesDatabase
             currentRecord = null;
             baselineRecord = null;
             unsavedChangesDirty = false;
+            previousYoungsModulus = string.Empty;
+            previousPoissonsRatio = string.Empty;
+            previousDensity = string.Empty;
+            previousPWaveVelocity = string.Empty;
+            previousSWaveVelocity = string.Empty;
+            previousVelocityDensity = string.Empty;
 
             // Rock/Ore Information
             txtRockName.Clear();
@@ -3084,10 +4769,20 @@ namespace RockOrePropertiesDatabase
             txtSpecificVolume.Clear();
             txtJRC.Clear();
             txtWeightStrength.Clear();
-            txtDistance.Text = "1.0";
+            txtBulkStrength.Clear();
+            txtDistance.Text = "1.00";
             txtExplosiveName.Clear();
             txtExplosiveDensity.Clear();
+            txtDiameter.Clear();
+            txtLength.Clear();
+            txtLDRatio.Clear();
+            txtTotalQ.Clear();
+            txtTotalMass.Clear();
+            txtChargePerDelay.Clear();
             txtDetonationVelocity.Clear();
+            txtDetonationPressure.Clear();
+            txtGasPressure.Clear();
+            txtImpedanceValueEnergy.Clear();
             txtKIntercept.Clear();
             txtmSlope.Clear();
 
@@ -3102,6 +4797,7 @@ namespace RockOrePropertiesDatabase
             txtImpedanceValue.Clear();
             txtImpedanceValueEnergy.Clear();
             txtPredictedPPV.Clear();
+            txtStressMPa.Clear();
 
             // Local Strengths
             txtStaticTensile.Clear();
@@ -3115,12 +4811,16 @@ namespace RockOrePropertiesDatabase
             txtYoungsModulus.Clear();
             txtPoissonsRatio.Clear();
             txtDensity.Clear();
-            txtDistance.Text = "1";
+            txtDistance.Text = "1.00";
 
             // Calculate Modulus from Wave Velocities section
             txtPWaveVelocity.Clear();
             txtSWaveVelocity.Clear();
             txtVelocityDensity.Clear();
+
+            // Clear every remaining editor recursively so newly added fields cannot be missed.
+            ClearAllEditorControls(this);
+            txtDistance.Text = DefaultDistanceMeters.ToString("F2");
 
             // Clear results grid
             resultsData.Clear();
@@ -3130,6 +4830,22 @@ namespace RockOrePropertiesDatabase
 
             // Set focus to Rock/Ore Name for new record entry
             txtRockName.Focus();
+        }
+
+        private static void ClearAllEditorControls(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (control is DevExpress.XtraEditors.BaseEdit editor)
+                {
+                    editor.EditValue = null;
+                }
+
+                if (control.HasChildren)
+                {
+                    ClearAllEditorControls(control);
+                }
+            }
         }
 
         private void txtGeologyDensity_TextChanged(object sender, EventArgs e)
@@ -3157,7 +4873,7 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(bulkDensity);
-                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                    txtSpecificVolume.Text = specificVolume.ToString("F2");
                 }
                 catch (ArgumentException)
                 {
@@ -3171,6 +4887,7 @@ namespace RockOrePropertiesDatabase
                 isUpdatingDensity = false;
 
                 TryCalculateImpedanceValue();
+                TryCalculateStressMpa();
             }
             else
             {
@@ -3187,7 +4904,16 @@ namespace RockOrePropertiesDatabase
                 }
 
                 TryCalculateImpedanceValue();
+                TryCalculateStressMpa();
             }
+        }
+
+        private void txtPredictedPPV_TextChanged(object sender, EventArgs e)
+        {
+            if (isLoadingRecord)
+                return;
+
+            TryCalculateStressMpa();
         }
 
         private void txtGeologyDensity_Validating(object sender, System.ComponentModel.CancelEventArgs e)
@@ -3256,7 +4982,7 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(density);
-                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                    txtSpecificVolume.Text = specificVolume.ToString("F2");
                 }
                 catch (ArgumentException)
                 {
@@ -3276,44 +5002,21 @@ namespace RockOrePropertiesDatabase
                     isUpdatingDensity = false;
                 }
             }
+
+            TryCalculateStressMpa();
         }
 
         private void txtVelocityDensity_Validating(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // Validate velocity density range when user leaves the field
-            if (!string.IsNullOrWhiteSpace(txtVelocityDensity.Text))
-            {
-                if (double.TryParse(txtVelocityDensity.Text, out double density))
-                {
-                    if (density < 1500 || density > 10500)
-                    {
-                        MessageBox.Show(
-                            $"Density must be between 1500 and 10500 kg/m³.\n\n" +
-                            $"Current value: {density:F2} kg/m³\n\n" +
-                            "Typical ranges:\n" +
-                            "• Coal: 1200-1500 kg/m³\n" +
-                            "• Limestone: 2300-2700 kg/m³\n" +
-                            "• Granite: 2600-2700 kg/m³\n" +
-                            "• Basalt: 2800-3000 kg/m³\n" +
-                            "• Iron Ore (Hematite): 3500-4000 kg/m³\n" +
-                            "• High-density Ores: 4000-10500 kg/m³",
-                            "Density Out of Range",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
+            ValidateVelocityInputRangeOnLeave(
+                txtVelocityDensity,
+                1500d,
+                10500d,
+                "Velocity Density",
+                out _);
 
-                        txtVelocityDensity.BackColor = Color.LightPink;
-                        e.Cancel = true; // Keep focus on the field
-                    }
-                    else
-                    {
-                        txtVelocityDensity.BackColor = SystemColors.Window;
-                    }
-                }
-            }
-            else
-            {
-                txtVelocityDensity.BackColor = SystemColors.Window;
-            }
+            txtVelocityDensity.BackColor = SystemColors.Window;
+            e.Cancel = false;
         }
 
         private void txtStaticTensile_TextChanged(object sender, EventArgs e)
@@ -3359,6 +5062,7 @@ namespace RockOrePropertiesDatabase
             }
 
             TryCalculateImpedanceValue();
+            TryCalculateStressMpa();
         }
 
         private void txtSWaveVelocity_TextChanged(object sender, EventArgs e)
@@ -3404,7 +5108,7 @@ namespace RockOrePropertiesDatabase
             // Propagate Poisson's Ratio directly to Dynamic Characteristics groupbox
             if (double.TryParse(txtPoissonsRatio.Text, out double poissonsRatio) && poissonsRatio > 0)
             {
-                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F2");
             }
             else
             {
@@ -3430,7 +5134,7 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(density);
-                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                    txtSpecificVolume.Text = specificVolume.ToString("F2");
                 }
                 catch (ArgumentException)
                 {
@@ -3471,17 +5175,200 @@ namespace RockOrePropertiesDatabase
         private void txtDistance_TextChanged(object sender, EventArgs e)
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculatePredictedPpv();
+        }
+
+        private double GetDistanceOrDefault(bool applyToTextBox)
+        {
+            bool hasValidDistance = double.TryParse(txtDistance.Text, out double distance) && distance > 0;
+            if (hasValidDistance)
+                return distance;
+
+            if (applyToTextBox && txtDistance != null)
+            {
+                txtDistance.Text = DefaultDistanceMeters.ToString("F2");
+            }
+
+            return DefaultDistanceMeters;
         }
 
         private void txtExplosiveName_TextChanged(object sender, EventArgs e)
         {
+            UpdateExplosiveSelectionCheckbox();
+
+            if (!isLoadingRecord)
+            {
+                string explosiveName = (txtExplosiveName.Text ?? string.Empty).Trim();
+                if (string.IsNullOrWhiteSpace(explosiveName))
+                {
+                    PrepareForNewExplosiveEntry(clearExplosiveName: true, preserveExplosiveName: null);
+                }
+                else if (!IsExplosiveNameInItems(explosiveName))
+                {
+                    PrepareForNewExplosiveEntry(clearExplosiveName: true, preserveExplosiveName: explosiveName);
+                }
+            }
+
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+        }
+
+        private bool IsExplosiveNameInItems(string explosiveName)
+        {
+            if (string.IsNullOrWhiteSpace(explosiveName) || txtExplosiveName?.Properties?.Items == null)
+                return false;
+
+            string normalized = explosiveName.Trim();
+            foreach (object item in txtExplosiveName.Properties.Items)
+            {
+                string itemText = (item?.ToString() ?? string.Empty).Trim();
+                if (string.Equals(itemText, normalized, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void PrepareForNewExplosiveEntry(bool clearExplosiveName, string preserveExplosiveName = null)
+        {
+            if (isLoadingRecord || grpEnergyDissipation == null)
+                return;
+
+            bool previousLoadingState = isLoadingRecord;
+            isLoadingRecord = true;
+            try
+            {
+                foreach (Control control in grpEnergyDissipation.Controls)
+                {
+                    if (control is DevExpress.XtraEditors.TextEdit textEdit)
+                    {
+                        textEdit.Clear();
+                    }
+                }
+
+                txtDistance.Text = DefaultDistanceMeters.ToString("F2");
+
+                if (clearExplosiveName)
+                {
+                    txtExplosiveName.Text = string.IsNullOrWhiteSpace(preserveExplosiveName)
+                        ? string.Empty
+                        : preserveExplosiveName;
+                }
+
+                UpdateExplosiveSelectionCheckbox();
+                TryCalculateImpedanceValue();
+                TryCalculateTotalMass();
+                TryCalculateTotalEnergy();
+                TryCalculatePredictedPpv();
+            }
+            finally
+            {
+                isLoadingRecord = previousLoadingState;
+            }
+        }
+
+        private void UpdateExplosiveSelectionCheckbox()
+        {
+            if (chkExplosive == null)
+                return;
+
+            string explosiveName = (txtExplosiveName?.Text ?? string.Empty).Trim();
+            bool hasExplosiveSelection = !string.IsNullOrWhiteSpace(explosiveName);
+            chkExplosive.EditValue = hasExplosiveSelection;
+            chkExplosive.Checked = hasExplosiveSelection;
+            chkExplosive.Refresh();
+        }
+
+        private bool ShouldCalculateEnergyDissipationForRockSelection()
+        {
+            DialogResult result = MessageBox.Show(
+                "Do you want to calculate the explosive parameters in the Energy Dissipation group?",
+                "Energy Dissipation Parameters",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            return result == DialogResult.Yes;
+        }
+
+        private void SetEnergyDissipationParametersEnabled(bool enabled)
+        {
+            if (grpEnergyDissipation == null)
+                return;
+
+            foreach (Control control in grpEnergyDissipation.Controls)
+            {
+                control.Enabled = enabled;
+            }
+
+            if (txtPredictedPPV != null)
+                txtPredictedPPV.Enabled = enabled;
+
+            if (lblPredictedPPV != null)
+                lblPredictedPPV.Enabled = enabled;
+
+            if (txtStressMPa != null)
+                txtStressMPa.Enabled = enabled;
+
+            if (lblStressMPa != null)
+                lblStressMPa.Enabled = enabled;
+
+            if (txtDistance != null)
+            {
+                txtDistance.Enabled = enabled;
+                txtDistance.Properties.ReadOnly = !enabled;
+                txtDistance.Properties.Appearance.BackColor = Color.White;
+                txtDistance.Properties.Appearance.ForeColor = enabled ? Color.Black : SystemColors.GrayText;
+                txtDistance.Properties.Appearance.Options.UseBackColor = true;
+                txtDistance.Properties.Appearance.Options.UseForeColor = true;
+            }
+
+            if (lblDistance != null)
+            {
+                lblDistance.Enabled = enabled;
+                lblDistance.Appearance.ForeColor = enabled ? Color.Black : SystemColors.GrayText;
+                lblDistance.Appearance.Options.UseForeColor = true;
+            }
+
+            if (!enabled)
+            {
+                PrepareForNewExplosiveEntry(clearExplosiveName: true, preserveExplosiveName: null);
+            }
+
+            UpdateExplosiveSelectionCheckbox();
         }
 
         private void txtExplosiveDensity_TextChanged(object sender, EventArgs e)
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateBulkStrength();
             TryCalculateImpedanceValue();
+            TryCalculateTotalMass();
+        }
+
+        private void txtDiameter_TextChanged(object sender, EventArgs e)
+        {
+            if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateLDRatio();
+            TryCalculateTotalMass();
+        }
+
+        private void txtLength_TextChanged(object sender, EventArgs e)
+        {
+            if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateLDRatio();
+            TryCalculateTotalMass();
+        }
+
+        private void txtTotalMass_TextChanged(object sender, EventArgs e)
+        {
+            if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateTotalEnergy();
+            TryCalculatePredictedPpv();
+        }
+
+        private void txtChargePerDelay_TextChanged(object sender, EventArgs e)
+        {
+            if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculatePredictedPpv();
         }
 
         private void txtDetonationVelocity_TextChanged(object sender, EventArgs e)
@@ -3493,19 +5380,29 @@ namespace RockOrePropertiesDatabase
         private void txtKIntercept_TextChanged(object sender, EventArgs e)
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculatePredictedPpv();
         }
 
         private void txtmSlope_TextChanged(object sender, EventArgs e)
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculatePredictedPpv();
         }
 
         private void txtWeightStrength_TextChanged(object sender, EventArgs e)
         {
-            if (isLoadingRecord)
-                return;
+            if (!isLoadingRecord && currentRecord != null && txtWeightStrength != null)
+            {
+                DetectChangedFields();
+            }
 
-            if (currentRecord != null && txtWeightStrength != null)
+            TryCalculateBulkStrength();
+            TryCalculateTotalEnergy();
+        }
+
+        private void txtBulkStrength_TextChanged(object sender, EventArgs e)
+        {
+            if (!isLoadingRecord && currentRecord != null && txtBulkStrength != null)
             {
                 DetectChangedFields();
             }
@@ -4292,7 +6189,8 @@ namespace RockOrePropertiesDatabase
                     new Tuple<string, string, string>("RQD", FormatValue(currentRecord.RQD), "%"),
                     new Tuple<string, string, string>("Specific Density", FormatValue(currentRecord.SpecificDensity), "mL/gm"),
                     new Tuple<string, string, string>("JRC", FormatValue(currentRecord.JRC), ""),
-                    new Tuple<string, string, string>("Weight Strength (WS - 100)", FormatValue(currentRecord.WeightStrength), ""),
+                    new Tuple<string, string, string>("Weight Strength (WS - 100)", FormatValue(currentRecord.WeightStrength), "%"),
+                    new Tuple<string, string, string>("Bulk Strength (BS - 100)", FormatValue(currentRecord.BulkStrength), "%"),
                     new Tuple<string, string, string>("Distance", FormatValue(currentRecord.Distance), "m"),
                     new Tuple<string, string, string>("Explosive Name", currentRecord.ExplosiveName ?? "", ""),
                     new Tuple<string, string, string>("Explosive Density", FormatValue(currentRecord.ExplosiveWeight), ""),
@@ -4300,6 +6198,7 @@ namespace RockOrePropertiesDatabase
                     // Seismic Attenuation Parameters (from form, not in database)
                     new Tuple<string, string, string>("K Intercept", FormatValue(currentRecord.KIntercept), ""),
                     new Tuple<string, string, string>("m Slope", FormatValue(currentRecord.MSlope), ""),
+                    new Tuple<string, string, string>("Charge per Delay", string.IsNullOrWhiteSpace(txtChargePerDelay.Text) ? "" : txtChargePerDelay.Text.Trim(), "kg"),
                     new Tuple<string, string, string>("Detonation Velocity", txtDetonationVelocity.Text ?? "", "m/s"),
 
                     // Dynamic Characteristics
@@ -4708,7 +6607,7 @@ namespace RockOrePropertiesDatabase
 
         private string FormatValue(double? value)
         {
-            return value.HasValue ? value.Value.ToString("F4") : "";
+            return value.HasValue ? value.Value.ToString("F2") : "";
         }
 
         /// <summary>
@@ -4834,6 +6733,7 @@ namespace RockOrePropertiesDatabase
                 SetProgress(10);
                 // Get the rock name from the txtRockName textbox
                 string rockName = txtRockName.Text.Trim();
+                bool didPopulateRockFromAi = false;
 
                 // Create and show Form2
                 using (Form2 form2 = new Form2(rockName))
@@ -4847,30 +6747,38 @@ namespace RockOrePropertiesDatabase
 
                         if (selectedRock != null)
                         {
+                            PersistRockPropertyToCatalog(selectedRock);
+                            didPopulateRockFromAi = true;
                             SetProgress(60);
-                            // Populate the rock name if it was empty
-                            if (string.IsNullOrWhiteSpace(txtRockName.Text))
+                            // For new-record workflows, keep the entered name but increment duplicates as copies.
+                            string requestedRockName = string.IsNullOrWhiteSpace(txtRockName.Text)
+                                ? selectedRock.RockName
+                                : txtRockName.Text;
+
+                            if (isNewRecordEntryMode)
+                            {
+                                txtRockName.Text = GetIncrementedCopyNameIfDuplicate(requestedRockName);
+                            }
+                            else if (string.IsNullOrWhiteSpace(txtRockName.Text))
                             {
                                 txtRockName.Text = selectedRock.RockName;
                             }
 
-                            // Populate rock type and alias
-                            txtRockType.Text = selectedRock.RockType;
-                            if (!string.IsNullOrWhiteSpace(selectedRock.Alias))
-                            {
-                                txtAlias.Text = selectedRock.Alias;
-                            }
+                            string effectiveRange = string.IsNullOrWhiteSpace(selectedRange)
+                                ? "TYPICAL"
+                                : selectedRange;
 
-                            await PopulateInformationSourceAsync(selectedRock.RockName, selectedRock.InfoSource).ConfigureAwait(true);
+                            // Apply every mapped property and dependent calculations to Form1 controls.
+                            ApplyRockProperties(selectedRock, effectiveRange);
 
-                            // Get values based on selected range
-                            double pWaveVel = GetValueByRange(selectedRock.PWaveVelocity, selectedRange);
-                            double sWaveVel = GetValueByRange(selectedRock.SWaveVelocity, selectedRange);
-                            double density = GetValueByRange(selectedRock.Density, selectedRange);
-                            double staticTensile = GetValueByRange(selectedRock.StaticTensile, selectedRange);
-                            double staticCompressive = GetValueByRange(selectedRock.StaticCompressive, selectedRange);
-                            double dynTensile = GetValueByRange(selectedRock.DynamicTensile, selectedRange);
-                            double dynCompressive = GetValueByRange(selectedRock.DynamicCompressive, selectedRange);
+                            // Get values based on selected range for summary messaging.
+                            double pWaveVel = GetValueByRange(selectedRock.PWaveVelocity, effectiveRange);
+                            double sWaveVel = GetValueByRange(selectedRock.SWaveVelocity, effectiveRange);
+                            double density = GetValueByRange(selectedRock.Density, effectiveRange);
+                            double staticTensile = GetValueByRange(selectedRock.StaticTensile, effectiveRange);
+                            double staticCompressive = GetValueByRange(selectedRock.StaticCompressive, effectiveRange);
+                            double dynTensile = GetValueByRange(selectedRock.DynamicTensile, effectiveRange);
+                            double dynCompressive = GetValueByRange(selectedRock.DynamicCompressive, effectiveRange);
 
                             // Calculate Young's Modulus and Poisson's Ratio from wave velocities
                             // E = ρ * Vs² * (3Vp² - 4Vs²) / (Vp² - Vs²)
@@ -4890,7 +6798,7 @@ namespace RockOrePropertiesDatabase
                             double youngsModulus = (rho * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000000000.0;
 
                             System.Diagnostics.Debug.WriteLine($"=== btnAIRockOreType - Populating fields for {selectedRock.RockName} ===");
-                            System.Diagnostics.Debug.WriteLine($"Range: {selectedRange}, Density: {density:F2} kg/m³");
+                            System.Diagnostics.Debug.WriteLine($"Range: {effectiveRange}, Density: {density:F2} kg/m³");
 
                             // Populate the form fields - Use isUpdatingDensity flag to prevent circular updates
                             isUpdatingDensity = true;
@@ -4903,8 +6811,8 @@ namespace RockOrePropertiesDatabase
                             try
                             {
                                 double specificVolume = CalculateSpecificVolume(density);
-                                txtSpecificVolume.Text = specificVolume.ToString("F6");
-                                System.Diagnostics.Debug.WriteLine($"Specific Volume calculated: {specificVolume:F6} mL/g");
+                                txtSpecificVolume.Text = specificVolume.ToString("F2");
+                                System.Diagnostics.Debug.WriteLine($"Specific Volume calculated: {specificVolume:F2} mL/g");
                             }
                             catch (ArgumentException ex)
                             {
@@ -4921,24 +6829,24 @@ namespace RockOrePropertiesDatabase
 
                             // Populate the calculation inputs
                             txtYoungsModulus.Text = youngsModulus.ToString("F2");
-                            txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                            txtPoissonsRatio.Text = poissonsRatio.ToString("F2");
 
                             // Also populate velocity-based calculation inputs
                             txtPWaveVelocity.Text = pWaveVel.ToString("F2");
                             txtSWaveVelocity.Text = sWaveVel.ToString("F2");
 
                             // Populate RMR, RQD, and JRC with values from the rock database
-                            double rmr = GetValueByRange(selectedRock.RMR, selectedRange);
-                            double rqd = GetValueByRange(selectedRock.RQD, selectedRange);
-                            double jrc = GetValueByRange(selectedRock.JRC, selectedRange);
+                            double rmr = GetValueByRange(selectedRock.RMR, effectiveRange);
+                            double rqd = GetValueByRange(selectedRock.RQD, effectiveRange);
+                            double jrc = GetValueByRange(selectedRock.JRC, effectiveRange);
 
                             txtRMR.Text = rmr.ToString("F0");
                             txtRQD.Text = rqd.ToString("F0");
                             txtJRC.Text = jrc.ToString("F0");
 
                             // Populate seismic attenuation constants K and m
-                            double kIntercept = GetValueByRange(selectedRock.KIntercept, selectedRange);
-                            double mSlope = GetValueByRange(selectedRock.MSlope, selectedRange);
+                            double kIntercept = GetValueByRange(selectedRock.KIntercept, effectiveRange);
+                            double mSlope = GetValueByRange(selectedRock.MSlope, effectiveRange);
 
                             txtKIntercept.Text = kIntercept.ToString("F1");
                             txtmSlope.Text = mSlope.ToString("F2");
@@ -4953,7 +6861,7 @@ namespace RockOrePropertiesDatabase
                             HideProgressBar();
                             MessageBox.Show(
                                 $"Properties loaded for {selectedRock.RockName}\n\n" +
-                                $"Range: {selectedRange}\n" +
+                                $"Range: {effectiveRange}\n" +
                                 $"Bulk Density: {density:F2} kg/m³\n" +
                                 $"Young's Modulus: {youngsModulus:F2} GPa\n" +
                                 $"Poisson's Ratio: {poissonsRatio:F4}\n" +
@@ -4967,21 +6875,43 @@ namespace RockOrePropertiesDatabase
                                 "Properties Loaded",
                                 MessageBoxButtons.OK,
                                 MessageBoxIcon.Information);
+
+                            if (isNewRecordEntryMode)
+                            {
+                                DialogResult saveResult = MessageBox.Show(
+                                    "Would you like to save this new Rock/Ore type to the database now?",
+                                    "Save New Rock/Ore Record",
+                                    MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Question);
+
+                                if (saveResult == DialogResult.Yes)
+                                {
+                                    btnAddRecord_Click(sender, EventArgs.Empty);
+                                }
+                            }
                         }
                     }
-                            isLoadingRecord = false;
+
+                    if (didPopulateRockFromAi)
+                    {
+                        isLoadingRecord = false;
+
+                        if (currentRecord != null && currentRecord.Id > 0)
+                        {
+                            isNewRecordEntryMode = false;
                             unsavedChangesDirty = false;
-                            baselineRecord = GetRockDataFromForm();
-                            if (currentRecord != null)
-                            {
-                                baselineRecord.Id = currentRecord.Id;
-                                baselineRecord.DateCreated = currentRecord.DateCreated;
-                                baselineRecord.DateModified = currentRecord.DateModified;
-                            }
+                            baselineRecord = CloneRockData(currentRecord);
+                        }
+                        else
+                        {
+                            unsavedChangesDirty = true;
+                            baselineRecord = null;
+                        }
                     }
-                    HideProgressBar();
                 }
-                catch (Exception ex)
+                HideProgressBar();
+            }
+            catch (Exception ex)
             {
                 HideProgressBar();
                 MessageBox.Show(
@@ -5206,6 +7136,7 @@ namespace RockOrePropertiesDatabase
             try
             {
                 txtExplosiveName.Text = (explosive.TradeName ?? string.Empty).Trim().ToUpperInvariant();
+                UpdateExplosiveSelectionCheckbox();
 
                 if (explosive.DensityOfExplosive.HasValue)
                     txtExplosiveDensity.Text = explosive.DensityOfExplosive.Value.ToString("F2");
@@ -5239,7 +7170,7 @@ namespace RockOrePropertiesDatabase
                 $"Range: {(string.IsNullOrWhiteSpace(selectedRange) ? "TYPICAL" : selectedRange)}\n" +
                 $"Density: {txtExplosiveDensity.Text}\n" +
                 $"Detonation Velocity: {txtDetonationVelocity.Text}\n" +
-                $"Weight Strength: {txtWeightStrength.Text}",
+                $"Weight Strength: {txtWeightStrength.Text}%",
                 "Explosive Properties Loaded",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -5269,6 +7200,13 @@ namespace RockOrePropertiesDatabase
         {
             // Skip if loading a record or if field is empty
             if (isLoadingRecord || string.IsNullOrWhiteSpace(txtRockName.Text))
+            {
+                return;
+            }
+
+            // In New mode the rock/ore name must remain a free text entry and must not
+            // auto-select/load a previously saved record.
+            if (isNewRecordEntryMode)
             {
                 return;
             }
@@ -5333,16 +7271,9 @@ namespace RockOrePropertiesDatabase
                         txtmSlope.Text = GetDefaultMSlope(rockData.Category).ToString("F2");
                     }
 
-                    // Optionally populate other fields like rock type and alias
-                    if (string.IsNullOrWhiteSpace(txtRockType.Text))
-                    {
-                        txtRockType.Text = rockData.RockType;
-                    }
-
-                    if (string.IsNullOrWhiteSpace(txtAlias.Text) && !string.IsNullOrEmpty(rockData.Alias))
-                    {
-                        txtAlias.Text = rockData.Alias;
-                    }
+                    // Keep rock type and alias synchronized with the selected rock/ore.
+                    txtRockType.Text = rockData.RockType ?? string.Empty;
+                    txtAlias.Text = rockData.Alias ?? string.Empty;
 
                     unsavedChangesDirty = false;
                     baselineRecord = GetRockDataFromForm();
@@ -5363,12 +7294,19 @@ namespace RockOrePropertiesDatabase
 
         private async void txtExplosiveName_SelectedValueChanged(object sender, EventArgs e)
         {
+            UpdateExplosiveSelectionCheckbox();
             if (isLoadingRecord)
                 return;
 
             string explosiveName = (txtExplosiveName.Text ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(explosiveName))
+            {
+                PrepareForNewExplosiveEntry(clearExplosiveName: true, preserveExplosiveName: null);
                 return;
+            }
+
+            if (chkExplosive != null)
+                chkExplosive.Checked = true;
 
             bool previousLoadingState = isLoadingRecord;
             isLoadingRecord = true;
@@ -5452,8 +7390,11 @@ namespace RockOrePropertiesDatabase
                     }
                 }
 
-                // Ensure explosive impedance is recalculated from selected explosive values.
+                // Ensure explosive energy-dependent values are recalculated from selected explosive values.
+                TryCalculateBulkStrength();
                 TryCalculateImpedanceValue();
+                TryCalculateTotalMass();
+                TryCalculateTotalEnergy();
             }
             finally
             {
@@ -5473,15 +7414,22 @@ namespace RockOrePropertiesDatabase
         /// Handler wired to the Rock/Ore Name combobox selection. When the user picks (or
         /// commits) a rock/ore type, this completes its properties from the local database
         /// if available, otherwise it queries OpenAI and applies the returned properties.
+        /// Also asks whether Energy Dissipation explosive parameters should be included.
         /// </summary>
         private async void txtRockName_SelectedValueChanged(object sender, EventArgs e)
         {
-            if (isLoadingRecord)
+            if (isLoadingRecord || isNewRecordEntryMode)
                 return;
 
             string rockName = (txtRockName.Text ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(rockName))
+            {
+                PrepareForNewRockEntry(clearRockName: true, preserveRockName: null);
                 return;
+            }
+
+            bool calculateEnergyDissipation = ShouldCalculateEnergyDissipationForRockSelection();
+            SetEnergyDissipationParametersEnabled(calculateEnergyDissipation);
 
             bool previousLoadingState = isLoadingRecord;
             isLoadingRecord = true;
@@ -5525,6 +7473,7 @@ namespace RockOrePropertiesDatabase
 
                 if (aiRock != null)
                 {
+                    PersistRockPropertyToCatalog(aiRock);
                     SetProgress(75);
                     ApplyRockProperties(aiRock, "TYPICAL");
                     SetProgress(100);
@@ -5674,7 +7623,7 @@ namespace RockOrePropertiesDatabase
             {
                 HideProgressBar();
                 MessageBox.Show(
-                    $"OpenAI could not find an authoritative reference for '{rockName}'.\n\n{ex.Message}",
+                    $"OpenAI could not find an authoritative dynamic-properties reference for '{rockName}'.\n\n{ex.Message}",
                     "Information Source Search",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -5690,11 +7639,13 @@ namespace RockOrePropertiesDatabase
             string sourceUrl = existingUrl;
 
             if (Uri.TryCreate(sourceUrl, UriKind.Absolute, out Uri existingUri) &&
-                (existingUri.Scheme == Uri.UriSchemeHttp || existingUri.Scheme == Uri.UriSchemeHttps))
+                (existingUri.Scheme == Uri.UriSchemeHttp || existingUri.Scheme == Uri.UriSchemeHttps) &&
+                !IsDeprecatedInformationSourceUrl(existingUri.AbsoluteUri))
             {
                 sourceUrl = existingUri.AbsoluteUri;
             }
-            else if (informationSourceCache.TryGetValue(rockName, out string cachedUrl))
+            else if (informationSourceCache.TryGetValue(rockName, out string cachedUrl) &&
+                !IsDeprecatedInformationSourceUrl(cachedUrl))
             {
                 sourceUrl = cachedUrl;
             }
@@ -5724,7 +7675,7 @@ namespace RockOrePropertiesDatabase
                         string.Equals(txtRockName.Text?.Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase))
                     {
                         MessageBox.Show(
-                            $"OpenAI could not find an information page for {rockName}.\n\n{ex.Message}",
+                            $"OpenAI could not find a dynamic-properties information page for {rockName}.\n\n{ex.Message}",
                             "Information Source Lookup",
                             MessageBoxButtons.OK,
                             MessageBoxIcon.Warning);
@@ -5750,6 +7701,14 @@ namespace RockOrePropertiesDatabase
                 if (baselineRecord != null)
                     baselineRecord.InfoSource = sourceUrl;
             }
+        }
+
+        private static bool IsDeprecatedInformationSourceUrl(string sourceUrl)
+        {
+            if (string.IsNullOrWhiteSpace(sourceUrl))
+                return false;
+
+            return sourceUrl.IndexOf("pubs.usgs.gov/pp/1802/report.pdf", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         /// <summary>
@@ -5794,7 +7753,7 @@ namespace RockOrePropertiesDatabase
                 try
                 {
                     double specificVolume = CalculateSpecificVolume(density);
-                    txtSpecificVolume.Text = specificVolume.ToString("F6");
+                    txtSpecificVolume.Text = specificVolume.ToString("F2");
                 }
                 catch (ArgumentException)
                 {
@@ -5822,7 +7781,7 @@ namespace RockOrePropertiesDatabase
                 double youngsModulus = (density * vs2 * (3 * vp2 - 4 * vs2)) / (vp2 - vs2) / 1000000000.0;
 
                 txtYoungsModulus.Text = youngsModulus.ToString("F2");
-                txtPoissonsRatio.Text = poissonsRatio.ToString("F4");
+                txtPoissonsRatio.Text = poissonsRatio.ToString("F2");
             }
 
             // Geology and attenuation constants
@@ -5835,8 +7794,14 @@ namespace RockOrePropertiesDatabase
             if (rmr > 0) txtRMR.Text = rmr.ToString("F0");
             if (rqd > 0) txtRQD.Text = rqd.ToString("F0");
             if (jrc > 0) txtJRC.Text = jrc.ToString("F0");
-            if (kIntercept > 0) txtKIntercept.Text = kIntercept.ToString("F1");
-            if (mSlope > 0) txtmSlope.Text = mSlope.ToString("F2");
+
+            if (kIntercept <= 0)
+                kIntercept = GetDefaultKIntercept(rock.Category);
+            txtKIntercept.Text = kIntercept.ToString("F1");
+
+            if (mSlope <= 0)
+                mSlope = GetDefaultMSlope(rock.Category);
+            txtmSlope.Text = mSlope.ToString("F2");
 
             // Run the full calculation chain so grpDynamicChar and grpLocalStrengths complete.
             if (!string.IsNullOrWhiteSpace(txtYoungsModulus.Text) &&
@@ -5845,6 +7810,11 @@ namespace RockOrePropertiesDatabase
             {
                 btnCalculate_Click(this, EventArgs.Empty);
             }
+
+            // Force attenuation recompute after rock selection so PPV/Stress always refresh
+            // even when intermediate TextChanged handlers are skipped during loading.
+            TryCalculatePredictedPpv();
+            TryCalculateStressMpa();
         }
 
         /// <summary>
@@ -5944,7 +7914,11 @@ namespace RockOrePropertiesDatabase
 
         }
 
+        private void txtStressMPa_EditValueChanged(object sender, EventArgs e)
+        {
+
         }
+    }
 
     // Helper class for ComboBox items
     public class ComboBoxItem

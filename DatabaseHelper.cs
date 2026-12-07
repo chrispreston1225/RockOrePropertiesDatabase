@@ -180,9 +180,19 @@ namespace RockOrePropertiesDatabase
                         SpecificDensity REAL,
                         JRC REAL,
                         WeightStrength REAL,
+                        BulkStrength REAL,
                         Distance REAL,
                         ExplosiveName TEXT,
                         ExplosiveWeight REAL,
+                        Diameter REAL,
+                        Length REAL,
+                        LDRatio REAL,
+                        TotalQ REAL,
+                        TotalMass REAL,
+                        DetonationVelocity REAL,
+                        DetonationPressure REAL,
+                        GasPressure REAL,
+                        ExplosiveImpedance REAL,
                         KIntercept REAL,
                         MSlope REAL,
                         DynamicYoungsModulus REAL,
@@ -223,9 +233,19 @@ namespace RockOrePropertiesDatabase
                 bool hasDynamicSWaveVelocity = false;
                 bool hasPredictedPPV = false;
                 bool hasWeightStrength = false;
+                bool hasBulkStrength = false;
                 bool hasDistance = false;
                 bool hasExplosiveName = false;
                 bool hasExplosiveWeight = false;
+                bool hasDiameter = false;
+                bool hasLength = false;
+                bool hasLDRatio = false;
+                bool hasTotalQ = false;
+                bool hasTotalMass = false;
+                bool hasDetonationVelocity = false;
+                bool hasDetonationPressure = false;
+                bool hasGasPressure = false;
+                bool hasExplosiveImpedance = false;
                 bool hasKIntercept = false;
                 bool hasMSlope = false;
 
@@ -243,12 +263,32 @@ namespace RockOrePropertiesDatabase
                             hasPredictedPPV = true;
                         if (columnName == "WeightStrength")
                             hasWeightStrength = true;
+                        if (columnName == "BulkStrength")
+                            hasBulkStrength = true;
                         if (columnName == "Distance")
                             hasDistance = true;
                         if (columnName == "ExplosiveName")
                             hasExplosiveName = true;
                         if (columnName == "ExplosiveWeight")
                             hasExplosiveWeight = true;
+                        if (columnName == "Diameter")
+                            hasDiameter = true;
+                        if (columnName == "Length")
+                            hasLength = true;
+                        if (columnName == "LDRatio")
+                            hasLDRatio = true;
+                        if (columnName == "TotalQ")
+                            hasTotalQ = true;
+                        if (columnName == "TotalMass")
+                            hasTotalMass = true;
+                        if (columnName == "DetonationVelocity")
+                            hasDetonationVelocity = true;
+                        if (columnName == "DetonationPressure")
+                            hasDetonationPressure = true;
+                        if (columnName == "GasPressure")
+                            hasGasPressure = true;
+                        if (columnName == "ExplosiveImpedance")
+                            hasExplosiveImpedance = true;
                         if (columnName == "KIntercept")
                             hasKIntercept = true;
                         if (columnName == "MSlope")
@@ -289,12 +329,38 @@ namespace RockOrePropertiesDatabase
                     }
                 }
 
+                if (!hasBulkStrength)
+                {
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN BulkStrength REAL", conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
                 if (!hasDistance)
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN Distance REAL", conn)) cmd.ExecuteNonQuery();
                 if (!hasExplosiveName)
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN ExplosiveName TEXT", conn)) cmd.ExecuteNonQuery();
                 if (!hasExplosiveWeight)
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN ExplosiveWeight REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasDiameter)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN Diameter REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasLength)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN Length REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasLDRatio)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN LDRatio REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasTotalQ)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN TotalQ REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasTotalMass)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN TotalMass REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasDetonationVelocity)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN DetonationVelocity REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasDetonationPressure)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN DetonationPressure REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasGasPressure)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN GasPressure REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasExplosiveImpedance)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN ExplosiveImpedance REAL", conn)) cmd.ExecuteNonQuery();
                 if (!hasKIntercept)
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN KIntercept REAL", conn)) cmd.ExecuteNonQuery();
                 if (!hasMSlope)
@@ -403,6 +469,7 @@ namespace RockOrePropertiesDatabase
                     using (var tx = targetConn.BeginTransaction())
                     using (var sourceCmd = new SQLiteCommand(sourceQuery, sourceConn))
                     using (var sourceReader = sourceCmd.ExecuteReader())
+                    using (var removeExcludedCmd = new SQLiteCommand("DELETE FROM ExplosiveCatalog WHERE TradeName = @TradeName", targetConn, tx))
                     using (var upsertCmd = new SQLiteCommand(@"
                         INSERT INTO ExplosiveCatalog
                             (TradeName, Manufacturer, ExplosiveType, ProductForm,
@@ -438,12 +505,18 @@ namespace RockOrePropertiesDatabase
                             if (IsMilitaryExplosive(tradeName, explosiveType))
                             {
                                 summary.ExcludedMilitaryCount++;
+                                removeExcludedCmd.Parameters.Clear();
+                                removeExcludedCmd.Parameters.AddWithValue("@TradeName", tradeName.ToUpperInvariant());
+                                removeExcludedCmd.ExecuteNonQuery();
                                 continue;
                             }
 
                             if (IsExcludedInitiatingType(tradeName, explosiveType))
                             {
                                 summary.ExcludedInitiatingCount++;
+                                removeExcludedCmd.Parameters.Clear();
+                                removeExcludedCmd.Parameters.AddWithValue("@TradeName", tradeName.ToUpperInvariant());
+                                removeExcludedCmd.ExecuteNonQuery();
                                 continue;
                             }
 
@@ -516,7 +589,10 @@ namespace RockOrePropertiesDatabase
                    combined.Contains("PRIMER") ||
                    combined.Contains("BOOSTER") ||
                    combined.Contains("INITIATION") ||
-                   combined.Contains("DETONATING CORD");
+                   combined.Contains("SHOCK TUBE") ||
+                   combined.Contains("NONEL") ||
+                   System.Text.RegularExpressions.Regex.IsMatch(combined, @"\bRELAYS?\b") ||
+                   System.Text.RegularExpressions.Regex.IsMatch(combined, @"\bCORDS?\b");
         }
 
         private static bool IsMilitaryExplosive(string tradeName, string explosiveType)
@@ -539,8 +615,10 @@ namespace RockOrePropertiesDatabase
                 string query = @"
                     INSERT INTO RockData (
                         RockName, Alias, RockType, InfoSource,
-                        GeologyDensity, RMR, RQD, SpecificDensity, JRC, WeightStrength,
-                        Distance, ExplosiveName, ExplosiveWeight, KIntercept, MSlope,
+                        GeologyDensity, RMR, RQD, SpecificDensity, JRC, WeightStrength, BulkStrength,
+                        Distance, ExplosiveName, ExplosiveWeight, Diameter, Length, LDRatio,
+                        TotalQ, TotalMass, DetonationVelocity, DetonationPressure, GasPressure,
+                        ExplosiveImpedance, KIntercept, MSlope,
                         DynamicYoungsModulus, DynamicBulkModulus, DynamicShearModulus,
                         DynamicPoissonsRatio, DynamicPWaveVelocity, DynamicSWaveVelocity, PredictedPPV,
                         FractureIndex,
@@ -549,8 +627,10 @@ namespace RockOrePropertiesDatabase
                         DateCreated, DateModified
                     ) VALUES (
                         @RockName, @Alias, @RockType, @InfoSource,
-                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC, @WeightStrength,
-                        @Distance, @ExplosiveName, @ExplosiveWeight, @KIntercept, @MSlope,
+                        @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC, @WeightStrength, @BulkStrength,
+                        @Distance, @ExplosiveName, @ExplosiveWeight, @Diameter, @Length, @LDRatio,
+                        @TotalQ, @TotalMass, @DetonationVelocity, @DetonationPressure, @GasPressure,
+                        @ExplosiveImpedance, @KIntercept, @MSlope,
                         @DynamicYoungsModulus, @DynamicBulkModulus, @DynamicShearModulus,
                         @DynamicPoissonsRatio, @DynamicPWaveVelocity, @DynamicSWaveVelocity, @PredictedPPV,
                         @FractureIndex,
@@ -580,8 +660,12 @@ namespace RockOrePropertiesDatabase
                     UPDATE RockData SET
                         RockName = @RockName, Alias = @Alias, RockType = @RockType, InfoSource = @InfoSource,
                         GeologyDensity = @GeologyDensity, RMR = @RMR, RQD = @RQD, 
-                        SpecificDensity = @SpecificDensity, JRC = @JRC, WeightStrength = @WeightStrength,
+                        SpecificDensity = @SpecificDensity, JRC = @JRC, WeightStrength = @WeightStrength, BulkStrength = @BulkStrength,
                         Distance = @Distance, ExplosiveName = @ExplosiveName, ExplosiveWeight = @ExplosiveWeight,
+                        Diameter = @Diameter, Length = @Length, LDRatio = @LDRatio,
+                        TotalQ = @TotalQ, TotalMass = @TotalMass,
+                        DetonationVelocity = @DetonationVelocity, DetonationPressure = @DetonationPressure,
+                        GasPressure = @GasPressure, ExplosiveImpedance = @ExplosiveImpedance,
                         KIntercept = @KIntercept, MSlope = @MSlope,
                         DynamicYoungsModulus = @DynamicYoungsModulus, DynamicBulkModulus = @DynamicBulkModulus,
                         DynamicShearModulus = @DynamicShearModulus, DynamicPoissonsRatio = @DynamicPoissonsRatio,
@@ -760,9 +844,19 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@SpecificDensity", data.SpecificDensity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@JRC", data.JRC ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@WeightStrength", data.WeightStrength ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@BulkStrength", data.BulkStrength ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@Distance", data.Distance ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@ExplosiveName", data.ExplosiveName ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@ExplosiveWeight", data.ExplosiveWeight ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@Diameter", data.Diameter ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@Length", data.Length ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@LDRatio", data.LDRatio ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@TotalQ", data.TotalQ ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@TotalMass", data.TotalMass ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@DetonationVelocity", data.DetonationVelocity ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@DetonationPressure", data.DetonationPressure ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@GasPressure", data.GasPressure ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@ExplosiveImpedance", data.ExplosiveImpedance ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@KIntercept", data.KIntercept ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@MSlope", data.MSlope ?? (object)DBNull.Value);
 
@@ -802,10 +896,20 @@ namespace RockOrePropertiesDatabase
                 SpecificDensity = reader.IsDBNull(reader.GetOrdinal("SpecificDensity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("SpecificDensity")),
                 JRC = reader.IsDBNull(reader.GetOrdinal("JRC")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("JRC")),
                 WeightStrength = reader.IsDBNull(reader.GetOrdinal("WeightStrength")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("WeightStrength")),
+                BulkStrength = reader.IsDBNull(reader.GetOrdinal("BulkStrength")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("BulkStrength")),
                 Distance = reader.IsDBNull(reader.GetOrdinal("Distance")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("Distance")),
                 ExplosiveName = reader.IsDBNull(reader.GetOrdinal("ExplosiveName")) ? null : reader.GetString(reader.GetOrdinal("ExplosiveName")),
                 ExplosiveWeight = reader.IsDBNull(reader.GetOrdinal("ExplosiveWeight")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("ExplosiveWeight")),
-                KIntercept = reader.IsDBNull(reader.GetOrdinal("KIntercept")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("KIntercept")),
+                Diameter = reader.IsDBNull(reader.GetOrdinal("Diameter")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("Diameter")),
+                Length = reader.IsDBNull(reader.GetOrdinal("Length")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("Length")),
+                LDRatio = reader.IsDBNull(reader.GetOrdinal("LDRatio")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("LDRatio")),
+                TotalQ = reader.IsDBNull(reader.GetOrdinal("TotalQ")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("TotalQ")),
+                TotalMass = reader.IsDBNull(reader.GetOrdinal("TotalMass")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("TotalMass")),
+                DetonationVelocity = reader.IsDBNull(reader.GetOrdinal("DetonationVelocity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DetonationVelocity")),
+                DetonationPressure = reader.IsDBNull(reader.GetOrdinal("DetonationPressure")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DetonationPressure")),
+                GasPressure = reader.IsDBNull(reader.GetOrdinal("GasPressure")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("GasPressure")),
+                ExplosiveImpedance = reader.IsDBNull(reader.GetOrdinal("ExplosiveImpedance")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("ExplosiveImpedance")),
+                KIntercept = reader.IsDBNull(reader.GetOrdinal("KIntercept")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("KIntercept")), 
                 MSlope = reader.IsDBNull(reader.GetOrdinal("MSlope")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("MSlope")),
 
                 DynamicYoungsModulus = reader.IsDBNull(reader.GetOrdinal("DynamicYoungsModulus")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("DynamicYoungsModulus")),

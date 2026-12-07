@@ -36,6 +36,7 @@ class CreateTemplateDb
                     SpecificDensity REAL,
                     JRC REAL,
                     WeightStrength REAL,
+                    BulkStrength REAL,
                     Distance REAL,
                     ExplosiveName TEXT,
                     ExplosiveWeight REAL,

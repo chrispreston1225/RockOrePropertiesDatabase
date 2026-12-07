@@ -414,7 +414,7 @@ namespace RockOrePropertiesDatabase
                     Category = "HARD",
                     PWaveVelocity = new Range { Min = 4500, Max = 6500, Typical = 5500 },
                     SWaveVelocity = new Range { Min = 2500, Max = 3800, Typical = 3150 },
-                    Density = new Range { Min = 3500, Max = 5300, Typical = 4400 },
+                    Density = new Range { Min = 3000, Max = 5000, Typical = 4000 },
                     StaticTensile = new Range { Min = 5, Max = 15, Typical = 10 },
                     StaticCompressive = new Range { Min = 60, Max = 150, Typical = 105 },
                     DynamicTensile = new Range { Min = 8, Max = 25, Typical = 16 },
@@ -775,7 +775,7 @@ namespace RockOrePropertiesDatabase
                 },
                 new RockPropertyData
                 {
-                    RockName = "SHALE",
+                    RockName = "SHALE (SOFT)",
                     Alias = "CLAY ROCK",
                     RockType = "SEDIMENTARY",
                     Category = "SOFT",
@@ -791,7 +791,7 @@ namespace RockOrePropertiesDatabase
                 },
                 new RockPropertyData
                 {
-                    RockName = "SHALE",
+                    RockName = "SHALE (MEDIUM)",
                     Alias = "CLAY ROCK",
                     RockType = "SEDIMENTARY",
                     Category = "MEDIUM",
@@ -807,7 +807,7 @@ namespace RockOrePropertiesDatabase
                 },
                 new RockPropertyData
                 {
-                    RockName = "SHALE",
+                    RockName = "SHALE (HARD)",
                     Alias = "CLAY ROCK",
                     RockType = "SEDIMENTARY",
                     Category = "HARD",
@@ -1230,7 +1230,50 @@ namespace RockOrePropertiesDatabase
 
         public RockPropertyData GetByName(string rockName)
         {
-            return RockProperties.FirstOrDefault(r => r.RockName.Equals(rockName, StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(rockName))
+                return null;
+
+            string lookupName = rockName.Trim();
+            RockPropertyData exactMatch = RockProperties.FirstOrDefault(r =>
+                string.Equals(r.RockName?.Trim(), lookupName, StringComparison.OrdinalIgnoreCase));
+            if (exactMatch != null)
+                return exactMatch;
+
+            string baseLookupName = GetBaseRockName(lookupName);
+            return RockProperties.FirstOrDefault(r =>
+                string.Equals(GetBaseRockName(r.RockName), baseLookupName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public void UpsertRockProperty(RockPropertyData rock)
+        {
+            if (rock == null || string.IsNullOrWhiteSpace(rock.RockName))
+                return;
+
+            string normalizedName = rock.RockName.Trim();
+            int existingIndex = RockProperties.FindIndex(existing =>
+                string.Equals(existing?.RockName?.Trim(), normalizedName, StringComparison.OrdinalIgnoreCase));
+
+            if (existingIndex >= 0)
+            {
+                RockProperties[existingIndex] = rock;
+            }
+            else
+            {
+                RockProperties.Add(rock);
+            }
+        }
+
+        private static string GetBaseRockName(string rockName)
+        {
+            if (string.IsNullOrWhiteSpace(rockName))
+                return string.Empty;
+
+            string trimmed = rockName.Trim();
+            int qualifierStart = trimmed.IndexOf(" (", StringComparison.Ordinal);
+            if (qualifierStart > 0 && trimmed.EndsWith(")", StringComparison.Ordinal))
+                return trimmed.Substring(0, qualifierStart).Trim();
+
+            return trimmed;
         }
     }
 

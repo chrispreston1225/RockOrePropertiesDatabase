@@ -19,9 +19,19 @@ namespace RockOrePropertiesDatabase
         public double? SpecificDensity { get; set; }
         public double? JRC { get; set; }
         public double? WeightStrength { get; set; }
+        public double? BulkStrength { get; set; }
         public double? Distance { get; set; }
         public string ExplosiveName { get; set; }
         public double? ExplosiveWeight { get; set; }
+        public double? Diameter { get; set; }
+        public double? Length { get; set; }
+        public double? LDRatio { get; set; }
+        public double? TotalQ { get; set; }
+        public double? TotalMass { get; set; }
+        public double? DetonationVelocity { get; set; }
+        public double? DetonationPressure { get; set; }
+        public double? GasPressure { get; set; }
+        public double? ExplosiveImpedance { get; set; }
         public double? KIntercept { get; set; }
         public double? MSlope { get; set; }
         
