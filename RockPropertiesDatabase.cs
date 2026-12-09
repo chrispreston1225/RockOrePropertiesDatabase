@@ -1286,7 +1286,6 @@ namespace RockOrePropertiesDatabase
         public string Alias { get; set; }
         public string RockType { get; set; }
         public string Category { get; set; }
-        public string InfoSource { get; set; }
         public Range PWaveVelocity { get; set; }
         public Range SWaveVelocity { get; set; }
         public Range Density { get; set; }

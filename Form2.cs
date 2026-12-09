@@ -216,7 +216,6 @@ namespace RockOrePropertiesDatabase
             AddTextPropertyRow("Alias", rock.Alias);
             AddTextPropertyRow("Rock Type", rock.RockType);
             AddTextPropertyRow("Category", rock.Category);
-            AddTextPropertyRow("Information Source", rock.InfoSource);
 
             AddRangePropertyRow("P-Wave Velocity (m/s)", rock.PWaveVelocity);
             AddRangePropertyRow("S-Wave Velocity (m/s)", rock.SWaveVelocity);

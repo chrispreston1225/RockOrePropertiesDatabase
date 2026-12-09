@@ -275,19 +275,6 @@ namespace RockOrePropertiesDatabase
             public bool IsHeader { get; set; }
         }
 
-        private void txtInfoSource_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
-        {
-            string url = txtInfoSource.Text?.Trim();
-            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri uri) ||
-                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-                return;
-
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri)
-            {
-                UseShellExecute = true
-            });
-        }
-
         private void btnClose_Click(object sender, EventArgs e)
         {
             Close();

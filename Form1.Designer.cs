@@ -70,7 +70,7 @@ namespace RockOrePropertiesDatabase
             txtRockName = new ComboBoxEdit();
             txtAlias = new TextEdit();
             txtRockType = new TextEdit();
-            txtInfoSource = new ButtonEdit();
+            txtLocation = new ButtonEdit();
             lblRockName = new LabelControl();
             lblAlias = new LabelControl();
             lblRockType = new LabelControl();
@@ -187,7 +187,7 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtRockName.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtAlias.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtRockType.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)txtInfoSource.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtLocation.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)grpGeology).BeginInit();
             grpGeology.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txtGeologyDensity.Properties).BeginInit();
@@ -562,7 +562,7 @@ namespace RockOrePropertiesDatabase
             grpRockInfo.Controls.Add(txtRockName);
             grpRockInfo.Controls.Add(txtAlias);
             grpRockInfo.Controls.Add(txtRockType);
-            grpRockInfo.Controls.Add(txtInfoSource);
+            grpRockInfo.Controls.Add(txtLocation);
             grpRockInfo.Controls.Add(lblRockName);
             grpRockInfo.Controls.Add(lblAlias);
             grpRockInfo.Controls.Add(lblRockType);
@@ -624,19 +624,18 @@ namespace RockOrePropertiesDatabase
             txtRockType.Size = new Size(266, 20);
             txtRockType.TabIndex = 8;
             // 
-            // txtInfoSource
+            // txtLocation
             // 
-            txtInfoSource.Location = new Point(114, 104);
-            txtInfoSource.Name = "txtInfoSource";
-            txtInfoSource.Properties.Appearance.BackColor = Color.White;
-            txtInfoSource.Properties.Appearance.Font = new Font("Tahoma", 8F);
-            txtInfoSource.Properties.Appearance.Options.UseBackColor = true;
-            txtInfoSource.Properties.Appearance.Options.UseFont = true;
-            txtInfoSource.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
-            txtInfoSource.Properties.CharacterCasing = CharacterCasing.Upper;
-            txtInfoSource.Size = new Size(266, 20);
-            txtInfoSource.TabIndex = 10;
-            txtInfoSource.ButtonClick += txtInfoSource_ButtonClick;
+            txtLocation.Location = new Point(114, 104);
+            txtLocation.Name = "txtLocation";
+            txtLocation.Properties.Appearance.BackColor = Color.White;
+            txtLocation.Properties.Appearance.Font = new Font("Tahoma", 8F);
+            txtLocation.Properties.Appearance.Options.UseBackColor = true;
+            txtLocation.Properties.Appearance.Options.UseFont = true;
+            txtLocation.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
+            txtLocation.Properties.CharacterCasing = CharacterCasing.Upper;
+            txtLocation.Size = new Size(266, 20);
+            txtLocation.TabIndex = 10;
             // 
             // lblRockName
             // 
@@ -1640,7 +1639,7 @@ namespace RockOrePropertiesDatabase
             // 
             lblChargePerDelay.Location = new Point(218, 211);
             lblChargePerDelay.Name = "lblChargePerDelay";
-            lblChargePerDelay.Size = new Size(100, 13);
+            lblChargePerDelay.Size = new Size(92, 13);
             lblChargePerDelay.TabIndex = 75;
             lblChargePerDelay.Text = "Charge/Delay (kg):";
             // 
@@ -1830,7 +1829,7 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtRockName.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtAlias.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtRockType.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)txtInfoSource.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtLocation.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)grpGeology).EndInit();
             grpGeology.ResumeLayout(false);
             grpGeology.PerformLayout();
@@ -1919,7 +1918,7 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.ComboBoxEdit txtRockName;
         private DevExpress.XtraEditors.TextEdit txtAlias;
         private DevExpress.XtraEditors.TextEdit txtRockType;
-        private DevExpress.XtraEditors.ButtonEdit txtInfoSource;
+        private DevExpress.XtraEditors.ButtonEdit txtLocation;
         private DevExpress.XtraEditors.LabelControl lblRockName;
         private DevExpress.XtraEditors.LabelControl lblAlias;
         private DevExpress.XtraEditors.LabelControl lblRockType;

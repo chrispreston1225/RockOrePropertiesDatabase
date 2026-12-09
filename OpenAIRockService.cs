@@ -26,28 +26,7 @@ namespace RockOrePropertiesDatabase
             Timeout = TimeSpan.FromSeconds(60)
         };
 
-        private static readonly string[] DynamicReferenceKeywords =
-        {
-            "dynamic",
-            "seismic",
-            "velocity",
-            "modulus",
-            "elastic",
-            "poisson",
-            "density",
-            "strength",
-            "attenuation",
-            "rock mechanics"
-        };
 
-        private static readonly string[] CuratedDynamicReferenceUrls =
-        {
-            "https://en.wikipedia.org/wiki/Seismic_velocity#Values_for_typical_materials",
-            "https://www.engineeringtoolbox.com/solid-materials-sound-speeds-d_713.html",
-            "https://www.engineeringtoolbox.com/young-modulus-d_417.html",
-            "https://www.engineeringtoolbox.com/poissons-ratio-d_1224.html",
-            "https://www.engineeringtoolbox.com/materials-densitys-d_1652.html"
-        };
 
         public OpenAIRockService(string apiKey)
         {
@@ -234,7 +213,6 @@ namespace RockOrePropertiesDatabase
                 "  \"rockType\": \"IGNEOUS|SEDIMENTARY|METAMORPHIC|ORE\",\n" +
                 "  \"category\": \"HARD|MEDIUM|SOFT\",\n" +
                 "  \"alias\": \"common alternative name\",\n" +
-                "  \"infoSource\": \"https://authoritative-page-with-dynamic-properties-for-this-rock-ore-or-material\",\n" +
                 "  \"pWaveVelocity\": number,   // m/s\n" +
                 "  \"sWaveVelocity\": number,   // m/s\n" +
                 "  \"density\": number,          // kg/m^3\n" +
@@ -248,7 +226,7 @@ namespace RockOrePropertiesDatabase
                 "  \"kIntercept\": number,       // seismic attenuation intercept\n" +
                 "  \"mSlope\": number            // seismic attenuation slope\n" +
                 "}\n" +
-                "Use representative typical values. The infoSource must directly describe dynamic/mechanical properties (for example wave velocities, density, dynamic modulus, or strength) for the requested rock/ore/material. Do not include explanation or markdown.";
+                "Use representative typical values. Do not include explanation or markdown.";
 
             var requestBody = new Dictionary<string, object>
             {
@@ -311,7 +289,6 @@ namespace RockOrePropertiesDatabase
                         Alias = GetString(data, "alias"),
                         RockType = GetString(data, "rockType")?.ToUpperInvariant(),
                         Category = GetString(data, "category")?.ToUpperInvariant(),
-                        InfoSource = GetUrl(data, "infoSource"),
                         PWaveVelocity = MakeRange(GetDouble(data, "pWaveVelocity")),
                         SWaveVelocity = MakeRange(GetDouble(data, "sWaveVelocity")),
                         Density = MakeRange(GetDouble(data, "density")),
@@ -374,203 +351,6 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        /// <summary>
-        /// Finds an authoritative public page describing dynamic/mechanical properties
-        /// for a rock, ore, or mineral name.
-        /// </summary>
-        public async Task<string> GetInformationSourceUrlAsync(string rockName)
-        {
-            if (string.IsNullOrWhiteSpace(rockName))
-                return null;
-
-            List<string> candidates = await GetInformationSourceUrlCandidatesAsync(rockName).ConfigureAwait(false);
-            foreach (string curated in CuratedDynamicReferenceUrls)
-            {
-                if (!candidates.Contains(curated, StringComparer.OrdinalIgnoreCase))
-                    candidates.Add(curated);
-            }
-
-            foreach (string candidate in candidates)
-            {
-                if (await IsDynamicReferenceUrlUsableAsync(candidate).ConfigureAwait(false))
-                    return candidate;
-            }
-
-            return null;
-        }
-
-        private async Task<List<string>> GetInformationSourceUrlCandidatesAsync(string rockName)
-        {
-            string prompt =
-                $"Find the best public web references describing dynamic/mechanical properties of the rock, ore, or mineable engineering material '{rockName}'. " +
-                "Prefer pages that explicitly include dynamic properties such as seismic/wave velocities, elastic moduli, density, attenuation, or strength behavior. " +
-                "Prefer authoritative sources: geological surveys, universities, peer-reviewed publication pages, and recognized rock-mechanics databases. " +
-                "Return only JSON in this exact format: {\"urls\":[\"https://...\",\"https://...\"]}. " +
-                "List up to 5 URLs, best first. Exclude broken/dead links and search-results pages. " +
-                "Do not include explanation or markdown.";
-
-            var requestBody = new Dictionary<string, object>
-            {
-                ["model"] = Model,
-                ["temperature"] = 0,
-                ["messages"] = new object[]
-                {
-                    new Dictionary<string, string>
-                    {
-                        ["role"] = "system",
-                        ["content"] = "You are a geology reference librarian. Return only valid structured JSON."
-                    },
-                    new Dictionary<string, string>
-                    {
-                        ["role"] = "user",
-                        ["content"] = prompt
-                    }
-                }
-            };
-
-            using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
-            {
-                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _apiKey);
-                request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
-
-                HttpResponseMessage response = await httpClient.SendAsync(request).ConfigureAwait(false);
-                string responseText = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    throw new Exception(
-                        $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
-                }
-
-                string content = ExtractMessageContent(responseText);
-                if (string.IsNullOrWhiteSpace(content))
-                    return new List<string>();
-
-                content = StripCodeFences(content);
-
-                try
-                {
-                    using (var doc = JsonDocument.Parse(content))
-                    {
-                        var urls = new List<string>();
-                        JsonElement root = doc.RootElement;
-
-                        if (root.ValueKind == JsonValueKind.Object)
-                        {
-                            string single = GetUrl(root, "url");
-                            if (!string.IsNullOrWhiteSpace(single))
-                                urls.Add(single);
-
-                            if (root.TryGetProperty("urls", out JsonElement urlArray) &&
-                                urlArray.ValueKind == JsonValueKind.Array)
-                            {
-                                foreach (JsonElement element in urlArray.EnumerateArray())
-                                {
-                                    string candidate = element.ValueKind == JsonValueKind.String
-                                        ? NormalizeUrl(element.GetString())
-                                        : NormalizeUrl(element.ToString());
-
-                                    if (!string.IsNullOrWhiteSpace(candidate) &&
-                                        !urls.Contains(candidate, StringComparer.OrdinalIgnoreCase))
-                                    {
-                                        urls.Add(candidate);
-                                    }
-                                }
-                            }
-                        }
-
-                        return urls;
-                    }
-                }
-                catch (JsonException)
-                {
-                    return new List<string>();
-                }
-            }
-        }
-
-        private static bool IsDeprecatedReferenceUrl(string url)
-        {
-            if (string.IsNullOrWhiteSpace(url))
-                return true;
-
-            return url.IndexOf("pubs.usgs.gov/pp/1802/report.pdf", StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        private async Task<bool> IsDynamicReferenceUrlUsableAsync(string url)
-        {
-            string normalized = NormalizeUrl(url);
-            if (string.IsNullOrWhiteSpace(normalized) || IsDeprecatedReferenceUrl(normalized))
-                return false;
-
-            Uri uri;
-            if (!Uri.TryCreate(normalized, UriKind.Absolute, out uri) ||
-                (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            {
-                return false;
-            }
-
-            try
-            {
-                using (var headRequest = new HttpRequestMessage(HttpMethod.Head, uri))
-                using (HttpResponseMessage headResponse = await httpClient.SendAsync(headRequest).ConfigureAwait(false))
-                {
-                    if (headResponse.IsSuccessStatusCode && headResponse.StatusCode != System.Net.HttpStatusCode.NotFound)
-                    {
-                        return true;
-                    }
-                }
-
-                using (var getRequest = new HttpRequestMessage(HttpMethod.Get, uri))
-                using (HttpResponseMessage getResponse = await httpClient.SendAsync(getRequest).ConfigureAwait(false))
-                {
-                    if (!getResponse.IsSuccessStatusCode || getResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
-                        return false;
-
-                    string mediaType = getResponse.Content?.Headers?.ContentType?.MediaType ?? string.Empty;
-                    bool isPdf = mediaType.IndexOf("pdf", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                 normalized.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
-
-                    if (isPdf)
-                        return true;
-
-                    if (mediaType.IndexOf("html", StringComparison.OrdinalIgnoreCase) < 0 &&
-                        mediaType.IndexOf("text", StringComparison.OrdinalIgnoreCase) < 0)
-                    {
-                        return false;
-                    }
-
-                    string body = await getResponse.Content.ReadAsStringAsync().ConfigureAwait(false);
-                    if (string.IsNullOrWhiteSpace(body))
-                        return false;
-
-                    string lower = body.ToLowerInvariant();
-                    return DynamicReferenceKeywords.Any(keyword => lower.Contains(keyword));
-                }
-            }
-            catch (HttpRequestException)
-            {
-                return false;
-            }
-            catch (TaskCanceledException)
-            {
-                return false;
-            }
-        }
-
-        private static string NormalizeUrl(string url)
-        {
-            if (string.IsNullOrWhiteSpace(url))
-                return null;
-
-            if (Uri.TryCreate(url.Trim(), UriKind.Absolute, out Uri uri) &&
-                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-            {
-                return uri.AbsoluteUri;
-            }
-
-            return null;
-        }
 
         private static Range MakeRange(double? value)
         {
@@ -579,18 +359,6 @@ namespace RockOrePropertiesDatabase
 
             double v = value.Value;
             return new Range { Min = v, Max = v, Typical = v };
-        }
-
-        private static string GetUrl(JsonElement data, string key)
-        {
-            string value = GetString(data, key);
-            if (Uri.TryCreate(value, UriKind.Absolute, out Uri uri) &&
-                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-            {
-                return uri.AbsoluteUri;
-            }
-
-            return null;
         }
 
         private static string GetString(JsonElement data, string key)

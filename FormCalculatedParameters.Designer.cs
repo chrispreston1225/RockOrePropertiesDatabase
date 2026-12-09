@@ -154,7 +154,6 @@ namespace RockOrePropertiesDatabase
             txtInfoSource.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
             txtInfoSource.Size = new System.Drawing.Size(647, 20);
             txtInfoSource.TabIndex = 3;
-            txtInfoSource.ButtonClick += txtInfoSource_ButtonClick;
             // 
             // btnClose
             // 

@@ -25,9 +25,7 @@ namespace RockOrePropertiesDatabase
         private bool unsavedChangesDirty = false;
         private BindingList<ResultRow> resultsData;
         private RockPropertiesDatabase rockPropsDb;
-        private readonly Dictionary<string, string> informationSourceCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<Control, Color> originalTextEntryBackColors = new Dictionary<Control, Color>();
-        private int informationSourceLookupVersion;
         private string[] aiExplosiveTradeNames = Array.Empty<string>();
 
         private string previousYoungsModulus = string.Empty;
@@ -56,7 +54,6 @@ namespace RockOrePropertiesDatabase
 
             InitializeResultsData();
             dbHelper = new DatabaseHelper();
-            ShowExplosiveCatalogSyncSummary();
             ApplyDateLabelsToExistingDatabaseRecordNames();
             rockPropsDb = new RockPropertiesDatabase();
             PopulateRockNameComboBox();
@@ -537,32 +534,6 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        private void ShowExplosiveCatalogSyncSummary()
-        {
-            var summary = dbHelper?.LastExplosiveCatalogSyncSummary;
-            if (summary == null)
-                return;
-
-            if (!summary.SourceDatabaseFound)
-                return;
-
-            if (!string.IsNullOrWhiteSpace(summary.ErrorMessage))
-            {
-                MessageBox.Show(
-                    "Explosives catalog sync completed with an error.\n\n" +
-                    $"Error: {summary.ErrorMessage}",
-                    "Explosives Catalog Sync",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-                return;
-            }
-
-            using (var syncDialog = new ExplosiveSyncDialog(summary))
-            {
-                syncDialog.ShowDialog(this);
-            }
-        }
-
         /// <summary>
         /// Populates the Rock/Ore Name combobox with all rock and ore types.
         /// The list is retrieved from the OpenAI API; if the call fails, it falls
@@ -578,11 +549,17 @@ namespace RockOrePropertiesDatabase
             var rockNames = GetLocalRockNames();
             SetRockNameItems(rockNames);
 
-            // Then try to enrich the list from OpenAI without blocking the UI thread.
+            ShowProgressBar();
+            SetProgress(15);
+
             try
             {
+                SetProgress(35);
                 var service = CreateOpenAIRockService();
+                SetProgress(60);
+
                 List<string> aiNames = await service.GetRockAndOreTypesAsync().ConfigureAwait(true);
+                SetProgress(85);
 
                 if (aiNames != null && aiNames.Count > 0)
                 {
@@ -595,11 +572,18 @@ namespace RockOrePropertiesDatabase
 
                     SetRockNameItems(merged);
                 }
+
+                SetProgress(100);
             }
             catch (Exception ex)
             {
                 // Non-fatal: the local database list is already loaded.
                 System.Diagnostics.Debug.WriteLine($"=== OpenAI rock type fetch failed: {ex.Message} ===");
+                SetProgress(100);
+            }
+            finally
+            {
+                HideProgressBar();
             }
         }
 
@@ -767,7 +751,7 @@ namespace RockOrePropertiesDatabase
                 MSlope = txtmSlope.Text
             };
 
-            using (FormCalculatedParameters resultsForm = new FormCalculatedParameters(rows, txtInfoSource.Text, selectedRock, inputValues, txtRockName.Text))
+            using (FormCalculatedParameters resultsForm = new FormCalculatedParameters(rows, txtLocation.Text, selectedRock, inputValues, txtRockName.Text))
             {
                 resultsForm.ShowDialog(this);
             }
@@ -850,7 +834,7 @@ namespace RockOrePropertiesDatabase
             AddDataRow("  Rock/Ore Name:", ValueOrNA(txtRockName.Text), "");
             AddDataRow("  Alias:", ValueOrNA(txtAlias.Text), "");
             AddDataRow("  Rock/Ore Type:", ValueOrNA(txtRockType.Text), "");
-            AddDataRow("  Information Source:", ValueOrNA(txtInfoSource.Text), "");
+            AddDataRow("  Information Source:", ValueOrNA(txtLocation.Text), "");
             AddHeaderRow("GEOLOGY AND STRUCTURE", Color.DarkBlue, 8.25F);
             AddDataRow("  Geology Density:", ValueOrNA(txtGeologyDensity.Text), "kg/m³");
             AddDataRow("  RMR:", ValueOrNA(txtRMR.Text), "");
@@ -1039,7 +1023,7 @@ namespace RockOrePropertiesDatabase
             if (!string.IsNullOrWhiteSpace(txtRockName.Text) ||
                 !string.IsNullOrWhiteSpace(txtAlias.Text) ||
                 !string.IsNullOrWhiteSpace(txtRockType.Text) ||
-                !string.IsNullOrWhiteSpace(txtInfoSource.Text))
+                !string.IsNullOrWhiteSpace(txtLocation.Text))
             {
                 return true;
             }
@@ -2598,7 +2582,7 @@ namespace RockOrePropertiesDatabase
             txtRockName.RightToLeft = RightToLeft.No;
             txtAlias.RightToLeft = RightToLeft.No;
             txtRockType.RightToLeft = RightToLeft.No;
-            txtInfoSource.RightToLeft = RightToLeft.No;
+            txtLocation.RightToLeft = RightToLeft.No;
 
             AttachUserEditTracking(this);
         }
@@ -2808,7 +2792,7 @@ namespace RockOrePropertiesDatabase
                         baselineRecord.DateModified = currentRecord?.DateModified ?? DateTime.MinValue;
 
                         if (currentRecord != null)
-                            _ = PopulateInformationSourceAsync(currentRecord.RockName, currentRecord.InfoSource);
+                            txtLocation.Text = currentRecord.InfoSource ?? string.Empty;
                     }
                 }
                 catch (Exception ex)
@@ -3663,11 +3647,11 @@ namespace RockOrePropertiesDatabase
                 txtRockType.Font = new Font(txtRockType.Font, FontStyle.Bold);
             }
 
-            if (!string.Equals((txtInfoSource.Text ?? "").Trim(), (recordToCompare.InfoSource ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals((txtLocation.Text ?? "").Trim(), (recordToCompare.InfoSource ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 changedFields.Add("Information Source");
-                txtInfoSource.ForeColor = Color.Red;
-                txtInfoSource.Font = new Font(txtInfoSource.Font, FontStyle.Bold);
+                txtLocation.ForeColor = Color.Red;
+                txtLocation.Font = new Font(txtLocation.Font, FontStyle.Bold);
             }
 
             // Check Geology and Structure
@@ -4452,8 +4436,8 @@ namespace RockOrePropertiesDatabase
             txtAlias.Font = regularFont;
             txtRockType.ForeColor = Color.Black;
             txtRockType.Font = regularFont;
-            txtInfoSource.ForeColor = Color.Black;
-            txtInfoSource.Font = regularFont;
+            txtLocation.ForeColor = Color.Black;
+            txtLocation.Font = regularFont;
 
             // Geology and Structure
             txtGeologyDensity.ForeColor = Color.Black;
@@ -4606,7 +4590,7 @@ namespace RockOrePropertiesDatabase
                     txtRockName.Text = currentRecord.RockName ?? "";
                     txtAlias.Text = currentRecord.Alias ?? "";
                     txtRockType.Text = currentRecord.RockType ?? "";
-                    txtInfoSource.Text = string.IsNullOrWhiteSpace(currentRecord.InfoSource)
+                    txtLocation.Text = string.IsNullOrWhiteSpace(currentRecord.InfoSource)
                         ? ""
                         : currentRecord.InfoSource.Trim().ToUpperInvariant();
 
@@ -4686,9 +4670,9 @@ namespace RockOrePropertiesDatabase
                 RockName = string.IsNullOrWhiteSpace(txtRockName.Text) ? null : txtRockName.Text,
                 Alias = string.IsNullOrWhiteSpace(txtAlias.Text) ? null : txtAlias.Text,
                 RockType = string.IsNullOrWhiteSpace(txtRockType.Text) ? null : txtRockType.Text,
-                InfoSource = string.IsNullOrWhiteSpace(txtInfoSource.Text)
+                InfoSource = string.IsNullOrWhiteSpace(txtLocation.Text)
                     ? null
-                    : txtInfoSource.Text.Trim().ToUpperInvariant(),
+                    : txtLocation.Text.Trim().ToUpperInvariant(),
 
                 // Geology and Structure
                 GeologyDensity = double.TryParse(txtGeologyDensity.Text, out double gd) ? gd : (double?)null,
@@ -4760,7 +4744,7 @@ namespace RockOrePropertiesDatabase
             txtRockName.Clear();
             txtAlias.Clear();
             txtRockType.Clear();
-            txtInfoSource.Clear();
+            txtLocation.Clear();
 
             // Geology and Structure
             txtGeologyDensity.Clear();
@@ -6859,22 +6843,23 @@ namespace RockOrePropertiesDatabase
                             // Show success message
                             SetProgress(100);
                             HideProgressBar();
-                            MessageBox.Show(
-                                $"Properties loaded for {selectedRock.RockName}\n\n" +
-                                $"Range: {effectiveRange}\n" +
-                                $"Bulk Density: {density:F2} kg/m³\n" +
-                                $"Young's Modulus: {youngsModulus:F2} GPa\n" +
-                                $"Poisson's Ratio: {poissonsRatio:F4}\n" +
-                                $"P-Wave Velocity: {pWaveVel:F2} m/s\n" +
-                                $"S-Wave Velocity: {sWaveVel:F2} m/s\n" +
-                                $"RMR: {rmr:F0}\n" +
-                                $"RQD: {rqd:F0}\n" +
-                                $"JRC: {jrc:F0}\n" +
-                                $"K Intercept: {kIntercept:F1}\n" +
-                                $"m Slope: {mSlope:F2}",
-                                "Properties Loaded",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Information);
+                            using (var loadedDialog = new PropertiesLoadedDialog(
+                                selectedRock.RockName,
+                                effectiveRange,
+                                density,
+                                youngsModulus,
+                                poissonsRatio,
+                                pWaveVel,
+                                sWaveVel,
+                                rmr,
+                                rqd,
+                                jrc,
+                                kIntercept,
+                                mSlope))
+                            {
+                                loadedDialog.Owner = this;
+                                loadedDialog.ShowDialog(this);
+                            }
 
                             if (isNewRecordEntryMode)
                             {
@@ -7566,150 +7551,6 @@ namespace RockOrePropertiesDatabase
             return new OpenAIRockService(apiKey);
         }
 
-        private async void txtInfoSource_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
-        {
-            string rockName = txtRockName?.Text?.Trim() ?? string.Empty;
-
-            if (string.IsNullOrWhiteSpace(rockName))
-            {
-                MessageBox.Show(
-                    "Enter or select a Rock/Ore Name before searching for the data source.",
-                    "Rock/Ore Name Required",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-                txtRockName?.Focus();
-                return;
-            }
-
-            ShowProgressBar();
-            SetProgress(25);
-
-            try
-            {
-                OpenAIRockService service = CreateOpenAIRockService();
-                SetProgress(50);
-
-                string sourceUrl = await service
-                    .GetInformationSourceUrlAsync(rockName)
-                    .ConfigureAwait(true);
-
-                SetProgress(85);
-
-                if (string.IsNullOrWhiteSpace(sourceUrl))
-                {
-                    throw new InvalidOperationException("OpenAI did not return a valid authoritative reference URL.");
-                }
-
-                bool previousLoadingState = isLoadingRecord;
-                isLoadingRecord = true;
-                txtInfoSource.Text = sourceUrl.ToUpperInvariant();
-                isLoadingRecord = previousLoadingState;
-
-                informationSourceCache[rockName] = sourceUrl;
-                if (currentRecord != null)
-                    currentRecord.InfoSource = sourceUrl;
-                if (baselineRecord != null)
-                    baselineRecord.InfoSource = sourceUrl;
-
-                SetProgress(100);
-                HideProgressBar();
-
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sourceUrl)
-                {
-                    UseShellExecute = true
-                });
-            }
-            catch (Exception ex)
-            {
-                HideProgressBar();
-                MessageBox.Show(
-                    $"OpenAI could not find an authoritative dynamic-properties reference for '{rockName}'.\n\n{ex.Message}",
-                    "Information Source Search",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
-        }
-
-        private async Task PopulateInformationSourceAsync(string rockName, string existingUrl = null)
-        {
-            if (string.IsNullOrWhiteSpace(rockName))
-                return;
-
-            int lookupVersion = ++informationSourceLookupVersion;
-            string sourceUrl = existingUrl;
-
-            if (Uri.TryCreate(sourceUrl, UriKind.Absolute, out Uri existingUri) &&
-                (existingUri.Scheme == Uri.UriSchemeHttp || existingUri.Scheme == Uri.UriSchemeHttps) &&
-                !IsDeprecatedInformationSourceUrl(existingUri.AbsoluteUri))
-            {
-                sourceUrl = existingUri.AbsoluteUri;
-            }
-            else if (informationSourceCache.TryGetValue(rockName, out string cachedUrl) &&
-                !IsDeprecatedInformationSourceUrl(cachedUrl))
-            {
-                sourceUrl = cachedUrl;
-            }
-            else
-            {
-                txtInfoSource.Clear();
-                try
-                {
-                    sourceUrl = await CreateOpenAIRockService()
-                        .GetInformationSourceUrlAsync(rockName)
-                        .ConfigureAwait(true);
-
-                    if (string.IsNullOrWhiteSpace(sourceUrl))
-                        throw new InvalidOperationException("OpenAI did not return a valid HTTP or HTTPS page URL.");
-
-                    informationSourceCache[rockName] = sourceUrl;
-                    RockPropertyData rock = rockPropsDb.GetByName(rockName);
-                    if (rock != null)
-                        rock.InfoSource = sourceUrl;
-                    if (baselineRecord != null)
-                        baselineRecord.InfoSource = sourceUrl;
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"=== OpenAI source lookup failed for '{rockName}': {ex.Message} ===");
-                    if (lookupVersion == informationSourceLookupVersion &&
-                        string.Equals(txtRockName.Text?.Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageBox.Show(
-                            $"OpenAI could not find a dynamic-properties information page for {rockName}.\n\n{ex.Message}",
-                            "Information Source Lookup",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
-                    }
-                    return;
-                }
-            }
-
-            if (lookupVersion == informationSourceLookupVersion &&
-                string.Equals(txtRockName.Text?.Trim(), rockName.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                bool previousLoadingState = isLoadingRecord;
-                isLoadingRecord = true;
-                txtInfoSource.Text = string.IsNullOrWhiteSpace(sourceUrl)
-                    ? string.Empty
-                    : sourceUrl.ToUpperInvariant();
-                isLoadingRecord = previousLoadingState;
-
-                if (currentRecord != null)
-                    currentRecord.InfoSource = sourceUrl;
-                if (baselineRecord != null)
-                    baselineRecord.InfoSource = sourceUrl;
-                if (baselineRecord != null)
-                    baselineRecord.InfoSource = sourceUrl;
-            }
-        }
-
-        private static bool IsDeprecatedInformationSourceUrl(string sourceUrl)
-        {
-            if (string.IsNullOrWhiteSpace(sourceUrl))
-                return false;
-
-            return sourceUrl.IndexOf("pubs.usgs.gov/pp/1802/report.pdf", StringComparison.OrdinalIgnoreCase) >= 0;
-        }
 
         /// <summary>
         /// Populates all rock/ore property fields from the supplied <see cref="RockPropertyData"/>
@@ -7727,8 +7568,6 @@ namespace RockOrePropertiesDatabase
 
             if (!string.IsNullOrWhiteSpace(rock.Alias))
                 txtAlias.Text = rock.Alias;
-
-            _ = PopulateInformationSourceAsync(rock.RockName, rock.InfoSource);
 
             double pWaveVel = GetValueByRange(rock.PWaveVelocity, range);
             double sWaveVel = GetValueByRange(rock.SWaveVelocity, range);
