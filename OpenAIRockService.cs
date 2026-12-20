@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Globalization;
 
@@ -86,6 +87,57 @@ namespace RockOrePropertiesDatabase
                 }
 
                 return ParseRockTypes(responseText);
+            }
+        }
+
+        /// <summary>
+        /// Requests a comprehensive catalog of rock/ore names with properties.
+        /// Returns a list suitable for pre-loading the selection database.
+        /// </summary>
+        public async Task<List<RockPropertyData>> GetRockAndOreCatalogAsync(CancellationToken cancellationToken = default)
+        {
+            const string prompt =
+                "Provide a comprehensive catalog of common mining and engineering-geology materials " +
+                "including rocks, ores, and mineable minerals. " +
+                "Respond ONLY with JSON in this exact format: " +
+                "{\"items\":[{\"rockName\":\"NAME\",\"alias\":\"ALIAS\",\"rockType\":\"IGNEOUS|SEDIMENTARY|METAMORPHIC|ORE\",\"category\":\"HARD|MEDIUM|SOFT\",\"pWaveVelocity\":number,\"sWaveVelocity\":number,\"density\":number,\"staticTensile\":number,\"staticCompressive\":number,\"dynamicTensile\":number,\"dynamicCompressive\":number,\"rmr\":number,\"rqd\":number,\"jrc\":number,\"kIntercept\":number,\"mSlope\":number}]}. " +
+                "Use upper-case rockName values and numeric SI values only. If unknown, use 0. " +
+                "Do not include explanations, markdown, or extra keys.";
+
+            var requestBody = new Dictionary<string, object>
+            {
+                ["model"] = Model,
+                ["temperature"] = 0.2,
+                ["messages"] = new object[]
+                {
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "system",
+                        ["content"] = "You are a geology and rock mechanics expert that returns concise, structured JSON data."
+                    },
+                    new Dictionary<string, string>
+                    {
+                        ["role"] = "user",
+                        ["content"] = prompt
+                    }
+                }
+            };
+
+            using (var request = new HttpRequestMessage(HttpMethod.Post, ApiUrl))
+            {
+                request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + _apiKey);
+                request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                string responseText = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        $"OpenAI API request failed ({(int)response.StatusCode} {response.StatusCode}): {responseText}");
+                }
+
+                return ParseRockCatalog(responseText);
             }
         }
 
@@ -265,6 +317,79 @@ namespace RockOrePropertiesDatabase
 
                 return ParseRockProperties(rockName, responseText);
             }
+        }
+
+        private static List<RockPropertyData> ParseRockCatalog(string responseText)
+        {
+            string content = ExtractMessageContent(responseText);
+            if (string.IsNullOrWhiteSpace(content))
+                return new List<RockPropertyData>();
+
+            content = StripCodeFences(content);
+            var catalog = new List<RockPropertyData>();
+
+            try
+            {
+                using (var doc = JsonDocument.Parse(content))
+                {
+                    if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+                        !doc.RootElement.TryGetProperty("items", out JsonElement items) ||
+                        items.ValueKind != JsonValueKind.Array)
+                    {
+                        return catalog;
+                    }
+
+                    foreach (JsonElement item in items.EnumerateArray())
+                    {
+                        if (item.ValueKind != JsonValueKind.Object)
+                            continue;
+
+                        string rockName = GetString(item, "rockName");
+                        if (string.IsNullOrWhiteSpace(rockName))
+                            continue;
+
+                        string normalizedName = rockName.Trim().ToUpperInvariant();
+                        var rock = new RockPropertyData
+                        {
+                            RockName = normalizedName,
+                            Alias = GetString(item, "alias"),
+                            RockType = GetString(item, "rockType")?.ToUpperInvariant(),
+                            Category = GetString(item, "category")?.ToUpperInvariant(),
+                            PWaveVelocity = MakeRange(GetDouble(item, "pWaveVelocity")),
+                            SWaveVelocity = MakeRange(GetDouble(item, "sWaveVelocity")),
+                            Density = MakeRange(GetDouble(item, "density")),
+                            StaticTensile = MakeRange(GetDouble(item, "staticTensile")),
+                            StaticCompressive = MakeRange(GetDouble(item, "staticCompressive")),
+                            DynamicTensile = MakeRange(GetDouble(item, "dynamicTensile")),
+                            DynamicCompressive = MakeRange(GetDouble(item, "dynamicCompressive")),
+                            RMR = MakeRange(GetDouble(item, "rmr")),
+                            RQD = MakeRange(GetDouble(item, "rqd")),
+                            JRC = MakeRange(GetDouble(item, "jrc")),
+                            KIntercept = MakeRange(GetDouble(item, "kIntercept")),
+                            MSlope = MakeRange(GetDouble(item, "mSlope"))
+                        };
+
+                        if (string.IsNullOrWhiteSpace(rock.RockType))
+                            rock.RockType = "ORE";
+
+                        if (string.IsNullOrWhiteSpace(rock.Category))
+                            rock.Category = "MEDIUM";
+
+                        catalog.Add(rock);
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                return catalog;
+            }
+
+            return catalog
+                .Where(rock => !string.IsNullOrWhiteSpace(rock.RockName))
+                .GroupBy(rock => rock.RockName.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
+                .OrderBy(rock => rock.RockName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         private static RockPropertyData ParseRockProperties(string rockName, string responseText)

@@ -10,7 +10,14 @@ namespace RockOrePropertiesDatabase
         public string RockName { get; set; }
         public string Alias { get; set; }
         public string RockType { get; set; }
+        public string RelativeStrength { get; set; }
+        public string Region
+        {
+            get => InfoSource;
+            set => InfoSource = value;
+        }
         public string InfoSource { get; set; }
+        public string Country { get; set; }
         
         // Geology and Structure
         public double? GeologyDensity { get; set; }

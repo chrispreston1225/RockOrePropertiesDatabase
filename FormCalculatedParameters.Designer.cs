@@ -7,8 +7,8 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.GroupControl grpCalculatedParameters;
         private DevExpress.XtraEditors.LabelControl lblRockOreName;
         private DevExpress.XtraEditors.ButtonEdit txtRockOreName;
-        private DevExpress.XtraEditors.LabelControl lblInfoSource;
-        private DevExpress.XtraEditors.ButtonEdit txtInfoSource;
+        private DevExpress.XtraEditors.LabelControl lblRegion;
+        private DevExpress.XtraEditors.TextEdit txtRegion;
         private System.Windows.Forms.Button btnClose;
 
         protected override void Dispose(bool disposing)
@@ -29,14 +29,14 @@ namespace RockOrePropertiesDatabase
             grpCalculatedParameters = new DevExpress.XtraEditors.GroupControl();
             lblRockOreName = new DevExpress.XtraEditors.LabelControl();
             txtRockOreName = new DevExpress.XtraEditors.ButtonEdit();
-            lblInfoSource = new DevExpress.XtraEditors.LabelControl();
-            txtInfoSource = new DevExpress.XtraEditors.ButtonEdit();
+            lblRegion = new DevExpress.XtraEditors.LabelControl();
+            txtRegion = new DevExpress.XtraEditors.TextEdit();
             btnClose = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)gridCalculatedParameters).BeginInit();
             ((System.ComponentModel.ISupportInitialize)grpCalculatedParameters).BeginInit();
             grpCalculatedParameters.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txtRockOreName.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)txtInfoSource.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtRegion.Properties).BeginInit();
             SuspendLayout();
             // 
             // gridCalculatedParameters
@@ -45,8 +45,8 @@ namespace RockOrePropertiesDatabase
             dataGridViewCellStyle1.BackColor = System.Drawing.Color.Gainsboro;
             dataGridViewCellStyle1.Font = new System.Drawing.Font("Tahoma", 8.25F);
             dataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.DodgerBlue;
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.Gainsboro;
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Black;
             dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
             gridCalculatedParameters.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             gridCalculatedParameters.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3 });
@@ -54,7 +54,7 @@ namespace RockOrePropertiesDatabase
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Tahoma", 8.25F);
             dataGridViewCellStyle2.ForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.White;
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             gridCalculatedParameters.DefaultCellStyle = dataGridViewCellStyle2;
@@ -128,32 +128,31 @@ namespace RockOrePropertiesDatabase
             txtRockOreName.ButtonClick += txtRockOreName_ButtonClick;
             txtRockOreName.KeyDown += txtRockOreName_KeyDown;
             // 
-            // lblInfoSource
+            // lblRegion
             // 
-            lblInfoSource.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            lblInfoSource.Appearance.ForeColor = System.Drawing.Color.Black;
-            lblInfoSource.Appearance.Options.UseFont = true;
-            lblInfoSource.Appearance.Options.UseForeColor = true;
-            lblInfoSource.Location = new System.Drawing.Point(12, 41);
-            lblInfoSource.Name = "lblInfoSource";
-            lblInfoSource.Size = new System.Drawing.Size(25, 13);
-            lblInfoSource.TabIndex = 2;
-            lblInfoSource.Text = "URL:";
+            lblRegion.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            lblRegion.Appearance.ForeColor = System.Drawing.Color.Black;
+            lblRegion.Appearance.Options.UseFont = true;
+            lblRegion.Appearance.Options.UseForeColor = true;
+            lblRegion.Location = new System.Drawing.Point(12, 41);
+            lblRegion.Name = "lblRegion";
+            lblRegion.Size = new System.Drawing.Size(42, 13);
+            lblRegion.TabIndex = 2;
+            lblRegion.Text = "Region:";
             // 
-            // txtInfoSource
+            // txtRegion
             // 
-            txtInfoSource.Location = new System.Drawing.Point(42, 38);
-            txtInfoSource.Name = "txtInfoSource";
-            txtInfoSource.Properties.Appearance.BackColor = System.Drawing.Color.White;
-            txtInfoSource.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
-            txtInfoSource.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
-            txtInfoSource.Properties.Appearance.Options.UseBackColor = true;
-            txtInfoSource.Properties.Appearance.Options.UseFont = true;
-            txtInfoSource.Properties.Appearance.Options.UseForeColor = true;
-            txtInfoSource.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton() });
-            txtInfoSource.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-            txtInfoSource.Size = new System.Drawing.Size(647, 20);
-            txtInfoSource.TabIndex = 3;
+            txtRegion.Location = new System.Drawing.Point(64, 38);
+            txtRegion.Name = "txtRegion";
+            txtRegion.Properties.Appearance.BackColor = System.Drawing.Color.White;
+            txtRegion.Properties.Appearance.Font = new System.Drawing.Font("Tahoma", 8F);
+            txtRegion.Properties.Appearance.ForeColor = System.Drawing.Color.Black;
+            txtRegion.Properties.Appearance.Options.UseBackColor = true;
+            txtRegion.Properties.Appearance.Options.UseFont = true;
+            txtRegion.Properties.Appearance.Options.UseForeColor = true;
+            txtRegion.Properties.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+            txtRegion.Size = new System.Drawing.Size(625, 20);
+            txtRegion.TabIndex = 3;
             // 
             // btnClose
             // 
@@ -174,8 +173,8 @@ namespace RockOrePropertiesDatabase
             ClientSize = new System.Drawing.Size(701, 577);
             Controls.Add(lblRockOreName);
             Controls.Add(txtRockOreName);
-            Controls.Add(lblInfoSource);
-            Controls.Add(txtInfoSource);
+            Controls.Add(lblRegion);
+            Controls.Add(txtRegion);
             Controls.Add(grpCalculatedParameters);
             Controls.Add(btnClose);
             MinimumSize = new System.Drawing.Size(500, 400);
@@ -186,7 +185,7 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)grpCalculatedParameters).EndInit();
             grpCalculatedParameters.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)txtRockOreName.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)txtInfoSource.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtRegion.Properties).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }

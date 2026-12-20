@@ -105,8 +105,10 @@ namespace RockOrePropertiesDatabase
             });
 
             dgvProperties.ColumnHeadersDefaultCellStyle.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
-            dgvProperties.ColumnHeadersDefaultCellStyle.BackColor = Color.LightBlue;
+            dgvProperties.ColumnHeadersDefaultCellStyle.BackColor = Color.Gainsboro;
             dgvProperties.DefaultCellStyle.Font = new Font("Tahoma", 8.25F);
+            dgvProperties.DefaultCellStyle.SelectionBackColor = Color.White;
+            dgvProperties.DefaultCellStyle.SelectionForeColor = Color.Black;
         }
 
         private void LoadFilters()
@@ -261,15 +263,12 @@ namespace RockOrePropertiesDatabase
             if (e.Index < 0)
                 return;
 
-            e.DrawBackground();
+            e.Graphics.FillRectangle(Brushes.White, e.Bounds);
 
             string text = lstExplosives.Items[e.Index].ToString();
-            Brush brush = ((e.State & DrawItemState.Selected) == DrawItemState.Selected)
-                ? SystemBrushes.HighlightText
-                : SystemBrushes.ControlText;
+            Brush brush = SystemBrushes.ControlText;
 
             e.Graphics.DrawString(text, e.Font, brush, e.Bounds.Left + 2, e.Bounds.Top + 2);
-            e.DrawFocusRectangle();
         }
     }
 }

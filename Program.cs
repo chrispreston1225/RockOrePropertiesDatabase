@@ -16,6 +16,7 @@ namespace RockOrePropertiesDatabase
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            StartupOreSearchBootstrap.RunBeforeMainForm();
             Application.Run(new Form1());
         }
     }

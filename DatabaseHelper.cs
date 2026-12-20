@@ -173,7 +173,9 @@ namespace RockOrePropertiesDatabase
                         RockName TEXT,
                         Alias TEXT,
                         RockType TEXT,
+                        RelativeStrength TEXT,
                         InfoSource TEXT,
+                        Country TEXT,
                         GeologyDensity REAL,
                         RMR REAL,
                         RQD REAL,
@@ -248,6 +250,8 @@ namespace RockOrePropertiesDatabase
                 bool hasExplosiveImpedance = false;
                 bool hasKIntercept = false;
                 bool hasMSlope = false;
+                bool hasRelativeStrength = false;
+                bool hasCountry = false;
 
                 using (SQLiteCommand cmd = new SQLiteCommand(checkColumnQuery, conn))
                 using (SQLiteDataReader reader = cmd.ExecuteReader())
@@ -293,6 +297,10 @@ namespace RockOrePropertiesDatabase
                             hasKIntercept = true;
                         if (columnName == "MSlope")
                             hasMSlope = true;
+                        if (columnName == "RelativeStrength")
+                            hasRelativeStrength = true;
+                        if (columnName == "Country")
+                            hasCountry = true;
                     }
                 }
 
@@ -365,6 +373,10 @@ namespace RockOrePropertiesDatabase
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN KIntercept REAL", conn)) cmd.ExecuteNonQuery();
                 if (!hasMSlope)
                     using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN MSlope REAL", conn)) cmd.ExecuteNonQuery();
+                if (!hasRelativeStrength)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN RelativeStrength TEXT", conn)) cmd.ExecuteNonQuery();
+                if (!hasCountry)
+                    using (SQLiteCommand cmd = new SQLiteCommand("ALTER TABLE RockData ADD COLUMN Country TEXT", conn)) cmd.ExecuteNonQuery();
             }
             catch (Exception)
             {
@@ -614,7 +626,7 @@ namespace RockOrePropertiesDatabase
                 conn.Open();
                 string query = @"
                     INSERT INTO RockData (
-                        RockName, Alias, RockType, InfoSource,
+                        RockName, Alias, RockType, RelativeStrength, InfoSource, Country,
                         GeologyDensity, RMR, RQD, SpecificDensity, JRC, WeightStrength, BulkStrength,
                         Distance, ExplosiveName, ExplosiveWeight, Diameter, Length, LDRatio,
                         TotalQ, TotalMass, DetonationVelocity, DetonationPressure, GasPressure,
@@ -626,7 +638,7 @@ namespace RockOrePropertiesDatabase
                         DynamicCompressive, InSituTensile, InSituCompressive,
                         DateCreated, DateModified
                     ) VALUES (
-                        @RockName, @Alias, @RockType, @InfoSource,
+                        @RockName, @Alias, @RockType, @RelativeStrength, @InfoSource, @Country,
                         @GeologyDensity, @RMR, @RQD, @SpecificDensity, @JRC, @WeightStrength, @BulkStrength,
                         @Distance, @ExplosiveName, @ExplosiveWeight, @Diameter, @Length, @LDRatio,
                         @TotalQ, @TotalMass, @DetonationVelocity, @DetonationPressure, @GasPressure,
@@ -658,7 +670,7 @@ namespace RockOrePropertiesDatabase
                 conn.Open();
                 string query = @"
                     UPDATE RockData SET
-                        RockName = @RockName, Alias = @Alias, RockType = @RockType, InfoSource = @InfoSource,
+                        RockName = @RockName, Alias = @Alias, RockType = @RockType, RelativeStrength = @RelativeStrength, InfoSource = @InfoSource, Country = @Country,
                         GeologyDensity = @GeologyDensity, RMR = @RMR, RQD = @RQD, 
                         SpecificDensity = @SpecificDensity, JRC = @JRC, WeightStrength = @WeightStrength, BulkStrength = @BulkStrength,
                         Distance = @Distance, ExplosiveName = @ExplosiveName, ExplosiveWeight = @ExplosiveWeight,
@@ -836,7 +848,9 @@ namespace RockOrePropertiesDatabase
             cmd.Parameters.AddWithValue("@RockName", data.RockName ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@Alias", data.Alias ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@RockType", data.RockType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@RelativeStrength", data.RelativeStrength ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@InfoSource", data.InfoSource ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@Country", data.Country ?? (object)DBNull.Value);
 
             cmd.Parameters.AddWithValue("@GeologyDensity", data.GeologyDensity ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@RMR", data.RMR ?? (object)DBNull.Value);
@@ -888,7 +902,9 @@ namespace RockOrePropertiesDatabase
                 RockName = reader.IsDBNull(reader.GetOrdinal("RockName")) ? null : reader.GetString(reader.GetOrdinal("RockName")),
                 Alias = reader.IsDBNull(reader.GetOrdinal("Alias")) ? null : reader.GetString(reader.GetOrdinal("Alias")),
                 RockType = reader.IsDBNull(reader.GetOrdinal("RockType")) ? null : reader.GetString(reader.GetOrdinal("RockType")),
+                RelativeStrength = reader.IsDBNull(reader.GetOrdinal("RelativeStrength")) ? null : reader.GetString(reader.GetOrdinal("RelativeStrength")),
                 InfoSource = reader.IsDBNull(reader.GetOrdinal("InfoSource")) ? null : reader.GetString(reader.GetOrdinal("InfoSource")),
+                Country = reader.IsDBNull(reader.GetOrdinal("Country")) ? null : reader.GetString(reader.GetOrdinal("Country")), 
 
                 GeologyDensity = reader.IsDBNull(reader.GetOrdinal("GeologyDensity")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("GeologyDensity")),
                 RMR = reader.IsDBNull(reader.GetOrdinal("RMR")) ? (double?)null : reader.GetDouble(reader.GetOrdinal("RMR")),

@@ -992,6 +992,22 @@ namespace RockOrePropertiesDatabase
                 },
                 new RockPropertyData
                 {
+                    RockName = "WOLLASTONITE (INDUSTRIAL MINERAL)",
+                    Alias = "CASIO3 INDUSTRIAL MINERAL",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "MEDIUM",
+                    PWaveVelocity = new Range { Min = 4200, Max = 5900, Typical = 5050 },
+                    SWaveVelocity = new Range { Min = 2400, Max = 3400, Typical = 2900 },
+                    Density = new Range { Min = 2700, Max = 3100, Typical = 2900 },
+                    StaticTensile = new Range { Min = 4, Max = 13, Typical = 8 },
+                    StaticCompressive = new Range { Min = 55, Max = 145, Typical = 100 },
+                    DynamicTensile = new Range { Min = 7, Max = 21, Typical = 14 },
+                    DynamicCompressive = new Range { Min = 90, Max = 240, Typical = 165 },
+                    KIntercept = new Range { Min = 215, Max = 385, Typical = 300 },
+                    MSlope = new Range { Min = 1.49, Max = 1.83, Typical = 1.66 }
+                },
+                new RockPropertyData
+                {
                     RockName = "ZINC ORE (SPHALERITE)",
                     Alias = "ZNS ORE",
                     RockType = "ORE",
@@ -1003,6 +1019,153 @@ namespace RockOrePropertiesDatabase
                     StaticCompressive = new Range { Min = 80, Max = 180, Typical = 130 },
                     DynamicTensile = new Range { Min = 10, Max = 30, Typical = 20 },
                     DynamicCompressive = new Range { Min = 130, Max = 300, Typical = 215 },
+                    KIntercept = new Range { Min = 320, Max = 550, Typical = 435 },
+                    MSlope = new Range { Min = 1.3, Max = 1.65, Typical = 1.48 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "BARITE (INDUSTRIAL MINERAL)",
+                    Alias = "BASO4 INDUSTRIAL MINERAL",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "MEDIUM",
+                    PWaveVelocity = new Range { Min = 3600, Max = 5300, Typical = 4450 },
+                    SWaveVelocity = new Range { Min = 2000, Max = 3100, Typical = 2550 },
+                    Density = new Range { Min = 4000, Max = 4600, Typical = 4300 },
+                    StaticTensile = new Range { Min = 3, Max = 11, Typical = 7 },
+                    StaticCompressive = new Range { Min = 45, Max = 125, Typical = 85 },
+                    DynamicTensile = new Range { Min = 5, Max = 18, Typical = 11 },
+                    DynamicCompressive = new Range { Min = 75, Max = 205, Typical = 140 },
+                    KIntercept = new Range { Min = 215, Max = 385, Typical = 300 },
+                    MSlope = new Range { Min = 1.49, Max = 1.83, Typical = 1.66 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "BENTONITE CLAY (INDUSTRIAL MINERAL)",
+                    Alias = "SMECTITE CLAY INDUSTRIAL MINERAL",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "SOFT",
+                    PWaveVelocity = new Range { Min = 1200, Max = 2600, Typical = 1900 },
+                    SWaveVelocity = new Range { Min = 450, Max = 1400, Typical = 925 },
+                    Density = new Range { Min = 1600, Max = 2300, Typical = 1950 },
+                    StaticTensile = new Range { Min = 0.4, Max = 2.5, Typical = 1.4 },
+                    StaticCompressive = new Range { Min = 5, Max = 35, Typical = 20 },
+                    DynamicTensile = new Range { Min = 0.8, Max = 4.0, Typical = 2.4 },
+                    DynamicCompressive = new Range { Min = 8, Max = 58, Typical = 33 },
+                    KIntercept = new Range { Min = 180, Max = 325, Typical = 252 },
+                    MSlope = new Range { Min = 1.8, Max = 2.3, Typical = 2.05 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "CORUNDUM (INDUSTRIAL MINERAL)",
+                    Alias = "AL2O3 INDUSTRIAL MINERAL",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "HARD",
+                    PWaveVelocity = new Range { Min = 6200, Max = 8200, Typical = 7200 },
+                    SWaveVelocity = new Range { Min = 3600, Max = 4800, Typical = 4200 },
+                    Density = new Range { Min = 3900, Max = 4100, Typical = 4000 },
+                    StaticTensile = new Range { Min = 10, Max = 26, Typical = 18 },
+                    StaticCompressive = new Range { Min = 120, Max = 260, Typical = 190 },
+                    DynamicTensile = new Range { Min = 16, Max = 42, Typical = 29 },
+                    DynamicCompressive = new Range { Min = 198, Max = 429, Typical = 313 },
+                    KIntercept = new Range { Min = 320, Max = 550, Typical = 435 },
+                    MSlope = new Range { Min = 1.3, Max = 1.65, Typical = 1.48 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "DIATOMITE (INDUSTRIAL MINERAL)",
+                    Alias = "DIATOMACEOUS EARTH",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "SOFT",
+                    PWaveVelocity = new Range { Min = 900, Max = 2200, Typical = 1550 },
+                    SWaveVelocity = new Range { Min = 350, Max = 1100, Typical = 725 },
+                    Density = new Range { Min = 900, Max = 1600, Typical = 1250 },
+                    StaticTensile = new Range { Min = 0.2, Max = 1.8, Typical = 1.0 },
+                    StaticCompressive = new Range { Min = 2, Max = 25, Typical = 13 },
+                    DynamicTensile = new Range { Min = 0.5, Max = 3.0, Typical = 1.7 },
+                    DynamicCompressive = new Range { Min = 3, Max = 41, Typical = 22 },
+                    KIntercept = new Range { Min = 180, Max = 325, Typical = 252 },
+                    MSlope = new Range { Min = 1.8, Max = 2.3, Typical = 2.05 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "FELDSPAR (INDUSTRIAL MINERAL)",
+                    Alias = "K/NA/CA ALUMINOSILICATE",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "MEDIUM",
+                    PWaveVelocity = new Range { Min = 4400, Max = 6100, Typical = 5250 },
+                    SWaveVelocity = new Range { Min = 2500, Max = 3500, Typical = 3000 },
+                    Density = new Range { Min = 2500, Max = 2800, Typical = 2650 },
+                    StaticTensile = new Range { Min = 4, Max = 14, Typical = 9 },
+                    StaticCompressive = new Range { Min = 55, Max = 150, Typical = 102 },
+                    DynamicTensile = new Range { Min = 7, Max = 23, Typical = 15 },
+                    DynamicCompressive = new Range { Min = 90, Max = 248, Typical = 169 },
+                    KIntercept = new Range { Min = 215, Max = 385, Typical = 300 },
+                    MSlope = new Range { Min = 1.49, Max = 1.83, Typical = 1.66 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "KAOLIN CLAY (INDUSTRIAL MINERAL)",
+                    Alias = "KAOLINITE INDUSTRIAL MINERAL",
+                    RockType = "INDUSTRIAL MINERAL",
+                    Category = "SOFT",
+                    PWaveVelocity = new Range { Min = 1100, Max = 2400, Typical = 1750 },
+                    SWaveVelocity = new Range { Min = 400, Max = 1250, Typical = 825 },
+                    Density = new Range { Min = 1500, Max = 2200, Typical = 1850 },
+                    StaticTensile = new Range { Min = 0.3, Max = 2.0, Typical = 1.1 },
+                    StaticCompressive = new Range { Min = 4, Max = 30, Typical = 17 },
+                    DynamicTensile = new Range { Min = 0.6, Max = 3.2, Typical = 1.9 },
+                    DynamicCompressive = new Range { Min = 6, Max = 49, Typical = 27 },
+                    KIntercept = new Range { Min = 180, Max = 325, Typical = 252 },
+                    MSlope = new Range { Min = 1.8, Max = 2.3, Typical = 2.05 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "NICKEL LATERITE ORE",
+                    Alias = "LIMONITE/GOETHITE NICKEL ORE",
+                    RockType = "ORE",
+                    Category = "MEDIUM",
+                    PWaveVelocity = new Range { Min = 3000, Max = 5000, Typical = 4000 },
+                    SWaveVelocity = new Range { Min = 1700, Max = 2900, Typical = 2300 },
+                    Density = new Range { Min = 2400, Max = 3200, Typical = 2800 },
+                    StaticTensile = new Range { Min = 2, Max = 9, Typical = 5 },
+                    StaticCompressive = new Range { Min = 30, Max = 95, Typical = 62 },
+                    DynamicTensile = new Range { Min = 4, Max = 15, Typical = 9 },
+                    DynamicCompressive = new Range { Min = 52, Max = 157, Typical = 104 },
+                    RMR = new Range { Min = 42, Max = 64, Typical = 53 },
+                    RQD = new Range { Min = 45, Max = 72, Typical = 58 },
+                    JRC = new Range { Min = 5, Max = 11, Typical = 8 },
+                    KIntercept = new Range { Min = 215, Max = 385, Typical = 300 },
+                    MSlope = new Range { Min = 1.49, Max = 1.83, Typical = 1.66 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "NIOBIUM ORE (COLUMBITE)",
+                    Alias = "(FE,MN)NB2O6 ORE",
+                    RockType = "ORE",
+                    Category = "HARD",
+                    PWaveVelocity = new Range { Min = 5300, Max = 7000, Typical = 6150 },
+                    SWaveVelocity = new Range { Min = 3000, Max = 4100, Typical = 3550 },
+                    Density = new Range { Min = 5200, Max = 6400, Typical = 5800 },
+                    StaticTensile = new Range { Min = 7, Max = 20, Typical = 13 },
+                    StaticCompressive = new Range { Min = 95, Max = 205, Typical = 150 },
+                    DynamicTensile = new Range { Min = 12, Max = 33, Typical = 22 },
+                    DynamicCompressive = new Range { Min = 157, Max = 338, Typical = 247 },
+                    KIntercept = new Range { Min = 320, Max = 550, Typical = 435 },
+                    MSlope = new Range { Min = 1.3, Max = 1.65, Typical = 1.48 }
+                },
+                new RockPropertyData
+                {
+                    RockName = "PALLADIUM ORE",
+                    Alias = "PD-BEARING SULFIDE ORE",
+                    RockType = "ORE",
+                    Category = "HARD",
+                    PWaveVelocity = new Range { Min = 5000, Max = 6800, Typical = 5900 },
+                    SWaveVelocity = new Range { Min = 2800, Max = 3900, Typical = 3350 },
+                    Density = new Range { Min = 4300, Max = 5600, Typical = 4950 },
+                    StaticTensile = new Range { Min = 6, Max = 18, Typical = 12 },
+                    StaticCompressive = new Range { Min = 85, Max = 190, Typical = 137 },
+                    DynamicTensile = new Range { Min = 10, Max = 30, Typical = 20 },
+                    DynamicCompressive = new Range { Min = 140, Max = 313, Typical = 226 },
                     KIntercept = new Range { Min = 320, Max = 550, Typical = 435 },
                     MSlope = new Range { Min = 1.3, Max = 1.65, Typical = 1.48 }
                 }

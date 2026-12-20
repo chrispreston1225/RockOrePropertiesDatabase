@@ -11,6 +11,7 @@ namespace RockOrePropertiesDatabase
         private string rockName;
         private RockPropertiesDatabase database;
         private List<RockPropertyData> currentRocks;
+        private Dictionary<string, RockData> rockRecordLookup;
 
         public RockPropertyData SelectedRock { get; private set; }
         public string SelectedRange { get; private set; }
@@ -22,30 +23,26 @@ namespace RockOrePropertiesDatabase
             this.Text = "Select Properties Range";
             database = new RockPropertiesDatabase();
             currentRocks = new List<RockPropertyData>();
+            rockRecordLookup = new Dictionary<string, RockData>(StringComparer.OrdinalIgnoreCase);
         }
 
         private async void Form2_Load(object sender, EventArgs e)
         {
-            // Add spacing between listbox items
-            lstRocks.DrawMode = DrawMode.OwnerDrawFixed;
-            lstRocks.ItemHeight = 20; // Increase from default ~13 to 20 for more spacing
-            lstRocks.DrawItem += LstRocks_DrawItem;
+            InitializeRocksGrid();
 
-            // Display the rock name in the label
-            if (!string.IsNullOrWhiteSpace(rockName))
-            {
-                lblRockName.Text = $"Current Rock/Ore: {rockName}";
-            }
-            else
-            {
-                lblRockName.Text = "Current Rock/Ore: (Not specified)";
-            }
+            // Display the rock name beside the label
+            lblRockName.Text = "Current Rock/Ore:";
+            UpdateCurrentRockNameDisplay(rockName);
+            txtCurrentRockName.Visible = true;
 
-            // Initialize DataGridView
+            // Initialize DataGridView controls
             InitializePropertiesGrid();
 
             // Load filters
             LoadFilters();
+
+            // Load metadata used for list labels (strength/region/country)
+            LoadRockRecordLookup();
 
             // Load all rocks initially
             LoadRocks();
@@ -97,14 +94,20 @@ namespace RockOrePropertiesDatabase
             });
 
             // Set column/header style and compact row spacing
+            dgvProperties.EnableHeadersVisualStyles = false;
             dgvProperties.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
-            dgvProperties.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.LightBlue;
+            dgvProperties.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
+            dgvProperties.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.Black;
+            dgvProperties.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.LightGray;
+            dgvProperties.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
             dgvProperties.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvProperties.ColumnHeadersHeight = 22;
 
             dgvProperties.DefaultCellStyle.Font = new System.Drawing.Font("Tahoma", 8.25F);
             dgvProperties.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
             dgvProperties.DefaultCellStyle.Padding = Padding.Empty;
+            dgvProperties.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.White;
+            dgvProperties.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
             dgvProperties.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
             dgvProperties.AllowUserToResizeRows = false;
             dgvProperties.RowTemplate.Height = 18;
@@ -154,13 +157,67 @@ namespace RockOrePropertiesDatabase
 
         private void RefreshRockListItems()
         {
-            lstRocks.Items.Clear();
+            lstRocks.Rows.Clear();
+
             int counter = 1;
             foreach (RockPropertyData rock in currentRocks)
             {
-                lstRocks.Items.Add($"{counter}.  {rock.RockName} ({rock.RockType} - {rock.Category})");
+                RockData record = FindRockRecord(rock?.RockName);
+
+                string rockDisplayName = NormalizeDisplayValue(rock?.RockName, "(Unnamed)");
+                string typeOrMineral = NormalizeDisplayValue(rock?.RockType, "MINERAL");
+                string relativeStrength = NormalizeDisplayValue(record?.RelativeStrength, rock?.Category, "N/A");
+                string region = NormalizeDisplayValue(record?.Region, "N/A");
+                string country = NormalizeDisplayValue(record?.Country, "N/A");
+
+                int rowIndex = lstRocks.Rows.Add(counter, rockDisplayName, typeOrMineral, relativeStrength, region, country);
+                lstRocks.Rows[rowIndex].Tag = rock;
                 counter++;
             }
+        }
+
+        private void LoadRockRecordLookup()
+        {
+            rockRecordLookup.Clear();
+
+            try
+            {
+                DatabaseHelper helper = new DatabaseHelper();
+                List<RockData> records = helper.GetAllRockData();
+
+                foreach (RockData record in records)
+                {
+                    string key = (record?.RockName ?? string.Empty).Trim();
+                    if (string.IsNullOrWhiteSpace(key) || rockRecordLookup.ContainsKey(key))
+                        continue;
+
+                    rockRecordLookup[key] = record;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to load rock metadata for list display: {ex.Message}");
+            }
+        }
+
+        private RockData FindRockRecord(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return null;
+
+            rockRecordLookup.TryGetValue(name.Trim(), out RockData record);
+            return record;
+        }
+
+        private static string NormalizeDisplayValue(params string[] values)
+        {
+            foreach (string value in values)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                    return value.Trim().ToUpperInvariant();
+            }
+
+            return "N/A";
         }
 
         private void TrySelectCurrentRock()
@@ -168,21 +225,15 @@ namespace RockOrePropertiesDatabase
             if (string.IsNullOrWhiteSpace(rockName))
                 return;
 
-            // Try to find and select the current rock in the list
-            for (int i = 0; i < lstRocks.Items.Count; i++)
+            int index = currentRocks.FindIndex(r =>
+                !string.IsNullOrWhiteSpace(r?.RockName)
+                && r.RockName.Trim().StartsWith(rockName.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (index >= 0 && index < lstRocks.Rows.Count)
             {
-                string item = lstRocks.Items[i].ToString();
-                // Skip the numbering (e.g., "1.  ") and check the rock name
-                int nameStartIndex = item.IndexOf("  ");
-                if (nameStartIndex > 0 && nameStartIndex + 2 < item.Length)
-                {
-                    string itemRockName = item.Substring(nameStartIndex + 2);
-                    if (itemRockName.StartsWith(rockName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        lstRocks.SelectedIndex = i;
-                        break;
-                    }
-                }
+                lstRocks.ClearSelection();
+                lstRocks.Rows[index].Selected = true;
+                lstRocks.CurrentCell = lstRocks.Rows[index].Cells[1];
             }
         }
 
@@ -198,11 +249,19 @@ namespace RockOrePropertiesDatabase
 
         private void lstRocks_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (lstRocks.SelectedIndex >= 0 && lstRocks.SelectedIndex < currentRocks.Count)
+            if (lstRocks.CurrentRow?.Tag is RockPropertyData rock)
             {
-                SelectedRock = currentRocks[lstRocks.SelectedIndex];
+                SelectedRock = rock;
+                UpdateCurrentRockNameDisplay(rock.RockName);
                 PopulatePropertiesGrid(SelectedRock);
             }
+        }
+
+        private void UpdateCurrentRockNameDisplay(string selectedRockName)
+        {
+            txtCurrentRockName.Text = !string.IsNullOrWhiteSpace(selectedRockName)
+                ? selectedRockName.Trim().ToUpperInvariant()
+                : "(NOT SPECIFIED)";
         }
 
         private void PopulatePropertiesGrid(RockPropertyData rock)
@@ -327,35 +386,82 @@ namespace RockOrePropertiesDatabase
                 return;
             }
 
-            // Determine which range was selected
-            if (rbMin.Checked)
-                SelectedRange = "MIN";
-            else if (rbMax.Checked)
-                SelectedRange = "MAX";
-            else
-                SelectedRange = "TYPICAL";
+            // Range selectors were removed; use the standard display range.
+            SelectedRange = "TYPICAL";
 
-            this.DialogResult = DialogResult.OK;
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
-        private void LstRocks_DrawItem(object sender, DrawItemEventArgs e)
+        private void InitializeRocksGrid()
         {
-            if (e.Index < 0) return;
+            lstRocks.Columns.Clear();
+            lstRocks.AutoGenerateColumns = false;
+            lstRocks.AllowUserToAddRows = false;
+            lstRocks.AllowUserToDeleteRows = false;
+            lstRocks.AllowUserToResizeRows = false;
+            lstRocks.MultiSelect = false;
+            lstRocks.ReadOnly = true;
+            lstRocks.RowHeadersVisible = false;
+            lstRocks.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            lstRocks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            lstRocks.EnableHeadersVisualStyles = false;
+            lstRocks.BackgroundColor = System.Drawing.Color.White;
 
-            e.DrawBackground();
+            lstRocks.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.LightGray;
+            lstRocks.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.Black;
+            lstRocks.ColumnHeadersDefaultCellStyle.SelectionBackColor = System.Drawing.Color.LightGray;
+            lstRocks.ColumnHeadersDefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
+            lstRocks.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            lstRocks.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            lstRocks.ColumnHeadersHeight = 22;
 
-            // Get the item text
-            string text = lstRocks.Items[e.Index].ToString();
+            lstRocks.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            lstRocks.DefaultCellStyle.ForeColor = System.Drawing.Color.Black;
+            lstRocks.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(217, 234, 252);
+            lstRocks.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
+            lstRocks.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            lstRocks.RowTemplate.Height = 20;
 
-            // Use the default foreground color, or selection color if selected
-            System.Drawing.Brush brush = ((e.State & DrawItemState.Selected) == DrawItemState.Selected) ?
-                System.Drawing.SystemBrushes.HighlightText :
-                System.Drawing.SystemBrushes.ControlText;
+            lstRocks.GridColor = System.Drawing.Color.LightGray;
+            lstRocks.CellBorderStyle = DataGridViewCellBorderStyle.None;
+            lstRocks.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            lstRocks.CellPainting -= DrawDottedGridCell;
+            lstRocks.CellPainting += DrawDottedGridCell;
 
-            // Draw the text with a small vertical offset for centering
-            e.Graphics.DrawString(text, e.Font, brush, e.Bounds.Left + 2, e.Bounds.Top + 2);
+            lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "No", HeaderText = "#", FillWeight = 8f, ReadOnly = true });
+            lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "RockName", HeaderText = "Rock/Ore/Mineral", FillWeight = 24f, ReadOnly = true });
+            lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "RockType", HeaderText = "Type/Mineral", FillWeight = 18f, ReadOnly = true });
+            lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "RelativeStrength", HeaderText = "Relative Strength", FillWeight = 16f, ReadOnly = true });
+            lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "Region", HeaderText = "Region", FillWeight = 17f, ReadOnly = true });
+            lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "Country", HeaderText = "Country", FillWeight = 17f, ReadOnly = true });
+        }
 
-            e.DrawFocusRectangle();
+        private static void DrawDottedGridCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < -1 || e.ColumnIndex < -1)
+                return;
+
+            e.Paint(e.CellBounds, e.PaintParts & ~DataGridViewPaintParts.Border);
+
+            using (var gridPen = new System.Drawing.Pen(System.Drawing.Color.LightGray)
+            {
+                DashStyle = System.Drawing.Drawing2D.DashStyle.Dot
+            })
+            {
+                int right = e.CellBounds.Right - 1;
+                int bottom = e.CellBounds.Bottom - 1;
+
+                if (e.ColumnIndex == 0)
+                    e.Graphics.DrawLine(gridPen, e.CellBounds.Left, e.CellBounds.Top, e.CellBounds.Left, bottom);
+                if (e.RowIndex == -1)
+                    e.Graphics.DrawLine(gridPen, e.CellBounds.Left, e.CellBounds.Top, right, e.CellBounds.Top);
+
+                e.Graphics.DrawLine(gridPen, right, e.CellBounds.Top, right, bottom);
+                e.Graphics.DrawLine(gridPen, e.CellBounds.Left, bottom, right, bottom);
+            }
+
+            e.Handled = true;
         }
 
         private async Task TryLoadCurrentRockFromOpenAiAsync()
@@ -388,6 +494,7 @@ namespace RockOrePropertiesDatabase
 
                 database.UpsertRockProperty(aiRock);
                 LoadFilters();
+                LoadRockRecordLookup();
                 LoadRocks();
 
                 RockPropertyData loadedRock = currentRocks.FirstOrDefault(r =>
@@ -396,8 +503,12 @@ namespace RockOrePropertiesDatabase
                 if (loadedRock != null)
                 {
                     int selectedIndex = currentRocks.IndexOf(loadedRock);
-                    if (selectedIndex >= 0)
-                        lstRocks.SelectedIndex = selectedIndex;
+                    if (selectedIndex >= 0 && selectedIndex < lstRocks.Rows.Count)
+                    {
+                        lstRocks.ClearSelection();
+                        lstRocks.Rows[selectedIndex].Selected = true;
+                        lstRocks.CurrentCell = lstRocks.Rows[selectedIndex].Cells[1];
+                    }
                 }
             }
             catch (Exception ex)

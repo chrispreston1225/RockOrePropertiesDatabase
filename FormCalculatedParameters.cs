@@ -14,7 +14,7 @@ namespace RockOrePropertiesDatabase
 
         public FormCalculatedParameters(
             IEnumerable<ResultRow> rows,
-            string infoSource = null,
+            string region = null,
             RockPropertyData selectedRock = null,
             RockPropertyInputValues inputValues = null,
             string rockOreName = null)
@@ -25,9 +25,9 @@ namespace RockOrePropertiesDatabase
                 ? string.Empty
                 : rockOreName.Trim().ToUpperInvariant();
 
-            txtInfoSource.Text = string.IsNullOrWhiteSpace(infoSource)
+            txtRegion.Text = string.IsNullOrWhiteSpace(region)
                 ? string.Empty
-                : infoSource.Trim().ToUpperInvariant();
+                : region.Trim().ToUpperInvariant();
 
             gridRows = BuildGridRows(rows, selectedRock, inputValues);
             allGridRows = gridRows.ToList();
@@ -143,6 +143,10 @@ namespace RockOrePropertiesDatabase
             gridCalculatedParameters.ReadOnly = true;
             gridCalculatedParameters.RowHeadersVisible = false;
             gridCalculatedParameters.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridCalculatedParameters.DefaultCellStyle.SelectionBackColor = Color.White;
+            gridCalculatedParameters.DefaultCellStyle.SelectionForeColor = Color.Black;
+            gridCalculatedParameters.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.Gainsboro;
+            gridCalculatedParameters.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.Black;
             gridCalculatedParameters.ColumnHeadersVisible = true;
             gridCalculatedParameters.MultiSelect = false;
             gridCalculatedParameters.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
