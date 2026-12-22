@@ -4,8 +4,15 @@ using System.Windows.Forms;
 
 namespace RockOrePropertiesDatabase
 {
-    internal sealed class PropertiesLoadedDialog : Form
+    internal sealed partial class PropertiesLoadedDialog : Form
     {
+        public PropertiesLoadedDialog()
+        {
+            InitializeComponent();
+            titleLabel.Text = "Properties loaded";
+            EnsureControlsVisible(this);
+        }
+
         public PropertiesLoadedDialog(
             string rockName,
             string range,
@@ -19,67 +26,53 @@ namespace RockOrePropertiesDatabase
             double jrc,
             double kIntercept,
             double mSlope)
+            : this()
         {
-            Text = "Properties Loaded";
-            Icon = SystemIcons.Information;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(520, 390);
+            PopulateRows(
+                rockName,
+                range,
+                density,
+                youngsModulus,
+                poissonsRatio,
+                pWaveVelocity,
+                sWaveVelocity,
+                rmr,
+                rqd,
+                jrc,
+                kIntercept,
+                mSlope);
+        }
 
-            var infoIcon = new PictureBox
+        private static void EnsureControlsVisible(Control parent)
+        {
+            foreach (Control control in parent.Controls)
             {
-                Image = SystemIcons.Information.ToBitmap(),
-                SizeMode = PictureBoxSizeMode.StretchImage,
-                Location = new Point(18, 12),
-                Size = new Size(24, 24)
-            };
+                control.Visible = true;
 
-            var titleLabel = new Label
-            {
-                Text = $"Properties loaded for {rockName}",
-                Location = new Point(50, 14),
-                Size = new Size(452, 24),
-                Font = new Font("Tahoma", 9F, FontStyle.Bold),
-                ForeColor = Color.Black
-            };
+                if (control.HasChildren)
+                {
+                    EnsureControlsVisible(control);
+                }
+            }
+        }
 
-            var grid = new DataGridView
-            {
-                Location = new Point(18, 50),
-                Size = new Size(484, 300),
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                RowHeadersVisible = false,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None,
-                CellBorderStyle = DataGridViewCellBorderStyle.None,
-                EnableHeadersVisualStyles = false
-            };
+        private void PopulateRows(
+            string rockName,
+            string range,
+            double density,
+            double youngsModulus,
+            double poissonsRatio,
+            double pWaveVelocity,
+            double sWaveVelocity,
+            double rmr,
+            double rqd,
+            double jrc,
+            double kIntercept,
+            double mSlope)
+        {
+            titleLabel.Text = $"Properties loaded for {rockName}";
 
-            grid.Columns.Add("Parameter", "Parameter");
-            grid.Columns.Add("Value", "Value");
-            grid.Columns[0].FillWeight = 42;
-            grid.Columns[1].FillWeight = 58;
-            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
-            {
-                Font = new Font("Tahoma", 8.25F, FontStyle.Bold),
-                ForeColor = Color.Black,
-                BackColor = Color.Gainsboro,
-                Alignment = DataGridViewContentAlignment.MiddleLeft,
-                WrapMode = DataGridViewTriState.False
-            };
-            grid.DefaultCellStyle.SelectionBackColor = Color.White;
-            grid.DefaultCellStyle.SelectionForeColor = Color.Black;
-            grid.DefaultCellStyle.Font = new Font("Tahoma", 8.25F, FontStyle.Regular);
-            grid.CellPainting += DrawDottedGridCell;
-
+            grid.Rows.Clear();
             AddRow(grid, "Range", range);
             AddRow(grid, "Bulk Density", $"{density:F2} kg/m³");
             AddRow(grid, "Young's Modulus", $"{youngsModulus:F2} GPa");
@@ -92,21 +85,6 @@ namespace RockOrePropertiesDatabase
             AddRow(grid, "K Intercept", $"{kIntercept:F1}");
             AddRow(grid, "m Slope", $"{mSlope:F2}");
             grid.ClearSelection();
-
-            var okButton = new Button
-            {
-                Text = "OK",
-                Location = new Point(412, 358),
-                Size = new Size(90, 25),
-                DialogResult = DialogResult.OK
-            };
-
-            AcceptButton = okButton;
-            CancelButton = okButton;
-            Controls.Add(infoIcon);
-            Controls.Add(titleLabel);
-            Controls.Add(grid);
-            Controls.Add(okButton);
         }
 
         private static void AddRow(DataGridView grid, string parameter, string value)

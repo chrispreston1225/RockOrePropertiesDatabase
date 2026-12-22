@@ -165,6 +165,9 @@ When a user enters a rock or ore name in `txtRockName`:
    - Falls back to category-based AI-generated defaults if not
 3. If rock not found, fields remain empty
 4. All values are formatted appropriately (K to 1 decimal, m to 2 decimals)
+5. Seismic attenuation values are normalized to engineering ranges before use:
+   - K Intercept: 100 to 1000
+   - m Slope: 1.0 to 2.5
 
 ## Data Source
 

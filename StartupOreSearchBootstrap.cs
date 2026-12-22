@@ -38,8 +38,10 @@ namespace RockOrePropertiesDatabase
             {
                 prefetchedRockProperties = (rocks ?? Enumerable.Empty<RockPropertyData>())
                     .Where(rock => rock != null && !string.IsNullOrWhiteSpace(rock.RockName))
+                    .Select(CloneRockProperty)
+                    .Where(rock => rock != null && !string.IsNullOrWhiteSpace(rock.RockName))
                     .GroupBy(rock => rock.RockName.Trim(), StringComparer.OrdinalIgnoreCase)
-                    .Select(group => CloneRockProperty(group.First()))
+                    .Select(group => group.First())
                     .ToList();
             }
         }
@@ -68,11 +70,15 @@ namespace RockOrePropertiesDatabase
             if (rock == null)
                 return null;
 
+            string sanitizedRockName = RockNameSanitizer.SanitizeRockOrMineralText(rock.RockName);
+            if (string.IsNullOrWhiteSpace(sanitizedRockName))
+                return null;
+
             return new RockPropertyData
             {
-                RockName = rock.RockName,
+                RockName = sanitizedRockName,
                 Alias = rock.Alias,
-                RockType = rock.RockType,
+                RockType = RockNameSanitizer.SanitizeRockOrMineralText(rock.RockType),
                 Category = rock.Category,
                 PWaveVelocity = CloneRange(rock.PWaveVelocity),
                 SWaveVelocity = CloneRange(rock.SWaveVelocity),

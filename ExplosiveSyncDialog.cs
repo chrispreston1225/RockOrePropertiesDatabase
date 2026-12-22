@@ -4,96 +4,35 @@ using System.Windows.Forms;
 
 namespace RockOrePropertiesDatabase
 {
-    internal sealed class ExplosiveSyncDialog : Form
+    internal sealed partial class ExplosiveSyncDialog : Form
     {
-        public ExplosiveSyncDialog(ExplosiveCatalogSyncSummary summary)
+        public ExplosiveSyncDialog()
         {
-            Text = "Explosives Catalog Sync";
-            Icon = SystemIcons.Information;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(460, 260);
+            InitializeComponent();
+            EnsureControlsVisible(this);
+        }
 
-            var infoIcon = new PictureBox
-            {
-                Image = SystemIcons.Information.ToBitmap(),
-                SizeMode = PictureBoxSizeMode.StretchImage,
-                Location = new Point(18, 12),
-                Size = new Size(22, 22)
-            };
-
-            var title = new Label
-            {
-                Text = "Global explosives catalog sync complete.",
-                Location = new Point(48, 14),
-                Size = new Size(394, 24),
-                Font = new Font("Tahoma", 9F, FontStyle.Bold),
-                ForeColor = Color.Black
-            };
-
-            var grid = new DataGridView
-            {
-                Location = new Point(18, 48),
-                Size = new Size(424, 134),
-                ReadOnly = true,
-                AllowUserToAddRows = false,
-                AllowUserToDeleteRows = false,
-                AllowUserToResizeRows = false,
-                RowHeadersVisible = false,
-                MultiSelect = false,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                BorderStyle = BorderStyle.None,
-                CellBorderStyle = DataGridViewCellBorderStyle.None,
-                EnableHeadersVisualStyles = false
-            };
-
-            grid.Columns.Add("Parameter", "Sync Result");
-            grid.Columns.Add("Value", "Value");
-            grid.Columns[0].FillWeight = 68;
-            grid.Columns[1].FillWeight = 32;
-            grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
-            {
-                Font = new Font("Tahoma", 8.25F, FontStyle.Bold),
-                ForeColor = Color.Black,
-                BackColor = Color.Gainsboro,
-                Alignment = DataGridViewContentAlignment.MiddleLeft
-            };
-            grid.DefaultCellStyle.SelectionBackColor = Color.White;
-            grid.DefaultCellStyle.SelectionForeColor = Color.Black;
-            grid.CellPainting += DrawDottedGridCell;
-
+        public ExplosiveSyncDialog(ExplosiveCatalogSyncSummary summary)
+            : this()
+        {
             AddRow(grid, "Products scanned", summary.TotalProductsRead);
             AddRow(grid, "Imported/updated", summary.ImportedOrUpdatedCount);
             AddRow(grid, "Excluded military products", summary.ExcludedMilitaryCount);
             AddRow(grid, "Excluded primers/detonators/relays/cords", summary.ExcludedInitiatingCount);
             grid.ClearSelection();
+        }
 
-            var note = new Label
+        private static void EnsureControlsVisible(Control parent)
+        {
+            foreach (Control control in parent.Controls)
             {
-                Text = "Catalog is separated into BULK and PACKAGED explosives.",
-                Location = new Point(18, 194),
-                Size = new Size(424, 18),
-                Font = new Font("Tahoma", 8.25F, FontStyle.Regular)
-            };
+                control.Visible = true;
 
-            var okButton = new Button
-            {
-                Text = "OK",
-                Location = new Point(184, 222),
-                Size = new Size(90, 25),
-                DialogResult = DialogResult.OK
-            };
-
-            AcceptButton = okButton;
-            Controls.Add(infoIcon);
-            Controls.Add(title);
-            Controls.Add(grid);
-            Controls.Add(note);
-            Controls.Add(okButton);
+                if (control.HasChildren)
+                {
+                    EnsureControlsVisible(control);
+                }
+            }
         }
 
         private static void AddRow(DataGridView grid, string parameter, int value)
@@ -104,7 +43,7 @@ namespace RockOrePropertiesDatabase
             grid.Rows[rowIndex].Cells[1].Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
 
-        private static void DrawDottedGridCell(object sender, DataGridViewCellPaintingEventArgs e)
+        private void DrawDottedGridCell(object sender, DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < -1 || e.ColumnIndex < -1)
                 return;

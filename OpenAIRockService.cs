@@ -275,8 +275,8 @@ namespace RockOrePropertiesDatabase
                 "  \"rmr\": number,              // 0-100\n" +
                 "  \"rqd\": number,              // 0-100\n" +
                 "  \"jrc\": number,              // 0-20\n" +
-                "  \"kIntercept\": number,       // seismic attenuation intercept\n" +
-                "  \"mSlope\": number            // seismic attenuation slope\n" +
+                "  \"kIntercept\": number,       // seismic attenuation intercept (100-1000)\n" +
+                "  \"mSlope\": number            // seismic attenuation slope (1.0-2.5)\n" +
                 "}\n" +
                 "Use representative typical values. Do not include explanation or markdown.";
 
@@ -344,16 +344,18 @@ namespace RockOrePropertiesDatabase
                         if (item.ValueKind != JsonValueKind.Object)
                             continue;
 
-                        string rockName = GetString(item, "rockName");
+                        string rockName = RockNameSanitizer.SanitizeRockOrMineralText(GetString(item, "rockName"));
                         if (string.IsNullOrWhiteSpace(rockName))
                             continue;
 
                         string normalizedName = rockName.Trim().ToUpperInvariant();
+                        string normalizedType = RockNameSanitizer.SanitizeRockOrMineralText(GetString(item, "rockType"));
+
                         var rock = new RockPropertyData
                         {
                             RockName = normalizedName,
                             Alias = GetString(item, "alias"),
-                            RockType = GetString(item, "rockType")?.ToUpperInvariant(),
+                            RockType = normalizedType?.ToUpperInvariant(),
                             Category = GetString(item, "category")?.ToUpperInvariant(),
                             PWaveVelocity = MakeRange(GetDouble(item, "pWaveVelocity")),
                             SWaveVelocity = MakeRange(GetDouble(item, "sWaveVelocity")),
@@ -375,6 +377,7 @@ namespace RockOrePropertiesDatabase
                         if (string.IsNullOrWhiteSpace(rock.Category))
                             rock.Category = "MEDIUM";
 
+                        NormalizeSeismicAttenuationRanges(rock);
                         catalog.Add(rock);
                     }
                 }
@@ -408,11 +411,17 @@ namespace RockOrePropertiesDatabase
                     if (data.ValueKind != JsonValueKind.Object)
                         return null;
 
-                    return new RockPropertyData
+                    string normalizedRockName = RockNameSanitizer.SanitizeRockOrMineralText(rockName)?.Trim().ToUpperInvariant();
+                    if (string.IsNullOrWhiteSpace(normalizedRockName))
+                        return null;
+
+                    string normalizedRockType = RockNameSanitizer.SanitizeRockOrMineralText(GetString(data, "rockType"));
+
+                    var rock = new RockPropertyData
                     {
-                        RockName = rockName.Trim().ToUpperInvariant(),
+                        RockName = normalizedRockName,
                         Alias = GetString(data, "alias"),
-                        RockType = GetString(data, "rockType")?.ToUpperInvariant(),
+                        RockType = normalizedRockType?.ToUpperInvariant(),
                         Category = GetString(data, "category")?.ToUpperInvariant(),
                         PWaveVelocity = MakeRange(GetDouble(data, "pWaveVelocity")),
                         SWaveVelocity = MakeRange(GetDouble(data, "sWaveVelocity")),
@@ -427,6 +436,9 @@ namespace RockOrePropertiesDatabase
                         KIntercept = MakeRange(GetDouble(data, "kIntercept")),
                         MSlope = MakeRange(GetDouble(data, "mSlope"))
                     };
+
+                    NormalizeSeismicAttenuationRanges(rock);
+                    return rock;
                 }
             }
             catch (JsonException)
@@ -484,6 +496,41 @@ namespace RockOrePropertiesDatabase
 
             double v = value.Value;
             return new Range { Min = v, Max = v, Typical = v };
+        }
+
+        private static void NormalizeSeismicAttenuationRanges(RockPropertyData rock)
+        {
+            if (rock == null)
+                return;
+
+            rock.KIntercept = NormalizeRange(rock.KIntercept, 100d, 1000d);
+            rock.MSlope = NormalizeRange(rock.MSlope, 1.0d, 2.5d);
+        }
+
+        private static Range NormalizeRange(Range range, double minAllowed, double maxAllowed)
+        {
+            if (range == null)
+                return null;
+
+            double typical = range.Typical;
+            if (!double.IsFinite(typical))
+                return null;
+
+            double clampedTypical = Math.Max(minAllowed, Math.Min(maxAllowed, typical));
+            double clampedMin = Math.Max(minAllowed, Math.Min(maxAllowed, range.Min));
+            double clampedMax = Math.Max(minAllowed, Math.Min(maxAllowed, range.Max));
+
+            if (clampedMin > clampedTypical)
+                clampedMin = clampedTypical;
+            if (clampedMax < clampedTypical)
+                clampedMax = clampedTypical;
+
+            return new Range
+            {
+                Min = clampedMin,
+                Typical = clampedTypical,
+                Max = clampedMax
+            };
         }
 
         private static string GetString(JsonElement data, string key)
@@ -561,8 +608,9 @@ namespace RockOrePropertiesDatabase
                         foreach (JsonElement item in typesEl.EnumerateArray())
                         {
                             string name = item.ValueKind == JsonValueKind.String ? item.GetString() : item.ToString();
-                            if (!string.IsNullOrWhiteSpace(name))
-                                names.Add(name.Trim().ToUpperInvariant());
+                            string sanitizedName = RockNameSanitizer.SanitizeRockOrMineralText(name);
+                            if (!string.IsNullOrWhiteSpace(sanitizedName))
+                                names.Add(sanitizedName.Trim().ToUpperInvariant());
                         }
                     }
                 }
@@ -573,8 +621,9 @@ namespace RockOrePropertiesDatabase
                 foreach (var line in content.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     string name = line.Trim().Trim('"', ',', '-', '*', '•').Trim();
-                    if (!string.IsNullOrWhiteSpace(name))
-                        names.Add(name.ToUpperInvariant());
+                    string sanitizedName = RockNameSanitizer.SanitizeRockOrMineralText(name);
+                    if (!string.IsNullOrWhiteSpace(sanitizedName))
+                        names.Add(sanitizedName.ToUpperInvariant());
                 }
             }
 

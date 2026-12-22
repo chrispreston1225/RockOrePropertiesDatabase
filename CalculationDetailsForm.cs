@@ -22,11 +22,17 @@ namespace RockOrePropertiesDatabase
         public CalculationDetailsForm()
         {
             InitializeComponent();
+            ReindexDynamicCharacteristicsTextBoxesTopToBottom();
+            ReindexLocalStrengthTextBoxesTopToBottom();
+            ReindexEnergyDissipationControlsRowMajor();
             AutoScaleMode = AutoScaleMode.None;
             Size = FixedWindowSize;
             MinimumSize = FixedWindowSize;
             MaximumSize = FixedWindowSize;
             SetAllPreviewTextEditsEditable(this);
+            EnsureControlsVisible(this);
+            previewBtnAi.Visible = true;
+            previewChkExplosive.Visible = true;
         }
 
         public GroupControl EnergyDissipationGroup => previewGrpEnergyDissipation;
@@ -49,6 +55,9 @@ namespace RockOrePropertiesDatabase
         public TextEdit GasPressureControl => previewTxtGasPressure;
         public TextEdit DistanceControl => previewTxtDistance;
         public TextEdit ChargePerDelayControl => previewTxtChargePerDelay;
+        public TextEdit ScaledDistanceControl => previewTxtScaledDistance;
+        public TextEdit ScaledTimeControl => previewTxtScaledTime;
+        public TextEdit ChargeEnergyPerDelayControl => previewTxtChargeEnergyPerDelay;
         public SimpleButton ExplosiveAiButton => previewBtnAi;
         public CheckEdit ExplosiveCheckbox => previewChkExplosive;
         public TextEdit DynamicYoungsModulusControl => previewTxtDynamicYoungs;
@@ -70,6 +79,60 @@ namespace RockOrePropertiesDatabase
         public SimpleButton ExportButton => previewBtnExport;
         public RedProgressBar ProgressBar => previewProgressBar;
 
+        private void ReindexDynamicCharacteristicsTextBoxesTopToBottom()
+        {
+            if (previewGrpDynamicChar == null)
+                return;
+
+            var textBoxes = previewGrpDynamicChar.Controls.Cast<Control>()
+                .Where(control => control is TextEdit)
+                .OrderBy(control => control.Top)
+                .ThenBy(control => control.Left)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            for (int index = 0; index < textBoxes.Count; index++)
+            {
+                textBoxes[index].TabIndex = index;
+            }
+        }
+
+        private void ReindexEnergyDissipationControlsRowMajor()
+        {
+            if (previewGrpEnergyDissipation == null)
+                return;
+
+            var controls = previewGrpEnergyDissipation.Controls.Cast<Control>()
+                .Where(control => control is TextEdit || control is SimpleButton || control is CheckEdit)
+                .OrderBy(control => control.Top)
+                .ThenBy(control => control.Left)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            for (int index = 0; index < controls.Count; index++)
+            {
+                controls[index].TabIndex = index;
+            }
+        }
+
+        private void ReindexLocalStrengthTextBoxesTopToBottom()
+        {
+            if (previewGrpLocalStrengths == null)
+                return;
+
+            var textBoxes = previewGrpLocalStrengths.Controls.Cast<Control>()
+                .Where(control => control is TextEdit)
+                .OrderBy(control => control.Top)
+                .ThenBy(control => control.Left)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            for (int index = 0; index < textBoxes.Count; index++)
+            {
+                textBoxes[index].TabIndex = index;
+            }
+        }
+
         private static void SetAllPreviewTextEditsEditable(Control parent)
         {
             foreach (Control control in parent.Controls)
@@ -82,6 +145,19 @@ namespace RockOrePropertiesDatabase
                 if (control.HasChildren)
                 {
                     SetAllPreviewTextEditsEditable(control);
+                }
+            }
+        }
+
+        private static void EnsureControlsVisible(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                control.Visible = true;
+
+                if (control.HasChildren)
+                {
+                    EnsureControlsVisible(control);
                 }
             }
         }
@@ -105,11 +181,19 @@ namespace RockOrePropertiesDatabase
                     hasRuntimeAttachedGroups = true;
                 }
 
-                previewProgressBar.Minimum = 0;
-                previewProgressBar.Maximum = 100;
-                previewProgressBar.Visible = false;
-                Controls.Add(previewProgressBar);
-                Controls.Add(previewBtnClose);
+                if (previewProgressBar != null && !previewProgressBar.IsDisposed)
+                {
+                    previewProgressBar.Minimum = 0;
+                    previewProgressBar.Maximum = 100;
+                    previewProgressBar.Visible = true;
+                    Controls.Add(previewProgressBar);
+                }
+
+                if (previewBtnClose != null && !previewBtnClose.IsDisposed)
+                {
+                    previewBtnClose.Visible = true;
+                    Controls.Add(previewBtnClose);
+                }
 
                 foreach (GroupControl group in groups.Where(group => group != null))
                 {
@@ -123,6 +207,8 @@ namespace RockOrePropertiesDatabase
                         group.Location = savedRecordsLocation;
                     }
 
+                    group.Visible = true;
+                    EnsureControlsVisible(group);
                     Controls.Add(group);
                     hostedGroups.Add(group);
                     hostedGroupsByName[group.Name] = group;

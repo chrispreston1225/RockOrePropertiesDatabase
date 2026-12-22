@@ -27,6 +27,7 @@ namespace RockOrePropertiesDatabase
         private bool unsavedChangesDirty = false;
         private bool rockInfoValidationInProgress = false;
         private bool localStrengthRecalculationInProgress = false;
+        private bool? pendingEnergyDissipationChoice;
         private BindingList<ResultRow> resultsData;
         private RockPropertiesDatabase rockPropsDb;
         private readonly Dictionary<Control, Color> originalTextEntryBackColors = new Dictionary<Control, Color>();
@@ -40,6 +41,10 @@ namespace RockOrePropertiesDatabase
         private string previousVelocityDensity = string.Empty;
 
         private const double DefaultDistanceMeters = 1.0;
+        private const double MinValidKIntercept = 100d;
+        private const double MaxValidKIntercept = 1000d;
+        private const double MinValidMSlope = 1.0d;
+        private const double MaxValidMSlope = 2.5d;
 
         // Cached fonts to avoid creating new font objects on every cell formatting
         private Font normalFont;
@@ -95,6 +100,7 @@ namespace RockOrePropertiesDatabase
 
             // Recalculate total explosive mass from geometry and density inputs.
             this.txtDiameter.EditValueChanged += txtDiameter_TextChanged;
+            this.txtBlastholeDepth.EditValueChanged += txtBlastholeDepth_TextChanged;
             this.txtLength.EditValueChanged += txtLength_TextChanged;
             this.txtTotalMass.EditValueChanged += txtTotalMass_TextChanged;
             this.txtPredictedPPV.EditValueChanged += txtPredictedPPV_TextChanged;
@@ -155,6 +161,8 @@ namespace RockOrePropertiesDatabase
 
             RefreshExplosiveNameComboBoxFromDatabase();
             txtDiameter = calculationDetailsForm.DiameterControl;
+            txtBlastholeCollar = calculationDetailsForm.BlastholeCollarControl;
+            txtBlastholeDepth = calculationDetailsForm.BlastholeDepthControl;
             txtLength = calculationDetailsForm.LengthControl;
             txtLDRatio = calculationDetailsForm.LDRatioControl;
             txtExplosiveDensity = calculationDetailsForm.ExplosiveDensityControl;
@@ -168,6 +176,9 @@ namespace RockOrePropertiesDatabase
             txtGasPressure = calculationDetailsForm.GasPressureControl;
             txtDistance = calculationDetailsForm.DistanceControl;
             txtChargePerDelay = calculationDetailsForm.ChargePerDelayControl;
+            txtScaledDistance = calculationDetailsForm.ScaledDistanceControl;
+            txtScaledTime = calculationDetailsForm.ScaledTimeControl;
+            txtChargeEnergyPerDelay = calculationDetailsForm.ChargeEnergyPerDelayControl;
             btnAIExplosiveType = calculationDetailsForm.ExplosiveAiButton;
             chkExplosive = calculationDetailsForm.ExplosiveCheckbox;
 
@@ -213,6 +224,10 @@ namespace RockOrePropertiesDatabase
 
             calculationDetailsForm.AttachCalculationGroups(GetDetachedCalculationGroups());
             ApplyTwoDecimalFormattingToTextEdits(calculationDetailsForm);
+            TryCalculateBlastholeCollar();
+            TryCalculateScaledDistance();
+            TryCalculateScaledTime();
+            TryCalculateChargeEnergyPerDelay();
         }
 
         private IEnumerable<Control> GetEnergyDissipationControls()
@@ -697,7 +712,7 @@ namespace RockOrePropertiesDatabase
         private string[] GetLocalRockNames()
         {
             return rockPropsDb.RockProperties
-                .Select(r => r.RockName)
+                .Select(r => RockNameSanitizer.SanitizeRockOrMineralText(r.RockName))
                 .Where(name => !string.IsNullOrWhiteSpace(name))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
@@ -710,7 +725,12 @@ namespace RockOrePropertiesDatabase
         private void SetRockNameItems(IEnumerable<string> names)
         {
             string current = txtRockName.Text;
-            string[] rockNames = (names ?? Enumerable.Empty<string>()).ToArray();
+            string[] rockNames = (names ?? Enumerable.Empty<string>())
+                .Select(RockNameSanitizer.SanitizeRockOrMineralText)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
 
             txtRockName.Properties.BeginUpdate();
             try
@@ -1555,6 +1575,7 @@ namespace RockOrePropertiesDatabase
             if (!hasWeightStrength || !hasTotalMass)
             {
                 txtTotalQ.Clear();
+                TryCalculateChargeEnergyPerDelay();
                 return;
             }
 
@@ -1563,6 +1584,7 @@ namespace RockOrePropertiesDatabase
             double totalEnergyMegajoules = energyMegajoulesPerKilogram * totalMassKilograms;
 
             txtTotalQ.Text = totalEnergyMegajoules.ToString("F2");
+            TryCalculateChargeEnergyPerDelay();
         }
 
         private void WirePpvAndStressCalculationEvents()
@@ -1577,6 +1599,24 @@ namespace RockOrePropertiesDatabase
             {
                 txtChargePerDelay.EditValueChanged -= txtChargePerDelay_TextChanged;
                 txtChargePerDelay.EditValueChanged += txtChargePerDelay_TextChanged;
+            }
+
+            if (txtDetonationVelocity != null)
+            {
+                txtDetonationVelocity.EditValueChanged -= txtDetonationVelocity_TextChanged;
+                txtDetonationVelocity.EditValueChanged += txtDetonationVelocity_TextChanged;
+            }
+
+            if (txtWeightStrength != null)
+            {
+                txtWeightStrength.EditValueChanged -= txtWeightStrength_TextChanged;
+                txtWeightStrength.EditValueChanged += txtWeightStrength_TextChanged;
+            }
+
+            if (txtExplosiveDensity != null)
+            {
+                txtExplosiveDensity.EditValueChanged -= txtExplosiveDensity_TextChanged;
+                txtExplosiveDensity.EditValueChanged += txtExplosiveDensity_TextChanged;
             }
 
             if (txtTotalMass != null)
@@ -1633,20 +1673,28 @@ namespace RockOrePropertiesDatabase
             bool hasKIntercept = double.TryParse(txtKIntercept.Text, out double kIntercept) && kIntercept > 0;
             bool hasMSlope = double.TryParse(txtmSlope.Text, out double mSlope);
             bool hasDistance = double.TryParse(txtDistance.Text, out double distance) && distance > 0;
-            bool hasTotalMass = double.TryParse(txtTotalMass.Text, out double totalMass) && totalMass > 0;
-            bool hasChargePerDelay = double.TryParse(txtChargePerDelay.Text, out double parsedChargePerDelay) && parsedChargePerDelay > 0;
+            bool hasChargePerDelay = double.TryParse(txtChargePerDelay.Text, out double chargePerDelay) && chargePerDelay > 0;
 
-            if (!hasKIntercept || !hasMSlope || !hasDistance || (!hasChargePerDelay && !hasTotalMass))
+            TryCalculateScaledDistance();
+            TryCalculateScaledTime();
+            TryCalculateChargeEnergyPerDelay();
+
+            if (!hasKIntercept || !hasMSlope || !hasDistance || !hasChargePerDelay)
             {
                 txtPredictedPPV.Clear();
                 TryCalculateStressMpa();
                 return;
             }
 
-            // Standard scaled-distance form uses distance divided by sqrt(charge).
-            // Use explicit Charge/Delay when provided; otherwise fall back to total mass.
-            double chargePerDelayKilograms = hasChargePerDelay ? parsedChargePerDelay : totalMass;
-            double scaledDistance = distance / Math.Sqrt(chargePerDelayKilograms);
+            double attenuationExponent = -Math.Abs(mSlope);
+            if (attenuationExponent == 0)
+            {
+                txtPredictedPPV.Clear();
+                TryCalculateStressMpa();
+                return;
+            }
+
+            double scaledDistance = distance / Math.Sqrt(chargePerDelay);
             if (scaledDistance <= 0)
             {
                 txtPredictedPPV.Clear();
@@ -1654,7 +1702,7 @@ namespace RockOrePropertiesDatabase
                 return;
             }
 
-            double predictedPpv = kIntercept * Math.Pow(scaledDistance, -mSlope);
+            double predictedPpv = kIntercept * Math.Pow(scaledDistance, attenuationExponent);
             if (double.IsNaN(predictedPpv) || double.IsInfinity(predictedPpv) || predictedPpv <= 0)
             {
                 txtPredictedPPV.Clear();
@@ -1664,6 +1712,73 @@ namespace RockOrePropertiesDatabase
 
             txtPredictedPPV.Text = predictedPpv.ToString("F2");
             TryCalculateStressMpa();
+        }
+
+        private void TryCalculateScaledDistance()
+        {
+            bool hasDistance = double.TryParse(txtDistance?.Text, out double distance) && distance > 0;
+            bool hasChargePerDelay = double.TryParse(txtChargePerDelay?.Text, out double chargePerDelay) && chargePerDelay > 0;
+
+            if (!hasDistance || !hasChargePerDelay)
+            {
+                txtScaledDistance?.Clear();
+                return;
+            }
+
+            double scaledDistance = distance / Math.Sqrt(chargePerDelay);
+            if (double.IsNaN(scaledDistance) || double.IsInfinity(scaledDistance) || scaledDistance <= 0)
+            {
+                txtScaledDistance?.Clear();
+                return;
+            }
+
+            txtScaledDistance.Text = scaledDistance.ToString("F2");
+        }
+
+        private void TryCalculateScaledTime()
+        {
+            bool hasDistance = double.TryParse(txtDistance?.Text, out double distance) && distance > 0;
+            bool hasChargePerDelay = double.TryParse(txtChargePerDelay?.Text, out double chargePerDelay) && chargePerDelay > 0;
+            bool hasDetonationVelocity = double.TryParse(txtDetonationVelocity?.Text, out double detonationVelocity) && detonationVelocity > 0;
+
+            if (!hasDistance || !hasChargePerDelay || !hasDetonationVelocity)
+            {
+                txtScaledTime?.Clear();
+                return;
+            }
+
+            double scaledTime = distance / (detonationVelocity * Math.Sqrt(chargePerDelay));
+            if (double.IsNaN(scaledTime) || double.IsInfinity(scaledTime) || scaledTime <= 0)
+            {
+                txtScaledTime?.Clear();
+                return;
+            }
+
+            txtScaledTime.Text = scaledTime.ToString("F4");
+        }
+
+        private void TryCalculateChargeEnergyPerDelay()
+        {
+            bool hasWeightStrength = double.TryParse(txtWeightStrength?.Text, out double weightStrengthPercent) && weightStrengthPercent > 0;
+            bool hasChargePerDelay = double.TryParse(txtChargePerDelay?.Text, out double chargePerDelay) && chargePerDelay > 0;
+
+            if (!hasWeightStrength || !hasChargePerDelay)
+            {
+                txtChargeEnergyPerDelay?.Clear();
+                return;
+            }
+
+            double energyCalPerGram = (weightStrengthPercent / 100d) * 880d;
+            double energyMegajoulesPerKilogram = energyCalPerGram * 0.004184d;
+            double chargeEnergyPerDelay = energyMegajoulesPerKilogram * chargePerDelay;
+
+            if (double.IsNaN(chargeEnergyPerDelay) || double.IsInfinity(chargeEnergyPerDelay) || chargeEnergyPerDelay <= 0)
+            {
+                txtChargeEnergyPerDelay?.Clear();
+                return;
+            }
+
+            txtChargeEnergyPerDelay.Text = chargeEnergyPerDelay.ToString("F2");
         }
 
         private void TryCalculateStressMpa()
@@ -3426,6 +3541,7 @@ namespace RockOrePropertiesDatabase
                 // Clear all fields and prepare for new record entry
                 ClearAllFields();
                 baselineRecord = null;
+                SetEnergyDissipationParametersEnabled(includeEnergyDissipationCharacteristics);
                 SetProgress(45);
 
                 txtRockName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
@@ -4645,14 +4761,25 @@ namespace RockOrePropertiesDatabase
                         continue;
 
                     bool explosiveRecord = HasExplosiveData(record);
-                    string normalizedName = NormalizeExistingRecordNameForStorage(originalName, explosiveRecord);
+                    string sanitizedName = RockNameSanitizer.SanitizeRockOrMineralText(originalName);
+                    string normalizedName = NormalizeExistingRecordNameForStorage(sanitizedName, explosiveRecord);
                     if (string.IsNullOrWhiteSpace(normalizedName))
                         continue;
 
-                    if (string.Equals(originalName, normalizedName, StringComparison.OrdinalIgnoreCase))
+                    string originalType = (record?.RockType ?? string.Empty).Trim();
+                    string sanitizedType = RockNameSanitizer.SanitizeRockOrMineralText(originalType);
+                    string normalizedType = NormalizeRockTypeClassification(sanitizedType)
+                        ?? sanitizedType?.Trim().ToUpperInvariant();
+
+                    bool nameChanged = !string.Equals(originalName, normalizedName, StringComparison.OrdinalIgnoreCase);
+                    bool typeChanged = !string.Equals(originalType, normalizedType, StringComparison.OrdinalIgnoreCase);
+
+                    bool seismicChanged = NormalizeSeismicAttenuationForRecord(record);
+                    if (!nameChanged && !typeChanged && !seismicChanged)
                         continue;
 
                     record.RockName = normalizedName;
+                    record.RockType = normalizedType;
                     record.DateModified = DateTime.Now;
                     if (dbHelper.UpdateRockData(record))
                         updatedAny = true;
@@ -4660,13 +4787,91 @@ namespace RockOrePropertiesDatabase
 
                 if (updatedAny)
                 {
-                    System.Diagnostics.Debug.WriteLine("Normalized saved rock names and removed date stamps.");
+                    System.Diagnostics.Debug.WriteLine("Normalized saved rock/mineral names, types, and seismic attenuation constants.");
                 }
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Failed to normalize saved rock names: {ex.Message}");
             }
+        }
+
+        private bool NormalizeSeismicAttenuationForRecord(RockData record)
+        {
+            if (record == null)
+                return false;
+
+            double normalizedK = record.KIntercept ?? 0d;
+            if (!double.IsFinite(normalizedK) || normalizedK < MinValidKIntercept || normalizedK > MaxValidKIntercept)
+                normalizedK = ResolveDefaultKInterceptForRecord(record);
+
+            double normalizedM = record.MSlope ?? 0d;
+            if (!double.IsFinite(normalizedM) || normalizedM < MinValidMSlope || normalizedM > MaxValidMSlope)
+                normalizedM = ResolveDefaultMSlopeForRecord(record);
+
+            bool kChanged = !record.KIntercept.HasValue || !NullableEquals(record.KIntercept, normalizedK);
+            bool mChanged = !record.MSlope.HasValue || !NullableEquals(record.MSlope, normalizedM);
+
+            if (!kChanged && !mChanged)
+                return false;
+
+            record.KIntercept = normalizedK;
+            record.MSlope = normalizedM;
+            return true;
+        }
+
+        private double ResolveDefaultKInterceptForRecord(RockData record)
+        {
+            string normalizedStrength = NormalizeRelativeStrength(record?.RelativeStrength);
+            if (!string.IsNullOrWhiteSpace(normalizedStrength))
+                return ClampKIntercept(GetDefaultKIntercept(normalizedStrength));
+
+            string normalizedRockType = NormalizeRockTypeClassification(record?.RockType);
+            switch (normalizedRockType)
+            {
+                case "IGNEOUS":
+                    return 400d;
+                case "SEDIMENTARY":
+                    return 225d;
+                case "METAMORPHIC":
+                    return 255d;
+                case "MINERAL ONLY":
+                    return 295d;
+                default:
+                    return 250d;
+            }
+        }
+
+        private double ResolveDefaultMSlopeForRecord(RockData record)
+        {
+            string normalizedStrength = NormalizeRelativeStrength(record?.RelativeStrength);
+            if (!string.IsNullOrWhiteSpace(normalizedStrength))
+                return ClampMSlope(GetDefaultMSlope(normalizedStrength));
+
+            string normalizedRockType = NormalizeRockTypeClassification(record?.RockType);
+            switch (normalizedRockType)
+            {
+                case "IGNEOUS":
+                    return 1.50d;
+                case "SEDIMENTARY":
+                    return 1.80d;
+                case "METAMORPHIC":
+                    return 1.55d;
+                case "MINERAL ONLY":
+                    return 1.68d;
+                default:
+                    return 1.70d;
+            }
+        }
+
+        private static double ClampKIntercept(double value)
+        {
+            return Math.Max(MinValidKIntercept, Math.Min(MaxValidKIntercept, value));
+        }
+
+        private static double ClampMSlope(double value)
+        {
+            return Math.Max(MinValidMSlope, Math.Min(MaxValidMSlope, value));
         }
 
         private static bool HasExplosiveData(RockData record)
@@ -5983,6 +6188,13 @@ namespace RockOrePropertiesDatabase
 
         private bool ShouldCalculateEnergyDissipationForRockSelection()
         {
+            if (pendingEnergyDissipationChoice.HasValue)
+            {
+                bool choice = pendingEnergyDissipationChoice.Value;
+                pendingEnergyDissipationChoice = null;
+                return choice;
+            }
+
             DialogResult result = MessageBox.Show(
                 "Do you want to calculate the explosive parameters in the Energy Dissipation group?",
                 "Energy Dissipation Parameters",
@@ -6001,6 +6213,18 @@ namespace RockOrePropertiesDatabase
             foreach (Control control in energyControls)
             {
                 control.Enabled = enabled;
+            }
+
+            if (btnAIExplosiveType != null)
+            {
+                btnAIExplosiveType.Visible = true;
+                btnAIExplosiveType.BringToFront();
+            }
+
+            if (chkExplosive != null)
+            {
+                chkExplosive.Visible = true;
+                chkExplosive.BringToFront();
             }
 
             if (txtPredictedPPV != null)
@@ -6038,6 +6262,13 @@ namespace RockOrePropertiesDatabase
             }
 
             UpdateExplosiveSelectionCheckbox();
+
+            if (chkExplosive != null)
+            {
+                chkExplosive.EditValue = enabled;
+                chkExplosive.Checked = enabled;
+                chkExplosive.Refresh();
+            }
         }
 
         private void txtExplosiveDensity_TextChanged(object sender, EventArgs e)
@@ -6060,6 +6291,27 @@ namespace RockOrePropertiesDatabase
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
             TryCalculateLDRatio();
             TryCalculateTotalMass();
+            TryCalculateBlastholeCollar();
+        }
+
+        private void txtBlastholeDepth_TextChanged(object sender, EventArgs e)
+        {
+            TryCalculateBlastholeCollar();
+        }
+
+        private void TryCalculateBlastholeCollar()
+        {
+            bool hasDepth = double.TryParse(txtBlastholeDepth?.Text, out double blastholeDepth);
+            bool hasLength = double.TryParse(txtLength?.Text, out double columnLength);
+
+            if (!hasDepth || !hasLength)
+            {
+                txtBlastholeCollar?.Clear();
+                return;
+            }
+
+            double blastholeCollar = blastholeDepth - columnLength;
+            txtBlastholeCollar.Text = blastholeCollar.ToString("F2");
         }
 
         private void txtTotalMass_TextChanged(object sender, EventArgs e)
@@ -6079,6 +6331,7 @@ namespace RockOrePropertiesDatabase
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
             TryCalculateImpedanceValue();
+            TryCalculateScaledTime();
         }
 
         private void txtKIntercept_TextChanged(object sender, EventArgs e)
@@ -7575,7 +7828,20 @@ namespace RockOrePropertiesDatabase
                             didPopulateRockFromAi = true;
                             SetProgress(60);
                             // Publish the selected rock/ore/mineral directly to Form1.
-                            txtRockName.Text = selectedRock.RockName;
+                            bool includeEnergyDissipation = form2.IncludeEnergyDissipationCharacteristics;
+                            pendingEnergyDissipationChoice = includeEnergyDissipation;
+                            try
+                            {
+                                txtRockName.Text = selectedRock.RockName;
+                            }
+                            finally
+                            {
+                                if (pendingEnergyDissipationChoice.HasValue)
+                                {
+                                    pendingEnergyDissipationChoice = null;
+                                    SetEnergyDissipationParametersEnabled(includeEnergyDissipation);
+                                }
+                            }
 
                             string effectiveRange = string.IsNullOrWhiteSpace(selectedRange)
                                 ? "TYPICAL"

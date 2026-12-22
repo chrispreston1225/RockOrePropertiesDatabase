@@ -845,9 +845,12 @@ namespace RockOrePropertiesDatabase
 
         private void AddParameters(SQLiteCommand cmd, RockData data)
         {
-            cmd.Parameters.AddWithValue("@RockName", data.RockName ?? (object)DBNull.Value);
+            string sanitizedRockName = RockNameSanitizer.SanitizeRockOrMineralText(data.RockName);
+            string sanitizedRockType = RockNameSanitizer.SanitizeRockOrMineralText(data.RockType);
+
+            cmd.Parameters.AddWithValue("@RockName", sanitizedRockName ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@Alias", data.Alias ?? (object)DBNull.Value);
-            cmd.Parameters.AddWithValue("@RockType", data.RockType ?? (object)DBNull.Value);
+            cmd.Parameters.AddWithValue("@RockType", sanitizedRockType ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@RelativeStrength", data.RelativeStrength ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@InfoSource", data.InfoSource ?? (object)DBNull.Value);
             cmd.Parameters.AddWithValue("@Country", data.Country ?? (object)DBNull.Value);
@@ -899,9 +902,9 @@ namespace RockOrePropertiesDatabase
             return new RockData
             {
                 Id = reader.GetInt32(reader.GetOrdinal("Id")),
-                RockName = reader.IsDBNull(reader.GetOrdinal("RockName")) ? null : reader.GetString(reader.GetOrdinal("RockName")),
+                RockName = reader.IsDBNull(reader.GetOrdinal("RockName")) ? null : RockNameSanitizer.SanitizeRockOrMineralText(reader.GetString(reader.GetOrdinal("RockName"))),
                 Alias = reader.IsDBNull(reader.GetOrdinal("Alias")) ? null : reader.GetString(reader.GetOrdinal("Alias")),
-                RockType = reader.IsDBNull(reader.GetOrdinal("RockType")) ? null : reader.GetString(reader.GetOrdinal("RockType")),
+                RockType = reader.IsDBNull(reader.GetOrdinal("RockType")) ? null : RockNameSanitizer.SanitizeRockOrMineralText(reader.GetString(reader.GetOrdinal("RockType"))),
                 RelativeStrength = reader.IsDBNull(reader.GetOrdinal("RelativeStrength")) ? null : reader.GetString(reader.GetOrdinal("RelativeStrength")),
                 InfoSource = reader.IsDBNull(reader.GetOrdinal("InfoSource")) ? null : reader.GetString(reader.GetOrdinal("InfoSource")),
                 Country = reader.IsDBNull(reader.GetOrdinal("Country")) ? null : reader.GetString(reader.GetOrdinal("Country")), 

@@ -16,7 +16,7 @@
     <RestoreSources>C:\Program Files\DevExpress 26.1\Components\System\Components\Packages;https://api.nuget.org/v3/index.json</RestoreSources>
     <RestoreAdditionalProjectSources></RestoreAdditionalProjectSources>
     <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
-    <DefaultItemExcludes>$(DefaultItemExcludes);packages\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);packages\**;session-state\**</DefaultItemExcludes>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
@@ -249,11 +249,12 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include=".session-state\" />
+    <Folder Include="session-state\files\" />
   </ItemGroup>
   <Target Name="CopyHelpFiles" AfterTargets="Build">
     <ItemGroup>
       <HelpFiles Include="$(MSBuildProjectDirectory)\Help\**\*.*" />
     </ItemGroup>
-    <Copy SourceFiles="@(HelpFiles)" DestinationFiles="@(HelpFiles-&gt;'$(TargetDir)Help\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(HelpFiles)" DestinationFiles="@(HelpFiles->'$(TargetDir)Help\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

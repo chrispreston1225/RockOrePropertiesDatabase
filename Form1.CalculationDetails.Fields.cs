@@ -51,12 +51,17 @@ namespace RockOrePropertiesDatabase
         private GroupControl grpEnergyDissipation;
         private ComboBoxEdit txtExplosiveName;
         private TextEdit txtDiameter;
+        private TextEdit txtBlastholeCollar;
+        private TextEdit txtBlastholeDepth;
         private TextEdit txtLength;
         private TextEdit txtLDRatio;
         private TextEdit txtExplosiveDensity;
         private TextEdit txtTotalQ;
         private TextEdit txtTotalMass;
         private TextEdit txtChargePerDelay;
+        private TextEdit txtScaledDistance;
+        private TextEdit txtScaledTime;
+        private TextEdit txtChargeEnergyPerDelay;
         private LabelControl lblDiameter;
         private LabelControl lblLength;
         private LabelControl lblLDRatio;

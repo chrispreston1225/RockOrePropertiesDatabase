@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -15,6 +16,7 @@ namespace RockOrePropertiesDatabase
 
         public RockPropertyData SelectedRock { get; private set; }
         public string SelectedRange { get; private set; }
+        public bool IncludeEnergyDissipationCharacteristics { get; private set; }
 
         public Form2(string rockName)
         {
@@ -24,16 +26,69 @@ namespace RockOrePropertiesDatabase
             database = new RockPropertiesDatabase();
             currentRocks = new List<RockPropertyData>();
             rockRecordLookup = new Dictionary<string, RockData>(StringComparer.OrdinalIgnoreCase);
+            ApplyWordLightGraySkin();
+        }
+
+        private void ApplyWordLightGraySkin()
+        {
+            Color wordLightGray = Color.Gainsboro;
+
+            BackColor = wordLightGray;
+            ForeColor = Color.Black;
+
+            grpFilters.Appearance.BackColor = wordLightGray;
+            grpFilters.Appearance.Options.UseBackColor = true;
+            grpFilters.AppearanceCaption.BackColor = wordLightGray;
+            grpFilters.AppearanceCaption.BorderColor = wordLightGray;
+            grpFilters.AppearanceCaption.Options.UseBackColor = true;
+            grpFilters.AppearanceCaption.Options.UseBorderColor = true;
+
+            grpRangeSelection.Appearance.BackColor = wordLightGray;
+            grpRangeSelection.Appearance.Options.UseBackColor = true;
+            grpRangeSelection.AppearanceCaption.BackColor = wordLightGray;
+            grpRangeSelection.AppearanceCaption.BorderColor = wordLightGray;
+            grpRangeSelection.AppearanceCaption.Options.UseBackColor = true;
+            grpRangeSelection.AppearanceCaption.Options.UseBorderColor = true;
+
+            txtCurrentRockName.BackColor = wordLightGray;
+            txtCurrentRockName.ForeColor = Color.Black;
+
+            lstRocks.BackgroundColor = Color.White;
+            lstRocks.GridColor = wordLightGray;
+            lstRocks.ColumnHeadersDefaultCellStyle.BackColor = wordLightGray;
+            lstRocks.ColumnHeadersDefaultCellStyle.SelectionBackColor = wordLightGray;
+
+            dgvProperties.BackgroundColor = Color.White;
+            dgvProperties.GridColor = wordLightGray;
+            dgvProperties.ColumnHeadersDefaultCellStyle.BackColor = wordLightGray;
+            dgvProperties.ColumnHeadersDefaultCellStyle.SelectionBackColor = wordLightGray;
+        }
+
+        private static void EnsureControlsVisible(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                control.Visible = true;
+
+                if (control.HasChildren)
+                {
+                    EnsureControlsVisible(control);
+                }
+            }
         }
 
         private async void Form2_Load(object sender, EventArgs e)
         {
             InitializeRocksGrid();
+            EnsureControlsVisible(this);
 
-            // Display the rock name beside the label
-            lblRockName.Text = "Current Rock/Ore:";
+            // Display the current rock details
             UpdateCurrentRockNameDisplay(rockName);
+            lblRockName.Text = "Rock/Ore Name:";
+            lblRockName.Visible = true;
+            lblRockName.BringToFront();
             txtCurrentRockName.Visible = true;
+            txtCurrentRockName.BringToFront();
 
             // Initialize DataGridView controls
             InitializePropertiesGrid();
@@ -108,6 +163,8 @@ namespace RockOrePropertiesDatabase
             dgvProperties.DefaultCellStyle.Padding = Padding.Empty;
             dgvProperties.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.White;
             dgvProperties.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.Black;
+            dgvProperties.Columns[0].DefaultCellStyle.Font = new System.Drawing.Font("Tahoma", 8.25F, FontStyle.Bold);
+            dgvProperties.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
             dgvProperties.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
             dgvProperties.AllowUserToResizeRows = false;
             dgvProperties.RowTemplate.Height = 18;
@@ -187,7 +244,7 @@ namespace RockOrePropertiesDatabase
 
                 foreach (RockData record in records)
                 {
-                    string key = (record?.RockName ?? string.Empty).Trim();
+                    string key = RockNameSanitizer.SanitizeRockOrMineralText(record?.RockName)?.Trim();
                     if (string.IsNullOrWhiteSpace(key) || rockRecordLookup.ContainsKey(key))
                         continue;
 
@@ -205,7 +262,11 @@ namespace RockOrePropertiesDatabase
             if (string.IsNullOrWhiteSpace(name))
                 return null;
 
-            rockRecordLookup.TryGetValue(name.Trim(), out RockData record);
+            string lookupName = RockNameSanitizer.SanitizeRockOrMineralText(name)?.Trim();
+            if (string.IsNullOrWhiteSpace(lookupName))
+                return null;
+
+            rockRecordLookup.TryGetValue(lookupName, out RockData record);
             return record;
         }
 
@@ -213,8 +274,9 @@ namespace RockOrePropertiesDatabase
         {
             foreach (string value in values)
             {
-                if (!string.IsNullOrWhiteSpace(value))
-                    return value.Trim().ToUpperInvariant();
+                string sanitizedValue = RockNameSanitizer.SanitizeRockOrMineralText(value);
+                if (!string.IsNullOrWhiteSpace(sanitizedValue))
+                    return sanitizedValue.Trim().ToUpperInvariant();
             }
 
             return "N/A";
@@ -375,6 +437,11 @@ namespace RockOrePropertiesDatabase
 
         private void btnOK_Click(object sender, EventArgs e)
         {
+            if (lstRocks.CurrentRow?.Tag is RockPropertyData rock)
+            {
+                SelectedRock = rock;
+            }
+
             if (SelectedRock == null)
             {
                 MessageBox.Show(
@@ -382,13 +449,19 @@ namespace RockOrePropertiesDatabase
                     "No Selection",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
-                this.DialogResult = DialogResult.None;
+                DialogResult = DialogResult.None;
                 return;
             }
 
-            // Range selectors were removed; use the standard display range.
-            SelectedRange = "TYPICAL";
+            DialogResult includeEnergyResult = MessageBox.Show(
+                this,
+                "Include Energy Dissipation Characteristics (explosive component) for this selection?",
+                "Energy Dissipation Characteristics",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
 
+            IncludeEnergyDissipationCharacteristics = includeEnergyResult == DialogResult.Yes;
+            SelectedRange = "TYPICAL";
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -435,6 +508,9 @@ namespace RockOrePropertiesDatabase
             lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "RelativeStrength", HeaderText = "Relative Strength", FillWeight = 16f, ReadOnly = true });
             lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "Region", HeaderText = "Region", FillWeight = 17f, ReadOnly = true });
             lstRocks.Columns.Add(new DataGridViewTextBoxColumn { Name = "Country", HeaderText = "Country", FillWeight = 17f, ReadOnly = true });
+
+            lstRocks.Columns[1].DefaultCellStyle.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            lstRocks.Columns[3].AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
         }
 
         private static void DrawDottedGridCell(object sender, DataGridViewCellPaintingEventArgs e)
