@@ -14,6 +14,7 @@ namespace RockOrePropertiesDatabase
         public RockEstimateResults()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             ApplyValues = false;
         }
 

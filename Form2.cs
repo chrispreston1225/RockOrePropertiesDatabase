@@ -16,11 +16,11 @@ namespace RockOrePropertiesDatabase
 
         public RockPropertyData SelectedRock { get; private set; }
         public string SelectedRange { get; private set; }
-        public bool IncludeEnergyDissipationCharacteristics { get; private set; }
 
         public Form2(string rockName)
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             this.rockName = rockName;
             this.Text = "Select Properties Range";
             database = new RockPropertiesDatabase();
@@ -453,14 +453,6 @@ namespace RockOrePropertiesDatabase
                 return;
             }
 
-            DialogResult includeEnergyResult = MessageBox.Show(
-                this,
-                "Include Energy Dissipation Characteristics (explosive component) for this selection?",
-                "Energy Dissipation Characteristics",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            IncludeEnergyDissipationCharacteristics = includeEnergyResult == DialogResult.Yes;
             SelectedRange = "TYPICAL";
             DialogResult = DialogResult.OK;
             Close();

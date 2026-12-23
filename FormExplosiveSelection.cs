@@ -18,6 +18,7 @@ namespace RockOrePropertiesDatabase
         public FormExplosiveSelection(string explosiveName, IEnumerable<ExplosivePropertyData> explosives)
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             this.explosiveName = explosiveName;
             allExplosives = (explosives ?? Enumerable.Empty<ExplosivePropertyData>())
                 .Where(e => e != null && !string.IsNullOrWhiteSpace(e.TradeName))

@@ -144,6 +144,13 @@ namespace DevExpress.UITemplates.Collection.Editors {
                 return new CountrySelectorContextImageOptions(this);
             }
             Image DevExpress.Utils.Text.IStringImageProvider.GetImage(string id) {
+                if(string.IsNullOrWhiteSpace(id))
+                    return null;
+
+                id = id.Trim();
+                if(id.Length != 2)
+                    return null;
+
                 var scaleDpi = ((CountryChooser)OwnerEdit)?.ScaleDPI ?? DevExpress.Utils.DPI.ScaleHelper.NoScale;
                 var imgSize = scaleDpi.ScaleSize(ContextImageOptions.SvgImageSize);
                 return CountryFlags.GetISO2GlyphOrFlag(LookAndFeel, id, imgSize);

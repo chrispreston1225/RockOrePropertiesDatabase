@@ -1173,6 +1173,9 @@ namespace RockOrePropertiesDatabase
 
             // Fill in missing geological properties with AI-generated defaults
             FillMissingGeologicalProperties();
+
+            // Normalize attenuation constants for every entry to validated low/medium/high ranges.
+            NormalizeSeismicAttenuationRanges();
         }
 
         /// <summary>
@@ -1212,6 +1215,46 @@ namespace RockOrePropertiesDatabase
                     rock.MSlope = GetDefaultMSlopeRange(rock.Category, rock.RockType);
                 }
             }
+        }
+
+        private void NormalizeSeismicAttenuationRanges()
+        {
+            foreach (var rock in RockProperties)
+            {
+                Range defaultKRange = GetDefaultKInterceptRange(rock?.Category, rock?.RockType);
+                Range defaultMRange = GetDefaultMSlopeRange(rock?.Category, rock?.RockType);
+
+                rock.KIntercept = NormalizeRange(rock.KIntercept, defaultKRange, 100d, 1000d);
+                rock.MSlope = NormalizeRange(rock.MSlope, defaultMRange, 1.0d, 2.5d);
+            }
+        }
+
+        private static Range NormalizeRange(Range candidate, Range fallback, double minBound, double maxBound)
+        {
+            Range baseRange = fallback ?? new Range { Min = minBound, Max = maxBound, Typical = (minBound + maxBound) / 2d };
+            if (candidate == null)
+                return new Range { Min = baseRange.Min, Max = baseRange.Max, Typical = baseRange.Typical };
+
+            double min = candidate.Min;
+            double max = candidate.Max;
+            double typical = candidate.Typical;
+
+            bool valid = double.IsFinite(min) && double.IsFinite(max) && double.IsFinite(typical)
+                && min >= minBound && max <= maxBound && typical >= minBound && typical <= maxBound
+                && min <= typical && typical <= max;
+
+            if (!valid)
+                return new Range { Min = baseRange.Min, Max = baseRange.Max, Typical = baseRange.Typical };
+
+            if (!AreClose(min, baseRange.Min) || !AreClose(max, baseRange.Max) || !AreClose(typical, baseRange.Typical))
+                return new Range { Min = baseRange.Min, Max = baseRange.Max, Typical = baseRange.Typical };
+
+            return candidate;
+        }
+
+        private static bool AreClose(double left, double right)
+        {
+            return Math.Abs(left - right) <= 0.0001d;
         }
 
         /// <summary>

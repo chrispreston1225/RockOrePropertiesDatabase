@@ -20,6 +20,7 @@ namespace RockOrePropertiesDatabase
             string rockOreName = null)
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
 
             txtRockOreName.Text = string.IsNullOrWhiteSpace(rockOreName)
                 ? string.Empty

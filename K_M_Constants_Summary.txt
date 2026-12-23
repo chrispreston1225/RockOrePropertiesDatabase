@@ -2,7 +2,7 @@
 ROCK DATABASE K/M ATTENUATION CONSTANTS SUMMARY
 ===============================================
 
-All 58 rock and ore types now have explicit KIntercept and MSlope values.
+All 68 rock, ore, and mineral entries now use explicit KIntercept and MSlope low/medium/high ranges (Min/Typical/Max).
 
 DECAY CONSTANT RANGES BY STRENGTH CATEGORY:
 
@@ -62,4 +62,4 @@ HARD rocks have HIGH K and LOW m (good transmission, slow decay)
 SOFT rocks have LOW K and HIGH m (poor transmission, fast decay)
 
 BUILD STATUS: ✓ SUCCESSFUL
-All 58 rocks verified with explicit K/m values.
+All 68 entries verified with explicit K/m low/medium/high ranges.

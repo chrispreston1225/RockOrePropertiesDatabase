@@ -17,6 +17,7 @@ namespace RockOrePropertiesDatabase
         public RMRCorrelationResults()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
         }
 
         /// <summary>

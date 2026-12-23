@@ -24,6 +24,7 @@ namespace RockOrePropertiesDatabase
             try
             {
                 InitializeComponent();
+                ButtonSelectionHighlighter.Apply(this);
                 LoadHelpContent();
                 PopulateTopics();
             }

@@ -9,6 +9,7 @@ namespace RockOrePropertiesDatabase
         public PropertiesLoadedDialog()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             titleLabel.Text = "Properties loaded";
             EnsureControlsVisible(this);
         }

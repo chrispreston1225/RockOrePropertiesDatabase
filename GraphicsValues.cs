@@ -12,6 +12,7 @@ namespace RockOrePropertiesDatabase
         public GraphicsValues()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             random = new Random();
             InitializeRMRGrid();
         }

@@ -92,7 +92,7 @@ namespace RockOrePropertiesDatabase
             lblRQD = new LabelControl();
             lblSpecificDensity = new LabelControl();
             lblJRC = new LabelControl();
-            txtKIntercept = new TextEdit();
+            txtKIntercept = new ComboBoxEdit();
             lblKIntercept = new LabelControl();
             txtmSlope = new TextEdit();
             lblmSlope = new LabelControl();
@@ -625,7 +625,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtGeologyDensity
             // 
-            txtGeologyDensity.Location = new Point(150, 26);
+            txtGeologyDensity.Location = new Point(137, 26);
             txtGeologyDensity.Name = "txtGeologyDensity";
             txtGeologyDensity.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtGeologyDensity.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -639,7 +639,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtRMR
             // 
-            txtRMR.Location = new Point(68, 79);
+            txtRMR.Location = new Point(63, 78);
             txtRMR.Name = "txtRMR";
             txtRMR.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtRMR.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -651,7 +651,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtRQD
             // 
-            txtRQD.Location = new Point(188, 78);
+            txtRQD.Location = new Point(186, 77);
             txtRQD.Name = "txtRQD";
             txtRQD.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtRQD.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -663,7 +663,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtSpecificVolume
             // 
-            txtSpecificVolume.Location = new Point(150, 52);
+            txtSpecificVolume.Location = new Point(137, 52);
             txtSpecificVolume.Name = "txtSpecificVolume";
             txtSpecificVolume.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtSpecificVolume.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -675,7 +675,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtJRC
             // 
-            txtJRC.Location = new Point(305, 78);
+            txtJRC.Location = new Point(306, 78);
             txtJRC.Name = "txtJRC";
             txtJRC.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtJRC.Properties.Appearance.Font = new Font("Tahoma", 8F);
@@ -691,7 +691,7 @@ namespace RockOrePropertiesDatabase
             btnRMR.Appearance.ForeColor = Color.DarkBlue;
             btnRMR.Appearance.Options.UseFont = true;
             btnRMR.Appearance.Options.UseForeColor = true;
-            btnRMR.Location = new Point(125, 79);
+            btnRMR.Location = new Point(126, 78);
             btnRMR.Name = "btnRMR";
             btnRMR.Size = new Size(18, 20);
             btnRMR.TabIndex = 21;
@@ -704,7 +704,7 @@ namespace RockOrePropertiesDatabase
             btnRQD.Appearance.ForeColor = Color.DarkBlue;
             btnRQD.Appearance.Options.UseFont = true;
             btnRQD.Appearance.Options.UseForeColor = true;
-            btnRQD.Location = new Point(245, 78);
+            btnRQD.Location = new Point(249, 77);
             btnRQD.Name = "btnRQD";
             btnRQD.Size = new Size(18, 20);
             btnRQD.TabIndex = 24;
@@ -717,7 +717,7 @@ namespace RockOrePropertiesDatabase
             btnJRC.Appearance.ForeColor = Color.DarkBlue;
             btnJRC.Appearance.Options.UseFont = true;
             btnJRC.Appearance.Options.UseForeColor = true;
-            btnJRC.Location = new Point(362, 78);
+            btnJRC.Location = new Point(369, 78);
             btnJRC.Name = "btnJRC";
             btnJRC.Size = new Size(18, 20);
             btnJRC.TabIndex = 26;
@@ -726,7 +726,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblGeologyDensity
             // 
-            lblGeologyDensity.Location = new Point(43, 29);
+            lblGeologyDensity.Location = new Point(30, 29);
             lblGeologyDensity.Name = "lblGeologyDensity";
             lblGeologyDensity.Size = new Size(101, 13);
             lblGeologyDensity.TabIndex = 11;
@@ -734,7 +734,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRMR
             // 
-            lblRMR.Location = new Point(36, 82);
+            lblRMR.Location = new Point(29, 81);
             lblRMR.Name = "lblRMR";
             lblRMR.Size = new Size(26, 13);
             lblRMR.TabIndex = 19;
@@ -742,7 +742,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblRQD
             // 
-            lblRQD.Location = new Point(157, 82);
+            lblRQD.Location = new Point(152, 81);
             lblRQD.Name = "lblRQD";
             lblRQD.Size = new Size(26, 13);
             lblRQD.TabIndex = 22;
@@ -750,7 +750,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblSpecificDensity
             // 
-            lblSpecificDensity.Location = new Point(26, 55);
+            lblSpecificDensity.Location = new Point(13, 55);
             lblSpecificDensity.Name = "lblSpecificDensity";
             lblSpecificDensity.Size = new Size(119, 13);
             lblSpecificDensity.TabIndex = 15;
@@ -758,7 +758,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblJRC
             // 
-            lblJRC.Location = new Point(276, 82);
+            lblJRC.Location = new Point(275, 82);
             lblJRC.Name = "lblJRC";
             lblJRC.Size = new Size(23, 13);
             lblJRC.TabIndex = 25;
@@ -766,20 +766,22 @@ namespace RockOrePropertiesDatabase
             // 
             // txtKIntercept
             // 
-            txtKIntercept.Location = new Point(325, 26);
+            txtKIntercept.Location = new Point(320, 26);
             txtKIntercept.Name = "txtKIntercept";
             txtKIntercept.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtKIntercept.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtKIntercept.Properties.Appearance.Options.UseBackColor = true;
             txtKIntercept.Properties.Appearance.Options.UseFont = true;
-            txtKIntercept.Size = new Size(55, 20);
+            txtKIntercept.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] { new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo) });
+            txtKIntercept.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            txtKIntercept.Size = new Size(92, 20);
             txtKIntercept.TabIndex = 14;
             txtKIntercept.ToolTip = "k (Intercept)";
             txtKIntercept.EditValueChanged += txtKIntercept_TextChanged;
             // 
             // lblKIntercept
             // 
-            lblKIntercept.Location = new Point(215, 29);
+            lblKIntercept.Location = new Point(211, 29);
             lblKIntercept.Name = "lblKIntercept";
             lblKIntercept.Size = new Size(103, 13);
             lblKIntercept.TabIndex = 13;
@@ -787,20 +789,20 @@ namespace RockOrePropertiesDatabase
             // 
             // txtmSlope
             // 
-            txtmSlope.Location = new Point(325, 52);
+            txtmSlope.Location = new Point(320, 52);
             txtmSlope.Name = "txtmSlope";
             txtmSlope.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtmSlope.Properties.Appearance.Font = new Font("Tahoma", 8F);
             txtmSlope.Properties.Appearance.Options.UseBackColor = true;
             txtmSlope.Properties.Appearance.Options.UseFont = true;
-            txtmSlope.Size = new Size(55, 20);
+            txtmSlope.Size = new Size(92, 20);
             txtmSlope.TabIndex = 18;
             txtmSlope.ToolTip = "m (Slope)";
             txtmSlope.EditValueChanged += txtmSlope_TextChanged;
             // 
             // lblmSlope
             // 
-            lblmSlope.Location = new Point(237, 55);
+            lblmSlope.Location = new Point(233, 55);
             lblmSlope.Name = "lblmSlope";
             lblmSlope.Size = new Size(81, 13);
             lblmSlope.TabIndex = 17;
@@ -964,7 +966,7 @@ namespace RockOrePropertiesDatabase
             Appearance.Options.UseTextOptions = true;
             Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
             AutoScaleDimensions = new SizeF(6F, 13F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleMode = AutoScaleMode.None;
             ClientSize = new Size(868, 395);
             Controls.Add(labelControl1);
             Controls.Add(progressBarSave);
@@ -1074,7 +1076,7 @@ namespace RockOrePropertiesDatabase
         private DevExpress.XtraEditors.LabelControl lblRQD;
         private DevExpress.XtraEditors.LabelControl lblSpecificDensity;
         private DevExpress.XtraEditors.LabelControl lblJRC;
-        private DevExpress.XtraEditors.TextEdit txtKIntercept;
+        private DevExpress.XtraEditors.ComboBoxEdit txtKIntercept;
         private DevExpress.XtraEditors.TextEdit txtmSlope;
         private DevExpress.XtraEditors.ComboBoxEdit cboSavedRecords;
         private DevExpress.XtraEditors.SimpleButton btnNewRecord;

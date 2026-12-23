@@ -118,6 +118,9 @@
     <EmbeddedResource Update="CalculationDetailsForm.resx">
       <DependentUpon>CalculationDetailsForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Update="StartupOreSearchDialog.resx">
+      <DependentUpon>StartupOreSearchDialog.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="GraphicsValues.resx">
       <DependentUpon>GraphicsValues.cs</DependentUpon>
     </EmbeddedResource>

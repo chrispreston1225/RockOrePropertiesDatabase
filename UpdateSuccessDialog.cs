@@ -90,6 +90,7 @@ namespace RockOrePropertiesDatabase
 
             AcceptButton = okButton;
             CancelButton = okButton;
+            ButtonSelectionHighlighter.Apply(this);
         }
 
         private static void AddRow(DataGridView grid, string parameter, string value, bool boldValue = false)

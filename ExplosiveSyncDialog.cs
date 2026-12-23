@@ -9,6 +9,7 @@ namespace RockOrePropertiesDatabase
         public ExplosiveSyncDialog()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             EnsureControlsVisible(this);
         }
 

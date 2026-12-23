@@ -15,6 +15,7 @@ namespace RockOrePropertiesDatabase
         public XtraUserControl1()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
         }
     }
 }

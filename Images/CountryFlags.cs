@@ -111,6 +111,13 @@ namespace DevExpress.UITemplates.Collection.Images {
         [ThreadStatic]
         static Dictionary<int, Image> glyphCache;
         public static Image GetISO2GlyphOrFlag(ISkinProvider skinProvider, string iso2, Size glyphSize, ISvgPaletteProvider palette = null) {
+            if(string.IsNullOrWhiteSpace(iso2))
+                return null;
+
+            iso2 = iso2.Trim();
+            if(iso2.Length != 2 || glyphSize.Width <= 0 || glyphSize.Height <= 0)
+                return null;
+
             if(glyphCache == null)
                 glyphCache = new Dictionary<int, Image>(Utilities.Countries.All.Count * 2);
             int key = HashCodeHelper.Calculate(glyphSize.Width, glyphSize.Height, iso2[0], iso2[1]);

@@ -13,24 +13,15 @@ namespace RockOrePropertiesDatabase
         public const string DynamicCharacteristicsGroupName = "grpDynamicChar";
         public const string LocalStrengthsGroupName = "grpLocalStrengths";
 
-        private static readonly Size FixedWindowSize = new Size(927, 503);
-
-        private readonly List<GroupControl> hostedGroups = new List<GroupControl>();
-        private readonly Dictionary<string, GroupControl> hostedGroupsByName = new Dictionary<string, GroupControl>(StringComparer.OrdinalIgnoreCase);
-        private bool hasRuntimeAttachedGroups;
-
         public CalculationDetailsForm()
         {
             InitializeComponent();
             ReindexDynamicCharacteristicsTextBoxesTopToBottom();
             ReindexLocalStrengthTextBoxesTopToBottom();
             ReindexEnergyDissipationControlsRowMajor();
-            AutoScaleMode = AutoScaleMode.None;
-            Size = FixedWindowSize;
-            MinimumSize = FixedWindowSize;
-            MaximumSize = FixedWindowSize;
-            SetAllPreviewTextEditsEditable(this);
+            SetPreviewTextEditModes(this);
             EnsureControlsVisible(this);
+            ButtonSelectionHighlighter.Apply(this);
             previewBtnAi.Visible = true;
             previewChkExplosive.Visible = true;
         }
@@ -38,6 +29,12 @@ namespace RockOrePropertiesDatabase
         public GroupControl EnergyDissipationGroup => previewGrpEnergyDissipation;
         public GroupControl DynamicCharacteristicsGroup => previewGrpDynamicChar;
         public GroupControl LocalStrengthsGroup => previewGrpLocalStrengths;
+        public GroupControl SavedRecordsGroup => previewGrpSavedRecords;
+        public ComboBoxEdit SavedRecordsControl => previewCboSavedRecords;
+        public SimpleButton NewRecordButton => null;
+        public SimpleButton DeleteRecordButton => previewBtnDelete;
+        public SimpleButton SaveRecordButton => previewBtnSave;
+        public SimpleButton ListRecordsButton => previewBtnList;
         public ComboBoxEdit ExplosiveNameControl => previewTxtExplosiveName;
         public TextEdit DiameterControl => previewTxtDiameter;
         public TextEdit BlastholeCollarControl => previewTxtBlastholeCollar;
@@ -59,6 +56,7 @@ namespace RockOrePropertiesDatabase
         public TextEdit ScaledTimeControl => previewTxtScaledTime;
         public TextEdit ChargeEnergyPerDelayControl => previewTxtChargeEnergyPerDelay;
         public SimpleButton ExplosiveAiButton => previewBtnAi;
+        public SimpleButton RefreshCalculationsButton => previewBtnRefreshCalculations;
         public CheckEdit ExplosiveCheckbox => previewChkExplosive;
         public TextEdit DynamicYoungsModulusControl => previewTxtDynamicYoungs;
         public TextEdit DynamicBulkModulusControl => previewTxtDynamicBulk;
@@ -70,6 +68,7 @@ namespace RockOrePropertiesDatabase
         public TextEdit ImpedanceValueControl => previewTxtImpedance;
         public TextEdit PredictedPPVControl => previewTxtPpv;
         public TextEdit StressMPaControl => previewTxtStress;
+        public TextEdit StressBoreholePressureControl => previewTxtStressBoreholePressure;
         public TextEdit StaticTensileControl => previewTxtStaticTensile;
         public TextEdit StaticCompressiveControl => previewTxtStaticCompressive;
         public TextEdit DynamicTensileControl => previewTxtDynamicTensile;
@@ -133,18 +132,22 @@ namespace RockOrePropertiesDatabase
             }
         }
 
-        private static void SetAllPreviewTextEditsEditable(Control parent)
+        private static void SetPreviewTextEditModes(Control parent)
         {
             foreach (Control control in parent.Controls)
             {
                 if (control is TextEdit textEdit)
                 {
-                    textEdit.Properties.ReadOnly = false;
+                    bool isLightYellow = textEdit.Properties.Appearance.Options.UseBackColor
+                        && textEdit.Properties.Appearance.BackColor == Color.LightYellow;
+
+                    textEdit.Properties.ReadOnly = isLightYellow;
+                    textEdit.TabStop = !isLightYellow;
                 }
 
                 if (control.HasChildren)
                 {
-                    SetAllPreviewTextEditsEditable(control);
+                    SetPreviewTextEditModes(control);
                 }
             }
         }
@@ -164,62 +167,6 @@ namespace RockOrePropertiesDatabase
 
         public void AttachCalculationGroups(params GroupControl[] groups)
         {
-            if (groups == null || groups.Length == 0)
-                return;
-
-            Point savedRecordsLocation = previewGrpSavedRecords.Location;
-
-            SuspendLayout();
-            try
-            {
-                hostedGroups.Clear();
-                hostedGroupsByName.Clear();
-
-                if (!hasRuntimeAttachedGroups)
-                {
-                    Controls.Clear();
-                    hasRuntimeAttachedGroups = true;
-                }
-
-                if (previewProgressBar != null && !previewProgressBar.IsDisposed)
-                {
-                    previewProgressBar.Minimum = 0;
-                    previewProgressBar.Maximum = 100;
-                    previewProgressBar.Visible = true;
-                    Controls.Add(previewProgressBar);
-                }
-
-                if (previewBtnClose != null && !previewBtnClose.IsDisposed)
-                {
-                    previewBtnClose.Visible = true;
-                    Controls.Add(previewBtnClose);
-                }
-
-                foreach (GroupControl group in groups.Where(group => group != null))
-                {
-                    if (group.Parent != null)
-                    {
-                        group.Parent.Controls.Remove(group);
-                    }
-
-                    if (string.Equals(group.Name, "grpSavedRecords", StringComparison.OrdinalIgnoreCase))
-                    {
-                        group.Location = savedRecordsLocation;
-                    }
-
-                    group.Visible = true;
-                    EnsureControlsVisible(group);
-                    Controls.Add(group);
-                    hostedGroups.Add(group);
-                    hostedGroupsByName[group.Name] = group;
-                }
-
-                UpdateScrollArea();
-            }
-            finally
-            {
-                ResumeLayout(performLayout: true);
-            }
         }
 
         public IEnumerable<Control> GetGroupControls(string groupName)
@@ -227,18 +174,40 @@ namespace RockOrePropertiesDatabase
             if (string.IsNullOrWhiteSpace(groupName))
                 return Enumerable.Empty<Control>();
 
-            if (!hostedGroupsByName.TryGetValue(groupName, out GroupControl group) || group == null)
+            GroupControl group = null;
+            if (string.Equals(groupName, EnergyDissipationGroupName, StringComparison.OrdinalIgnoreCase))
+                group = previewGrpEnergyDissipation;
+            else if (string.Equals(groupName, DynamicCharacteristicsGroupName, StringComparison.OrdinalIgnoreCase))
+                group = previewGrpDynamicChar;
+            else if (string.Equals(groupName, LocalStrengthsGroupName, StringComparison.OrdinalIgnoreCase))
+                group = previewGrpLocalStrengths;
+            else if (string.Equals(groupName, "grpSavedRecords", StringComparison.OrdinalIgnoreCase))
+                group = previewGrpSavedRecords;
+
+            if (group == null || group.IsDisposed)
                 return Enumerable.Empty<Control>();
 
             return group.Controls.Cast<Control>();
         }
 
-        public void ShowProgressBar()
+        public void DetachCalculationGroups()
         {
-            if (previewProgressBar == null || previewProgressBar.IsDisposed)
+        }
+
+        private void ExecuteProgressBarAction(Action action)
+        {
+            if (previewProgressBar == null || previewProgressBar.IsDisposed || action == null)
                 return;
 
-            void show()
+            if (previewProgressBar.InvokeRequired)
+                previewProgressBar.Invoke((MethodInvoker)(() => action()));
+            else
+                action();
+        }
+
+        public void ShowProgressBar()
+        {
+            ExecuteProgressBarAction(() =>
             {
                 previewProgressBar.Minimum = 0;
                 previewProgressBar.Maximum = 100;
@@ -246,40 +215,24 @@ namespace RockOrePropertiesDatabase
                 previewProgressBar.Visible = true;
                 previewProgressBar.BringToFront();
                 previewProgressBar.Refresh();
-            }
-
-            if (previewProgressBar.InvokeRequired)
-                previewProgressBar.BeginInvoke((MethodInvoker)show);
-            else
-                show();
+            });
         }
 
         public void HideProgressBar()
         {
-            if (previewProgressBar == null || previewProgressBar.IsDisposed)
-                return;
-
-            void hide()
+            ExecuteProgressBarAction(() =>
             {
                 previewProgressBar.Minimum = 0;
                 previewProgressBar.Maximum = 100;
                 previewProgressBar.Value = 0;
                 previewProgressBar.Visible = false;
                 previewProgressBar.Refresh();
-            }
-
-            if (previewProgressBar.InvokeRequired)
-                previewProgressBar.BeginInvoke((MethodInvoker)hide);
-            else
-                hide();
+            });
         }
 
         public void SetProgress(int percent)
         {
-            if (previewProgressBar == null || previewProgressBar.IsDisposed)
-                return;
-
-            void update()
+            ExecuteProgressBarAction(() =>
             {
                 int clampedPercent = Math.Max(previewProgressBar.Minimum, Math.Min(previewProgressBar.Maximum, percent));
 
@@ -288,15 +241,7 @@ namespace RockOrePropertiesDatabase
 
                 previewProgressBar.Value = clampedPercent;
                 previewProgressBar.Refresh();
-
-                if (clampedPercent >= previewProgressBar.Maximum)
-                    HideProgressBar();
-            }
-
-            if (previewProgressBar.InvokeRequired)
-                previewProgressBar.BeginInvoke((MethodInvoker)update);
-            else
-                update();
+            });
         }
 
         private void previewBtnClose_Click(object sender, EventArgs e)
@@ -325,11 +270,9 @@ namespace RockOrePropertiesDatabase
             base.OnFormClosing(e);
         }
 
-        private void UpdateScrollArea()
+        private void previewTxtStress_EditValueChanged(object sender, EventArgs e)
         {
-            int requiredHeight = hostedGroups.Count == 0 ? 0 : hostedGroups.Max(group => group.Bottom) + 10;
-            AutoScrollMinSize = new Size(0, requiredHeight);
-        }
 
+        }
     }
 }

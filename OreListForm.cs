@@ -106,6 +106,7 @@ namespace RockOrePropertiesDatabase
             Controls.Add(titleLabel);
             Controls.Add(oreGrid);
             Controls.Add(closeButton);
+            ButtonSelectionHighlighter.Apply(this);
         }
 
         private static void DrawDottedGridCell(object sender, DataGridViewCellPaintingEventArgs e)

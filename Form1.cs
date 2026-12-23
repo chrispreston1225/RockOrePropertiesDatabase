@@ -11,6 +11,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Reflection;
 using DevExpress.UITemplates.Collection.Utilities;
+using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 
 namespace RockOrePropertiesDatabase
@@ -27,6 +28,7 @@ namespace RockOrePropertiesDatabase
         private bool unsavedChangesDirty = false;
         private bool rockInfoValidationInProgress = false;
         private bool localStrengthRecalculationInProgress = false;
+        private bool boreholeRadiusWarningActive = false;
         private bool? pendingEnergyDissipationChoice;
         private BindingList<ResultRow> resultsData;
         private RockPropertiesDatabase rockPropsDb;
@@ -51,10 +53,13 @@ namespace RockOrePropertiesDatabase
         private Font boldFont9;
         private Font boldFont10;
         private CalculationDetailsForm calculationDetailsForm;
+        private bool isUpdatingKInterceptRangeSelection;
+        private readonly List<KInterceptRangeOption> kInterceptRangeOptions = new List<KInterceptRangeOption>();
 
         public Form1()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
             CacheTextEntryBackColors(this);
 
             // Initialize cached fonts BEFORE InitializeGridView
@@ -142,24 +147,41 @@ namespace RockOrePropertiesDatabase
             EnsureCalculationDetailsFormInitialized();
         }
 
-        private void EnsureCalculationDetailsFormInitialized()
+        private void EnsureCalculationDetailsFormInitialized(bool forceRecreate = false)
         {
-            if (calculationDetailsForm != null && !calculationDetailsForm.IsDisposed)
-                return;
+            Dictionary<string, object> capturedEditValues = null;
+            if (calculationDetailsForm != null)
+            {
+                if (!calculationDetailsForm.IsDisposed)
+                {
+                    if (!forceRecreate)
+                        return;
+
+                    capturedEditValues = CaptureCalculationDetailsEditValues(calculationDetailsForm);
+                    calculationDetailsForm.Hide();
+                    calculationDetailsForm.DetachCalculationGroups();
+                    calculationDetailsForm.Dispose();
+                }
+
+                calculationDetailsForm = null;
+            }
 
             calculationDetailsForm = new CalculationDetailsForm();
 
             grpEnergyDissipation = calculationDetailsForm.EnergyDissipationGroup;
             grpDynamicChar = calculationDetailsForm.DynamicCharacteristicsGroup;
             grpLocalStrengths = calculationDetailsForm.LocalStrengthsGroup;
+            grpSavedRecords = calculationDetailsForm.SavedRecordsGroup;
+            cboSavedRecords = calculationDetailsForm.SavedRecordsControl;
+            btnNewRecord = calculationDetailsForm.NewRecordButton;
+            btnDeleteRecord = calculationDetailsForm.DeleteRecordButton;
+            btnSave = calculationDetailsForm.SaveRecordButton;
+            btnOreList = calculationDetailsForm.ListRecordsButton;
 
             txtExplosiveName = calculationDetailsForm.ExplosiveNameControl;
             txtExplosiveName.Properties.ReadOnly = false;
             txtExplosiveName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
-            txtExplosiveName.EditValueChanged -= txtExplosiveName_TextChanged;
-            txtExplosiveName.EditValueChanged += txtExplosiveName_TextChanged;
 
-            RefreshExplosiveNameComboBoxFromDatabase();
             txtDiameter = calculationDetailsForm.DiameterControl;
             txtBlastholeCollar = calculationDetailsForm.BlastholeCollarControl;
             txtBlastholeDepth = calculationDetailsForm.BlastholeDepthControl;
@@ -182,6 +204,13 @@ namespace RockOrePropertiesDatabase
             btnAIExplosiveType = calculationDetailsForm.ExplosiveAiButton;
             chkExplosive = calculationDetailsForm.ExplosiveCheckbox;
 
+            SimpleButton refreshCalculationsButton = calculationDetailsForm.RefreshCalculationsButton;
+            if (refreshCalculationsButton != null)
+            {
+                refreshCalculationsButton.Click -= RefreshAllCalculationsButton_Click;
+                refreshCalculationsButton.Click += RefreshAllCalculationsButton_Click;
+            }
+
             txtDynamicYoungsModulus = calculationDetailsForm.DynamicYoungsModulusControl;
             txtDynamicBulkModulus = calculationDetailsForm.DynamicBulkModulusControl;
             txtDynamicShearModulus = calculationDetailsForm.DynamicShearModulusControl;
@@ -192,6 +221,7 @@ namespace RockOrePropertiesDatabase
             txtImpedanceValue = calculationDetailsForm.ImpedanceValueControl;
             txtPredictedPPV = calculationDetailsForm.PredictedPPVControl;
             txtStressMPa = calculationDetailsForm.StressMPaControl;
+            txtStressBoreholePressure = calculationDetailsForm.StressBoreholePressureControl;
 
             txtStaticTensile = calculationDetailsForm.StaticTensileControl;
             txtStaticCompressive = calculationDetailsForm.StaticCompressiveControl;
@@ -200,11 +230,49 @@ namespace RockOrePropertiesDatabase
             txtInSituTensile = calculationDetailsForm.InSituTensileControl;
             txtInSituCompressive = calculationDetailsForm.InSituCompressiveControl;
 
+            RefreshExplosiveNameComboBoxFromDatabase();
+            txtExplosiveName.EditValueChanged -= txtExplosiveName_TextChanged;
+            txtExplosiveName.EditValueChanged += txtExplosiveName_TextChanged;
+
             if (calculationDetailsForm.ExportButton != null)
             {
                 calculationDetailsForm.ExportButton.Enabled = true;
                 calculationDetailsForm.ExportButton.Click -= button1_Click;
                 calculationDetailsForm.ExportButton.Click += button1_Click;
+            }
+
+            btnExporttoExcel = calculationDetailsForm.ExportButton;
+
+            if (btnNewRecord != null)
+            {
+                btnNewRecord.Click -= btnNewRecord_Click;
+                btnNewRecord.Click += btnNewRecord_Click;
+            }
+
+            if (btnDeleteRecord != null)
+            {
+                btnDeleteRecord.Click -= btnDeleteRecord_Click;
+                btnDeleteRecord.Click += btnDeleteRecord_Click;
+            }
+
+            if (btnSave != null)
+            {
+                btnSave.Click -= btnSave_Click;
+                btnSave.Click += btnSave_Click;
+            }
+
+            if (btnOreList != null)
+            {
+                btnOreList.Click -= btnOreList_Click;
+                btnOreList.Click += btnOreList_Click;
+            }
+
+            if (cboSavedRecords != null)
+            {
+                cboSavedRecords.SelectedIndexChanged -= cboSavedRecords_SelectedIndexChanged;
+                cboSavedRecords.SelectedIndexChanged += cboSavedRecords_SelectedIndexChanged;
+                cboSavedRecords.EditValueChanged -= CboSavedRecords_EditValueChanged;
+                cboSavedRecords.EditValueChanged += CboSavedRecords_EditValueChanged;
             }
 
             WirePpvAndStressCalculationEvents();
@@ -222,12 +290,64 @@ namespace RockOrePropertiesDatabase
             txtInSituCompressive.EditValueChanged -= txtInSituCompressive_TextChanged;
             txtInSituCompressive.EditValueChanged += txtInSituCompressive_TextChanged;
 
-            calculationDetailsForm.AttachCalculationGroups(GetDetachedCalculationGroups());
             ApplyTwoDecimalFormattingToTextEdits(calculationDetailsForm);
             TryCalculateBlastholeCollar();
             TryCalculateScaledDistance();
             TryCalculateScaledTime();
             TryCalculateChargeEnergyPerDelay();
+
+            if (capturedEditValues != null && capturedEditValues.Count > 0)
+            {
+                bool previousLoadingState = isLoadingRecord;
+                try
+                {
+                    isLoadingRecord = true;
+                    RestoreCalculationDetailsEditValues(calculationDetailsForm, capturedEditValues);
+                }
+                finally
+                {
+                    isLoadingRecord = previousLoadingState;
+                }
+            }
+        }
+
+        private static Dictionary<string, object> CaptureCalculationDetailsEditValues(Control parent)
+        {
+            var values = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            CaptureCalculationDetailsEditValuesRecursive(parent, values);
+            return values;
+        }
+
+        private static void CaptureCalculationDetailsEditValuesRecursive(Control parent, Dictionary<string, object> values)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (control is DevExpress.XtraEditors.BaseEdit baseEdit && !string.IsNullOrWhiteSpace(control.Name))
+                {
+                    values[control.Name] = baseEdit.EditValue;
+                }
+
+                if (control.HasChildren)
+                {
+                    CaptureCalculationDetailsEditValuesRecursive(control, values);
+                }
+            }
+        }
+
+        private static void RestoreCalculationDetailsEditValues(Control parent, IReadOnlyDictionary<string, object> values)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (control is DevExpress.XtraEditors.BaseEdit baseEdit && !string.IsNullOrWhiteSpace(control.Name) && values.TryGetValue(control.Name, out object editValue))
+                {
+                    baseEdit.EditValue = editValue;
+                }
+
+                if (control.HasChildren)
+                {
+                    RestoreCalculationDetailsEditValues(control, values);
+                }
+            }
         }
 
         private IEnumerable<Control> GetEnergyDissipationControls()
@@ -843,6 +963,16 @@ namespace RockOrePropertiesDatabase
 
         private void btnViewCalculatedParameters_Click(object sender, EventArgs e)
         {
+            if (!EnsureRockInfoRegionAndCountrySelected(showMessage: true))
+            {
+                if (string.IsNullOrWhiteSpace((txtRegion?.Text ?? string.Empty).Trim()))
+                    txtRegion?.Focus();
+                else
+                    cboCountry?.Focus();
+
+                return;
+            }
+
             ShowProgressBar();
             try
             {
@@ -1503,12 +1633,14 @@ namespace RockOrePropertiesDatabase
 
                 txtDetonationPressure.Text = detonationPressureGPa.ToString("F2");
                 txtGasPressure.Text = gasPressureGPa.ToString("F2");
+                TryCalculateStressBoreholePressure();
             }
             else
             {
                 txtImpedanceValueEnergy.Clear();
                 txtDetonationPressure.Clear();
                 txtGasPressure.Clear();
+                TryCalculateStressBoreholePressure();
             }
         }
 
@@ -1670,7 +1802,7 @@ namespace RockOrePropertiesDatabase
 
         private void TryCalculatePredictedPpv()
         {
-            bool hasKIntercept = double.TryParse(txtKIntercept.Text, out double kIntercept) && kIntercept > 0;
+            bool hasKIntercept = TryGetSelectedKInterceptValue(out double kIntercept) && kIntercept > 0;
             bool hasMSlope = double.TryParse(txtmSlope.Text, out double mSlope);
             bool hasDistance = double.TryParse(txtDistance.Text, out double distance) && distance > 0;
             bool hasChargePerDelay = double.TryParse(txtChargePerDelay.Text, out double chargePerDelay) && chargePerDelay > 0;
@@ -1737,24 +1869,33 @@ namespace RockOrePropertiesDatabase
 
         private void TryCalculateScaledTime()
         {
+            TryCalculateChargeEnergyPerDelay();
+
             bool hasDistance = double.TryParse(txtDistance?.Text, out double distance) && distance > 0;
-            bool hasChargePerDelay = double.TryParse(txtChargePerDelay?.Text, out double chargePerDelay) && chargePerDelay > 0;
-            bool hasDetonationVelocity = double.TryParse(txtDetonationVelocity?.Text, out double detonationVelocity) && detonationVelocity > 0;
 
-            if (!hasDistance || !hasChargePerDelay || !hasDetonationVelocity)
+            bool hasPWaveVelocity = double.TryParse(txtPWaveVelocity?.Text, out double pWaveVelocity) && pWaveVelocity > 0;
+            if (!hasPWaveVelocity)
+            {
+                hasPWaveVelocity = double.TryParse(txtDynamicPWaveVelocity?.Text, out pWaveVelocity) && pWaveVelocity > 0;
+            }
+
+            bool hasChargeEnergyPerDelay = double.TryParse(txtChargeEnergyPerDelay?.Text, out double chargeEnergyMegajoules) && chargeEnergyMegajoules > 0;
+
+            if (!hasDistance || !hasPWaveVelocity || !hasChargeEnergyPerDelay)
             {
                 txtScaledTime?.Clear();
                 return;
             }
 
-            double scaledTime = distance / (detonationVelocity * Math.Sqrt(chargePerDelay));
-            if (double.IsNaN(scaledTime) || double.IsInfinity(scaledTime) || scaledTime <= 0)
+            double scaledTimeSeconds = distance / (pWaveVelocity * Math.Sqrt(chargeEnergyMegajoules));
+            if (double.IsNaN(scaledTimeSeconds) || double.IsInfinity(scaledTimeSeconds) || scaledTimeSeconds <= 0)
             {
                 txtScaledTime?.Clear();
                 return;
             }
 
-            txtScaledTime.Text = scaledTime.ToString("F4");
+            double scaledTimeMicroseconds = scaledTimeSeconds * 1_000_000d;
+            txtScaledTime.Text = scaledTimeMicroseconds.ToString("F2");
         }
 
         private void TryCalculateChargeEnergyPerDelay()
@@ -1783,6 +1924,8 @@ namespace RockOrePropertiesDatabase
 
         private void TryCalculateStressMpa()
         {
+            TryCalculateStressBoreholePressure();
+
             bool hasRockDensity = double.TryParse(txtGeologyDensity.Text, out double rockDensity) && rockDensity > 0;
 
             bool hasPWaveVelocity = double.TryParse(txtPWaveVelocity.Text, out double pWaveVelocity) && pWaveVelocity > 0;
@@ -1809,6 +1952,61 @@ namespace RockOrePropertiesDatabase
             }
 
             txtStressMPa.Text = stressMpa.ToString("F2");
+        }
+
+        private void TryCalculateStressBoreholePressure()
+        {
+            if (txtStressBoreholePressure == null)
+                return;
+
+            bool hasDetonationPressure = double.TryParse(txtDetonationPressure?.Text, out double detonationPressureGPa) && detonationPressureGPa > 0;
+            bool hasDiameter = double.TryParse(txtDiameter?.Text, out double diameterMillimeters) && diameterMillimeters > 0;
+            bool hasDistance = double.TryParse(txtDistance?.Text, out double distanceMeters) && distanceMeters > 0;
+
+            if (!hasDetonationPressure || !hasDiameter || !hasDistance)
+            {
+                boreholeRadiusWarningActive = false;
+                txtStressBoreholePressure.Clear();
+                return;
+            }
+
+            double boreholeRadiusMeters = diameterMillimeters / 2000d;
+            if (boreholeRadiusMeters <= 0)
+            {
+                boreholeRadiusWarningActive = false;
+                txtStressBoreholePressure.Clear();
+                return;
+            }
+
+            if (distanceMeters < boreholeRadiusMeters)
+            {
+                if (!isLoadingRecord && !boreholeRadiusWarningActive)
+                {
+                    boreholeRadiusWarningActive = true;
+                    MessageBox.Show(
+                        $"The set distance ({distanceMeters:F2} m) is less than the borehole radius ({boreholeRadiusMeters:F3} m).\n\n" +
+                        "The borehole radius will be used as the effective radius for this calculation.",
+                        "Distance Below Borehole Radius",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+            }
+            else
+            {
+                boreholeRadiusWarningActive = false;
+            }
+
+            double effectiveRadiusMeters = Math.Max(distanceMeters, boreholeRadiusMeters);
+            double detonationPressureMpa = detonationPressureGPa * 1000d;
+            double boreholeStressMpa = detonationPressureMpa * Math.Pow(boreholeRadiusMeters / effectiveRadiusMeters, 2d);
+
+            if (double.IsNaN(boreholeStressMpa) || double.IsInfinity(boreholeStressMpa) || boreholeStressMpa < 0)
+            {
+                txtStressBoreholePressure.Clear();
+                return;
+            }
+
+            txtStressBoreholePressure.Text = boreholeStressMpa.ToString("F2");
         }
 
         /// <summary>
@@ -2477,6 +2675,7 @@ namespace RockOrePropertiesDatabase
                     txtImpedanceValueEnergy.Clear();
                     txtPredictedPPV.Clear();
                     txtStressMPa.Clear();
+                    txtStressBoreholePressure.Clear();
 
                     SetProgress(75);
 
@@ -2794,6 +2993,7 @@ namespace RockOrePropertiesDatabase
                     txtImpedanceValueEnergy.Clear();
                     txtPredictedPPV.Clear();
                     txtStressMPa.Clear();
+                    txtStressBoreholePressure.Clear();
 
                     SetProgress(75);
 
@@ -2872,6 +3072,7 @@ namespace RockOrePropertiesDatabase
             txtImpedanceValue.RightToLeft = RightToLeft.No;
             txtPredictedPPV.RightToLeft = RightToLeft.No;
             txtStressMPa.RightToLeft = RightToLeft.No;
+            txtStressBoreholePressure.RightToLeft = RightToLeft.No;
 
             // Local Strength Values controls
             txtStaticTensile.RightToLeft = RightToLeft.No;
@@ -4250,7 +4451,7 @@ namespace RockOrePropertiesDatabase
                 txtDetonationVelocity.Font = new Font(txtDetonationVelocity.Font, FontStyle.Bold);
             }
 
-            if (IsFieldChanged(txtKIntercept.Text, recordToCompare.KIntercept, "F2"))
+            if (IsKInterceptFieldChanged(recordToCompare.KIntercept))
             {
                 changedFields.Add("K Intercept");
                 txtKIntercept.ForeColor = Color.Red;
@@ -5482,8 +5683,15 @@ namespace RockOrePropertiesDatabase
                     txtDetonationPressure.Text = currentRecord.DetonationPressure?.ToString("F2") ?? "";
                     txtGasPressure.Text = currentRecord.GasPressure?.ToString("F2") ?? "";
                     txtImpedanceValueEnergy.Text = currentRecord.ExplosiveImpedance?.ToString("F2") ?? "";
-                    txtKIntercept.Text = currentRecord.KIntercept?.ToString("F2") ?? "";
-                    txtmSlope.Text = currentRecord.MSlope?.ToString("F2") ?? "";
+                    RockPropertyData catalogRockForRanges = rockPropsDb?.GetByName(currentRecord.RockName ?? string.Empty);
+                    ConfigureKInterceptRangeSelection(
+                        catalogRockForRanges?.KIntercept,
+                        catalogRockForRanges?.MSlope,
+                        "TYPICAL",
+                        currentRecord.KIntercept,
+                        currentRecord.MSlope,
+                        currentRecord.RelativeStrength,
+                        currentRecord.RockType);
 
                     SetProgress(70);
 
@@ -5569,7 +5777,7 @@ namespace RockOrePropertiesDatabase
                 DetonationPressure = double.TryParse(txtDetonationPressure.Text, out double detonationPressure) ? detonationPressure : (double?)null,
                 GasPressure = double.TryParse(txtGasPressure.Text, out double gasPressure) ? gasPressure : (double?)null,
                 ExplosiveImpedance = double.TryParse(txtImpedanceValueEnergy.Text, out double explosiveImpedance) ? explosiveImpedance : (double?)null,
-                KIntercept = double.TryParse(txtKIntercept.Text, out double kIntercept) ? kIntercept : (double?)null,
+                KIntercept = TryGetSelectedKInterceptValue(out double kIntercept) ? kIntercept : (double?)null,
                 MSlope = double.TryParse(txtmSlope.Text, out double mSlope) ? mSlope : (double?)null,
 
                 // Dynamic Characteristics
@@ -5660,6 +5868,7 @@ namespace RockOrePropertiesDatabase
             txtImpedanceValueEnergy.Clear();
             txtPredictedPPV.Clear();
             txtStressMPa.Clear();
+            txtStressBoreholePressure.Clear();
 
             // Local Strengths
             txtStaticTensile.Clear();
@@ -5924,6 +6133,50 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void RefreshAllCalculationsButton_Click(object sender, EventArgs e)
+        {
+            RecalculateAllCalculations();
+        }
+
+        private void RecalculateAllCalculations()
+        {
+            bool previousLoadingState = isLoadingRecord;
+            isLoadingRecord = true;
+            try
+            {
+                if (double.TryParse(txtYoungsModulus?.Text, out double youngsModulus) && youngsModulus > 0)
+                    txtDynamicYoungsModulus.Text = youngsModulus.ToString("F2");
+
+                if (double.TryParse(txtPoissonsRatio?.Text, out double poissonsRatio) && poissonsRatio > 0)
+                    txtDynamicPoissonsRatio.Text = poissonsRatio.ToString("F2");
+
+                TryCalculateBlastholeCollar();
+                TryCalculateLDRatio();
+                TryCalculateTotalMass();
+                TryCalculateBulkStrength();
+                TryCalculateTotalEnergy();
+                TryCalculateChargeEnergyPerDelay();
+                TryCalculateImpedanceValue();
+                TryCalculateScaledDistance();
+                TryCalculateScaledTime();
+                TryCalculatePredictedPpv();
+                TryCalculateStressMpa();
+                TryCalculateStressBoreholePressure();
+
+                TryCalculateDynamicTensileStrength();
+                TryCalculateDynamicCompressiveStrength();
+                TryCalculateInSituDynamicTensileStrength();
+                TryCalculateInSituDynamicCompressiveStrength();
+                NormalizeLocalStrengthCalculatedOutputsToTwoDecimals();
+
+                ApplyTwoDecimalFormattingToTextEdits(calculationDetailsForm);
+            }
+            finally
+            {
+                isLoadingRecord = previousLoadingState;
+            }
+        }
+
         private void txtStaticTensile_TextChanged(object sender, EventArgs e)
         {
             RecalculateAllLocalStrengthValues();
@@ -5961,11 +6214,13 @@ namespace RockOrePropertiesDatabase
             }
 
             TryCalculateImpedanceValue();
+            TryCalculateScaledTime();
             TryCalculateStressMpa();
         }
 
         private void txtDynamicPWaveVelocity_TextChanged(object sender, EventArgs e)
         {
+            TryCalculateScaledTime();
             TryCalculateStressMpa();
         }
 
@@ -6137,14 +6392,14 @@ namespace RockOrePropertiesDatabase
             if (isLoadingRecord)
                 return;
 
-            List<Control> energyControls = GetEnergyDissipationControls().ToList();
-            if (energyControls.Count == 0)
-                return;
-
             bool previousLoadingState = isLoadingRecord;
             isLoadingRecord = true;
             try
             {
+                List<Control> energyControls = GetEnergyDissipationControls().ToList();
+                if (energyControls.Count == 0)
+                    return;
+
                 foreach (Control control in energyControls)
                 {
                     if (control is DevExpress.XtraEditors.TextEdit textEdit)
@@ -6153,9 +6408,10 @@ namespace RockOrePropertiesDatabase
                     }
                 }
 
-                txtDistance.Text = DefaultDistanceMeters.ToString("F2");
+                if (txtDistance != null)
+                    txtDistance.Text = DefaultDistanceMeters.ToString("F2");
 
-                if (clearExplosiveName)
+                if (clearExplosiveName && txtExplosiveName != null)
                 {
                     txtExplosiveName.Text = string.IsNullOrWhiteSpace(preserveExplosiveName)
                         ? string.Empty
@@ -6284,6 +6540,7 @@ namespace RockOrePropertiesDatabase
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
             TryCalculateLDRatio();
             TryCalculateTotalMass();
+            TryCalculateStressBoreholePressure();
         }
 
         private void txtLength_TextChanged(object sender, EventArgs e)
@@ -6324,6 +6581,8 @@ namespace RockOrePropertiesDatabase
         private void txtChargePerDelay_TextChanged(object sender, EventArgs e)
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
+            TryCalculateChargeEnergyPerDelay();
+            TryCalculateScaledTime();
             TryCalculatePredictedPpv();
         }
 
@@ -6331,11 +6590,11 @@ namespace RockOrePropertiesDatabase
         {
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
             TryCalculateImpedanceValue();
-            TryCalculateScaledTime();
         }
 
         private void txtKIntercept_TextChanged(object sender, EventArgs e)
         {
+            SyncMSlopeToKInterceptSelection();
             if (!isLoadingRecord && currentRecord != null) DetectChangedFields();
             TryCalculatePredictedPpv();
         }
@@ -6355,6 +6614,8 @@ namespace RockOrePropertiesDatabase
 
             TryCalculateBulkStrength();
             TryCalculateTotalEnergy();
+            TryCalculateChargeEnergyPerDelay();
+            TryCalculateScaledTime();
         }
 
         private void txtBulkStrength_TextChanged(object sender, EventArgs e)
@@ -7706,22 +7967,70 @@ namespace RockOrePropertiesDatabase
         private void ShowCalculationDetailsForm()
         {
             EnsureCalculationDetailsFormInitialized();
+            DisposeStaleCalculationDetailsForms();
 
-            if (calculationDetailsForm == null)
+            if (calculationDetailsForm == null || calculationDetailsForm.IsDisposed)
                 return;
 
             RefreshExplosiveNameComboBoxFromDatabase();
 
             if (!calculationDetailsForm.Visible)
-            {
                 calculationDetailsForm.Show(this);
-            }
-            else
+
+            calculationDetailsForm.BringToFront();
+            calculationDetailsForm.Activate();
+            calculationDetailsForm.Focus();
+        }
+
+        private void DisposeStaleCalculationDetailsForms()
+        {
+            var staleForms = Application.OpenForms
+                .OfType<CalculationDetailsForm>()
+                .Where(form => form != calculationDetailsForm)
+                .ToList();
+
+            foreach (CalculationDetailsForm staleForm in staleForms)
             {
-                calculationDetailsForm.BringToFront();
+                staleForm.Hide();
+                staleForm.DetachCalculationGroups();
+                staleForm.Dispose();
+            }
+        }
+
+        private void FocusExplosiveInputForIncludedEnergyDissipation()
+        {
+            if (btnAIExplosiveType != null)
+            {
+                btnAIExplosiveType.Visible = true;
+                btnAIExplosiveType.BringToFront();
             }
 
-            calculationDetailsForm.Focus();
+            if (chkExplosive != null)
+            {
+                chkExplosive.Visible = true;
+                chkExplosive.EditValue = true;
+                chkExplosive.Checked = true;
+                chkExplosive.BringToFront();
+                chkExplosive.Refresh();
+            }
+
+            if (txtExplosiveName != null && !txtExplosiveName.IsDisposed)
+            {
+                txtExplosiveName.Properties.ReadOnly = false;
+                txtExplosiveName.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
+
+                if (calculationDetailsForm != null && !calculationDetailsForm.IsDisposed && calculationDetailsForm.Visible)
+                {
+                    BeginInvoke((System.Windows.Forms.MethodInvoker)delegate
+                    {
+                        if (txtExplosiveName != null && !txtExplosiveName.IsDisposed && txtExplosiveName.CanFocus)
+                        {
+                            txtExplosiveName.Focus();
+                            txtExplosiveName.SelectAll();
+                        }
+                    });
+                }
+            }
         }
 
         /// <summary>
@@ -7827,8 +8136,9 @@ namespace RockOrePropertiesDatabase
                             PersistRockPropertyToCatalog(selectedRock);
                             didPopulateRockFromAi = true;
                             SetProgress(60);
-                            // Publish the selected rock/ore/mineral directly to Form1.
-                            bool includeEnergyDissipation = form2.IncludeEnergyDissipationCharacteristics;
+                            // Return to Form1, then ask from the main form whether to include
+                            // Energy Dissipation (explosive component) for this selection.
+                            bool includeEnergyDissipation = ShouldCalculateEnergyDissipationForRockSelection();
                             pendingEnergyDissipationChoice = includeEnergyDissipation;
                             try
                             {
@@ -7840,6 +8150,8 @@ namespace RockOrePropertiesDatabase
                                 {
                                     pendingEnergyDissipationChoice = null;
                                     SetEnergyDissipationParametersEnabled(includeEnergyDissipation);
+                                    if (includeEnergyDissipation)
+                                        FocusExplosiveInputForIncludedEnergyDissipation();
                                 }
                             }
 
@@ -7923,12 +8235,22 @@ namespace RockOrePropertiesDatabase
                             txtRQD.Text = rqd.ToString("F0");
                             txtJRC.Text = jrc.ToString("F0");
 
-                            // Populate seismic attenuation constants K and m
-                            double kIntercept = GetValueByRange(selectedRock.KIntercept, effectiveRange);
-                            double mSlope = GetValueByRange(selectedRock.MSlope, effectiveRange);
+                            // Populate seismic attenuation constants K and m using linked range selections.
+                            ConfigureKInterceptRangeSelection(
+                                selectedRock.KIntercept,
+                                selectedRock.MSlope,
+                                effectiveRange,
+                                preferredKIntercept: null,
+                                preferredMSlope: null,
+                                category: selectedRock.Category,
+                                rockType: selectedRock.RockType);
 
-                            txtKIntercept.Text = kIntercept.ToString("F1");
-                            txtmSlope.Text = mSlope.ToString("F2");
+                            double kIntercept = TryGetSelectedKInterceptValue(out double selectedKIntercept)
+                                ? selectedKIntercept
+                                : GetValueByRange(selectedRock.KIntercept, effectiveRange);
+                            double mSlope = double.TryParse(txtmSlope.Text, out double selectedMSlope)
+                                ? selectedMSlope
+                                : GetValueByRange(selectedRock.MSlope, effectiveRange);
                             SetProgress(90);
 
                             System.Diagnostics.Debug.WriteLine($"=== btnAIRockOreType - txtGeologyDensity populated: {txtGeologyDensity.Text} ===");
@@ -8273,6 +8595,262 @@ namespace RockOrePropertiesDatabase
             }
         }
 
+        private void ConfigureKInterceptRangeSelection(
+            Range kRange,
+            Range mRange,
+            string selectedRange,
+            double? preferredKIntercept,
+            double? preferredMSlope,
+            string category,
+            string rockType)
+        {
+            Range fallbackKRange = GetDefaultKInterceptRangeForSelection(category, rockType);
+            Range fallbackMRange = GetDefaultMSlopeRangeForSelection(category, rockType);
+
+            Range normalizedKRange = NormalizeRangeForSelection(kRange, fallbackKRange, MinValidKIntercept, MaxValidKIntercept);
+            Range normalizedMRange = NormalizeRangeForSelection(mRange, fallbackMRange, MinValidMSlope, MaxValidMSlope);
+
+            kInterceptRangeOptions.Clear();
+            kInterceptRangeOptions.Add(new KInterceptRangeOption("L", normalizedKRange.Min, normalizedMRange.Min));
+            kInterceptRangeOptions.Add(new KInterceptRangeOption("M", normalizedKRange.Typical, normalizedMRange.Typical));
+            kInterceptRangeOptions.Add(new KInterceptRangeOption("H", normalizedKRange.Max, normalizedMRange.Max));
+
+            string preferredCode = ResolvePreferredKRangeCode(selectedRange, preferredKIntercept);
+
+            isUpdatingKInterceptRangeSelection = true;
+            try
+            {
+                txtKIntercept.Properties.Items.Clear();
+                foreach (KInterceptRangeOption option in kInterceptRangeOptions)
+                {
+                    txtKIntercept.Properties.Items.Add(option.DisplayText);
+                }
+
+                int selectedIndex = kInterceptRangeOptions.FindIndex(option => option.Code == preferredCode);
+                if (selectedIndex < 0)
+                    selectedIndex = 1;
+                if (selectedIndex < 0)
+                    selectedIndex = 0;
+
+                txtKIntercept.SelectedIndex = selectedIndex;
+                KInterceptRangeOption selectedOption = kInterceptRangeOptions[selectedIndex];
+                txtKIntercept.EditValue = selectedOption.DisplayText;
+                txtmSlope.Text = selectedOption.MSlope.ToString("F2");
+            }
+            finally
+            {
+                isUpdatingKInterceptRangeSelection = false;
+            }
+        }
+
+        private static Range NormalizeRangeForSelection(Range range, Range fallback, double minBound, double maxBound)
+        {
+            if (range == null)
+                return fallback;
+
+            double min = range.Min;
+            double max = range.Max;
+            double typical = range.Typical;
+
+            bool invalid = !double.IsFinite(min) || !double.IsFinite(max) || !double.IsFinite(typical);
+            if (invalid)
+                return fallback;
+
+            if (Math.Abs(min - max) < 0.0001d && Math.Abs(typical - min) < 0.0001d)
+                return fallback;
+
+            min = Math.Max(minBound, Math.Min(maxBound, min));
+            max = Math.Max(minBound, Math.Min(maxBound, max));
+            if (min > max)
+            {
+                double temp = min;
+                min = max;
+                max = temp;
+            }
+
+            typical = Math.Max(minBound, Math.Min(maxBound, typical));
+            if (typical < min)
+                typical = min;
+            if (typical > max)
+                typical = max;
+
+            return new Range { Min = min, Typical = typical, Max = max };
+        }
+
+        private Range GetDefaultKInterceptRangeForSelection(string category, string rockType)
+        {
+            string normalizedStrength = NormalizeRelativeStrength(category) ?? "MEDIUM";
+            string normalizedType = NormalizeRockTypeClassification(rockType) ?? string.Empty;
+            bool isIgneous = string.Equals(normalizedType, "IGNEOUS", StringComparison.OrdinalIgnoreCase);
+            bool isMetamorphic = string.Equals(normalizedType, "METAMORPHIC", StringComparison.OrdinalIgnoreCase);
+            bool isOre = string.Equals(normalizedType, "MINERAL ONLY", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalizedType, "ORE", StringComparison.OrdinalIgnoreCase)
+                || normalizedType.IndexOf("MINERAL", StringComparison.OrdinalIgnoreCase) >= 0
+                || normalizedType.IndexOf("ORE", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            switch (normalizedStrength)
+            {
+                case "HARD":
+                    if (isIgneous) return new Range { Min = 300d, Max = 500d, Typical = 400d };
+                    if (isMetamorphic) return new Range { Min = 280d, Max = 480d, Typical = 380d };
+                    if (isOre) return new Range { Min = 320d, Max = 550d, Typical = 435d };
+                    return new Range { Min = 250d, Max = 450d, Typical = 350d };
+
+                case "SOFT":
+                    if (isIgneous) return new Range { Min = 100d, Max = 200d, Typical = 150d };
+                    if (isMetamorphic) return new Range { Min = 90d, Max = 180d, Typical = 135d };
+                    if (isOre) return new Range { Min = 80d, Max = 150d, Typical = 115d };
+                    return new Range { Min = 70d, Max = 150d, Typical = 110d };
+
+                case "MEDIUM":
+                default:
+                    if (isIgneous) return new Range { Min = 200d, Max = 350d, Typical = 275d };
+                    if (isMetamorphic) return new Range { Min = 180d, Max = 330d, Typical = 255d };
+                    if (isOre) return new Range { Min = 210d, Max = 380d, Typical = 295d };
+                    return new Range { Min = 150d, Max = 300d, Typical = 225d };
+            }
+        }
+
+        private Range GetDefaultMSlopeRangeForSelection(string category, string rockType)
+        {
+            string normalizedStrength = NormalizeRelativeStrength(category) ?? "MEDIUM";
+            string normalizedType = NormalizeRockTypeClassification(rockType) ?? string.Empty;
+            bool isIgneous = string.Equals(normalizedType, "IGNEOUS", StringComparison.OrdinalIgnoreCase);
+            bool isMetamorphic = string.Equals(normalizedType, "METAMORPHIC", StringComparison.OrdinalIgnoreCase);
+            bool isOre = string.Equals(normalizedType, "MINERAL ONLY", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(normalizedType, "ORE", StringComparison.OrdinalIgnoreCase)
+                || normalizedType.IndexOf("MINERAL", StringComparison.OrdinalIgnoreCase) >= 0
+                || normalizedType.IndexOf("ORE", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            switch (normalizedStrength)
+            {
+                case "HARD":
+                    if (isIgneous) return new Range { Min = 1.30d, Max = 1.70d, Typical = 1.50d };
+                    if (isMetamorphic) return new Range { Min = 1.35d, Max = 1.75d, Typical = 1.55d };
+                    if (isOre) return new Range { Min = 1.30d, Max = 1.65d, Typical = 1.48d };
+                    return new Range { Min = 1.40d, Max = 1.80d, Typical = 1.60d };
+
+                case "SOFT":
+                    if (isIgneous) return new Range { Min = 1.70d, Max = 2.10d, Typical = 1.90d };
+                    if (isMetamorphic) return new Range { Min = 1.75d, Max = 2.15d, Typical = 1.95d };
+                    if (isOre) return new Range { Min = 1.80d, Max = 2.20d, Typical = 2.00d };
+                    return new Range { Min = 1.80d, Max = 2.30d, Typical = 2.05d };
+
+                case "MEDIUM":
+                default:
+                    if (isIgneous) return new Range { Min = 1.50d, Max = 1.90d, Typical = 1.70d };
+                    if (isMetamorphic) return new Range { Min = 1.55d, Max = 1.95d, Typical = 1.75d };
+                    if (isOre) return new Range { Min = 1.50d, Max = 1.85d, Typical = 1.68d };
+                    return new Range { Min = 1.60d, Max = 2.00d, Typical = 1.80d };
+            }
+        }
+
+        private string ResolvePreferredKRangeCode(string selectedRange, double? preferredKIntercept)
+        {
+            if (preferredKIntercept.HasValue && kInterceptRangeOptions.Count > 0)
+            {
+                KInterceptRangeOption closest = kInterceptRangeOptions
+                    .OrderBy(option => Math.Abs(option.KIntercept - preferredKIntercept.Value))
+                    .FirstOrDefault();
+                if (closest != null)
+                    return closest.Code;
+            }
+
+            switch ((selectedRange ?? string.Empty).Trim().ToUpperInvariant())
+            {
+                case "MIN":
+                    return "L";
+                case "MAX":
+                    return "H";
+                case "TYPICAL":
+                default:
+                    return "M";
+            }
+        }
+
+        private void SyncMSlopeToKInterceptSelection()
+        {
+            if (isUpdatingKInterceptRangeSelection)
+                return;
+
+            if (!TryGetSelectedKInterceptRangeOption(out KInterceptRangeOption selectedOption))
+                return;
+
+            isUpdatingKInterceptRangeSelection = true;
+            try
+            {
+                txtmSlope.Text = selectedOption.MSlope.ToString("F2");
+            }
+            finally
+            {
+                isUpdatingKInterceptRangeSelection = false;
+            }
+        }
+
+        private bool TryGetSelectedKInterceptValue(out double value)
+        {
+            value = 0d;
+            if (!TryGetSelectedKInterceptRangeOption(out KInterceptRangeOption selectedOption))
+                return false;
+
+            value = selectedOption.KIntercept;
+            return true;
+        }
+
+        private bool TryGetSelectedKInterceptRangeOption(out KInterceptRangeOption selectedOption)
+        {
+            selectedOption = null;
+
+            string text = (txtKIntercept?.Text ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+
+            selectedOption = kInterceptRangeOptions.FirstOrDefault(option =>
+                string.Equals(option.DisplayText, text, StringComparison.OrdinalIgnoreCase));
+            if (selectedOption != null)
+                return true;
+
+            int separatorIndex = text.IndexOf('-');
+            if (separatorIndex >= 0)
+            {
+                string numericPart = text.Substring(separatorIndex + 1).Trim();
+                if (double.TryParse(numericPart, out double parsedK))
+                {
+                    selectedOption = kInterceptRangeOptions.FirstOrDefault(option => Math.Abs(option.KIntercept - parsedK) < 0.0001);
+                    if (selectedOption != null)
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsKInterceptFieldChanged(double? databaseValue)
+        {
+            if (!TryGetSelectedKInterceptValue(out double selectedKIntercept))
+                return databaseValue.HasValue;
+
+            if (!databaseValue.HasValue)
+                return true;
+
+            return Math.Abs(selectedKIntercept - databaseValue.Value) > 0.0001;
+        }
+
+        private sealed class KInterceptRangeOption
+        {
+            public KInterceptRangeOption(string code, double kIntercept, double mSlope)
+            {
+                Code = code;
+                KIntercept = kIntercept;
+                MSlope = mSlope;
+            }
+
+            public string Code { get; }
+            public double KIntercept { get; }
+            public double MSlope { get; }
+            public string DisplayText => $"{Code} - {KIntercept:F2}";
+        }
+
         /// <summary>
         /// Event handler for when rock name is entered - populates RMR, RQD, and JRC from database
         /// </summary>
@@ -8332,24 +8910,15 @@ namespace RockOrePropertiesDatabase
                         txtJRC.Text = GetDefaultJRC(rockData.Category).ToString("F0");
                     }
 
-                    // Populate seismic attenuation constants K and m
-                    if (rockData.KIntercept != null)
-                    {
-                        txtKIntercept.Text = rockData.KIntercept.Typical.ToString("F1");
-                    }
-                    else
-                    {
-                        txtKIntercept.Text = GetDefaultKIntercept(rockData.Category).ToString("F1");
-                    }
-
-                    if (rockData.MSlope != null)
-                    {
-                        txtmSlope.Text = rockData.MSlope.Typical.ToString("F2");
-                    }
-                    else
-                    {
-                        txtmSlope.Text = GetDefaultMSlope(rockData.Category).ToString("F2");
-                    }
+                    // Populate seismic attenuation constants K and m as linked Low/Typical/High selections.
+                    ConfigureKInterceptRangeSelection(
+                        rockData.KIntercept,
+                        rockData.MSlope,
+                        "TYPICAL",
+                        preferredKIntercept: null,
+                        preferredMSlope: null,
+                        category: rockData.Category,
+                        rockType: rockData.RockType);
 
                     // Keep rock type, strength, and alias synchronized with the selected rock/ore.
                     txtRockType.EditValue = NormalizeRockTypeClassification(rockData.RockType) ?? string.Empty;
@@ -8511,6 +9080,8 @@ namespace RockOrePropertiesDatabase
 
             bool calculateEnergyDissipation = ShouldCalculateEnergyDissipationForRockSelection();
             SetEnergyDissipationParametersEnabled(calculateEnergyDissipation);
+            if (calculateEnergyDissipation)
+                FocusExplosiveInputForIncludedEnergyDissipation();
 
             bool previousLoadingState = isLoadingRecord;
             isLoadingRecord = true;
@@ -8760,20 +9331,19 @@ namespace RockOrePropertiesDatabase
             double rmr = GetValueByRange(rock.RMR, range);
             double rqd = GetValueByRange(rock.RQD, range);
             double jrc = GetValueByRange(rock.JRC, range);
-            double kIntercept = GetValueByRange(rock.KIntercept, range);
-            double mSlope = GetValueByRange(rock.MSlope, range);
 
             if (rmr > 0) txtRMR.Text = rmr.ToString("F0");
             if (rqd > 0) txtRQD.Text = rqd.ToString("F0");
             if (jrc > 0) txtJRC.Text = jrc.ToString("F0");
 
-            if (kIntercept <= 0)
-                kIntercept = GetDefaultKIntercept(rock.Category);
-            txtKIntercept.Text = kIntercept.ToString("F1");
-
-            if (mSlope <= 0)
-                mSlope = GetDefaultMSlope(rock.Category);
-            txtmSlope.Text = mSlope.ToString("F2");
+            ConfigureKInterceptRangeSelection(
+                rock.KIntercept,
+                rock.MSlope,
+                range,
+                preferredKIntercept: null,
+                preferredMSlope: null,
+                category: rock.Category,
+                rockType: rock.RockType);
 
             // Run the full calculation chain so dynamic/local-strength outputs complete.
             if (!string.IsNullOrWhiteSpace(txtYoungsModulus.Text) &&

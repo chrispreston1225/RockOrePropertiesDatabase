@@ -125,6 +125,7 @@ namespace RockOrePropertiesDatabase
 
             AcceptButton = yesButton;
             CancelButton = noButton;
+            ButtonSelectionHighlighter.Apply(this);
         }
 
         private static Button CreateDialogButton(string text, int left, int top, DialogResult result)

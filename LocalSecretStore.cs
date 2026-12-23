@@ -137,6 +137,7 @@ namespace RockOrePropertiesDatabase
                 Controls.Add(panel);
                 AcceptButton = saveButton;
                 CancelButton = cancelButton;
+                ButtonSelectionHighlighter.Apply(this);
             }
         }
     }

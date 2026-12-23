@@ -13,6 +13,7 @@ namespace DevExpress.UITemplates.Collection.UserControls {
         int employeeID;
         public EmployeeDetailsSimple() {
             InitializeComponent();
+            global::RockOrePropertiesDatabase.ButtonSelectionHighlighter.Apply(this);
             if(!DesignMode) {
                 this.employeeID = 01;
                 this.isNew = false;

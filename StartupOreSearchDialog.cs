@@ -18,6 +18,7 @@ namespace RockOrePropertiesDatabase
         public StartupOreSearchDialog()
         {
             InitializeComponent();
+            ButtonSelectionHighlighter.Apply(this);
         }
 
         protected override void OnShown(EventArgs e)
