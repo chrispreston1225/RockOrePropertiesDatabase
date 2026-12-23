@@ -48,6 +48,7 @@ namespace RockOrePropertiesDatabase
         private TextEdit previewTxtPpv;
         private TextEdit previewTxtStress;
         private TextEdit previewTxtStressBoreholePressure;
+        private TextEdit previewTxtGasPressureSetDistance;
 
         private TextEdit previewTxtStaticTensile;
         private TextEdit previewTxtStaticCompressive;
@@ -108,6 +109,7 @@ namespace RockOrePropertiesDatabase
             lblPpv = new LabelControl();
             lblStress = new LabelControl();
             lblStressBoreholePressure = new LabelControl();
+            lblGasPressureSetDistance = new LabelControl();
             lblStaticTensile = new LabelControl();
             lblStaticCompressive = new LabelControl();
             lblDynamicTensile = new LabelControl();
@@ -118,6 +120,7 @@ namespace RockOrePropertiesDatabase
             previewGrpEnergyDissipation = new GroupControl();
             previewTxtStress = new TextEdit();
             previewTxtStressBoreholePressure = new TextEdit();
+            previewTxtGasPressureSetDistance = new TextEdit();
             previewTxtPpv = new TextEdit();
             previewChkExplosive = new CheckEdit();
             previewBtnAi = new SimpleButton();
@@ -170,6 +173,7 @@ namespace RockOrePropertiesDatabase
             previewGrpEnergyDissipation.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)previewTxtStress.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)previewTxtStressBoreholePressure.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)previewTxtGasPressureSetDistance.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)previewTxtPpv.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)previewChkExplosive.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)previewTxtChargePerDelay.Properties).BeginInit();
@@ -443,7 +447,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblPpv
             // 
-            lblPpv.Location = new Point(14, 316);
+            lblPpv.Location = new Point(66, 316);
             lblPpv.Name = "lblPpv";
             lblPpv.Size = new Size(182, 13);
             lblPpv.TabIndex = 28;
@@ -464,6 +468,14 @@ namespace RockOrePropertiesDatabase
             lblStressBoreholePressure.Size = new Size(234, 13);
             lblStressBoreholePressure.TabIndex = 40;
             lblStressBoreholePressure.Text = "Predicted Borehole Stress at Set Distance (MPa):";
+            // 
+            // lblGasPressureSetDistance
+            // 
+            lblGasPressureSetDistance.Location = new Point(26, 392);
+            lblGasPressureSetDistance.Name = "lblGasPressureSetDistance";
+            lblGasPressureSetDistance.Size = new Size(222, 13);
+            lblGasPressureSetDistance.TabIndex = 41;
+            lblGasPressureSetDistance.Text = "Predicted Gas Pressure at Set Distance (MPa):";
             // 
             // lblStaticTensile
             // 
@@ -532,6 +544,7 @@ namespace RockOrePropertiesDatabase
             previewGrpEnergyDissipation.Appearance.Options.UseForeColor = true;
             previewGrpEnergyDissipation.Controls.Add(previewTxtStress);
             previewGrpEnergyDissipation.Controls.Add(previewTxtStressBoreholePressure);
+            previewGrpEnergyDissipation.Controls.Add(previewTxtGasPressureSetDistance);
             previewGrpEnergyDissipation.Controls.Add(previewTxtPpv);
             previewGrpEnergyDissipation.Controls.Add(previewChkExplosive);
             previewGrpEnergyDissipation.Controls.Add(previewBtnAi);
@@ -549,6 +562,7 @@ namespace RockOrePropertiesDatabase
             previewGrpEnergyDissipation.Controls.Add(lblStress);
             previewGrpEnergyDissipation.Controls.Add(previewTxtTotalMass);
             previewGrpEnergyDissipation.Controls.Add(lblStressBoreholePressure);
+            previewGrpEnergyDissipation.Controls.Add(lblGasPressureSetDistance);
             previewGrpEnergyDissipation.Controls.Add(lblPpv);
             previewGrpEnergyDissipation.Controls.Add(previewTxtBulkStrength);
             previewGrpEnergyDissipation.Controls.Add(previewTxtWeightStrength);
@@ -581,7 +595,7 @@ namespace RockOrePropertiesDatabase
             previewGrpEnergyDissipation.Controls.Add(lblExplosiveName);
             previewGrpEnergyDissipation.Location = new Point(441, 12);
             previewGrpEnergyDissipation.Name = "previewGrpEnergyDissipation";
-            previewGrpEnergyDissipation.Size = new Size(469, 420);
+            previewGrpEnergyDissipation.Size = new Size(469, 459);
             previewGrpEnergyDissipation.TabIndex = 0;
             previewGrpEnergyDissipation.Text = "Energy Dissipation Characteristics";
             // 
@@ -606,9 +620,19 @@ namespace RockOrePropertiesDatabase
             previewTxtStressBoreholePressure.Size = new Size(60, 20);
             previewTxtStressBoreholePressure.TabIndex = 24;
             // 
+            // previewTxtGasPressureSetDistance
+            // 
+            previewTxtGasPressureSetDistance.Location = new Point(254, 389);
+            previewTxtGasPressureSetDistance.Name = "previewTxtGasPressureSetDistance";
+            previewTxtGasPressureSetDistance.Properties.Appearance.BackColor = Color.LightYellow;
+            previewTxtGasPressureSetDistance.Properties.Appearance.Options.UseBackColor = true;
+            previewTxtGasPressureSetDistance.Properties.ReadOnly = true;
+            previewTxtGasPressureSetDistance.Size = new Size(60, 20);
+            previewTxtGasPressureSetDistance.TabIndex = 25;
+            // 
             // previewTxtPpv
             // 
-            previewTxtPpv.Location = new Point(202, 311);
+            previewTxtPpv.Location = new Point(254, 311);
             previewTxtPpv.Name = "previewTxtPpv";
             previewTxtPpv.Properties.Appearance.BackColor = Color.LightYellow;
             previewTxtPpv.Properties.Appearance.Options.UseBackColor = true;
@@ -638,7 +662,7 @@ namespace RockOrePropertiesDatabase
             // 
             previewBtnRefreshCalculations.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
             previewBtnRefreshCalculations.Appearance.Options.UseFont = true;
-            previewBtnRefreshCalculations.Location = new Point(14, 389);
+            previewBtnRefreshCalculations.Location = new Point(14, 422);
             previewBtnRefreshCalculations.Name = "previewBtnRefreshCalculations";
             previewBtnRefreshCalculations.Size = new Size(300, 24);
             previewBtnRefreshCalculations.TabIndex = 41;
@@ -1150,6 +1174,7 @@ namespace RockOrePropertiesDatabase
             previewGrpEnergyDissipation.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)previewTxtStress.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)previewTxtStressBoreholePressure.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)previewTxtGasPressureSetDistance.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)previewTxtPpv.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)previewChkExplosive.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)previewTxtChargePerDelay.Properties).EndInit();
@@ -1231,6 +1256,7 @@ namespace RockOrePropertiesDatabase
         private LabelControl lblPpv;
         private LabelControl lblStress;
         private LabelControl lblStressBoreholePressure;
+        private LabelControl lblGasPressureSetDistance;
         private LabelControl lblStaticTensile;
         private LabelControl lblStaticCompressive;
         private LabelControl lblDynamicTensile;

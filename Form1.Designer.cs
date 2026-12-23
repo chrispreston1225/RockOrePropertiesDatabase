@@ -281,11 +281,11 @@ namespace RockOrePropertiesDatabase
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Tahoma", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTitle.ForeColor = Color.DarkBlue;
-            lblTitle.Location = new Point(222, 35);
+            lblTitle.Location = new Point(205, 35);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(424, 23);
+            lblTitle.Size = new Size(458, 23);
             lblTitle.TabIndex = 400;
-            lblTitle.Text = "Rock and Ore Properties Database Analyzer";
+            lblTitle.Text = "Ore and Minerals Properties Database Analyzer";
             lblTitle.Click += lblTitle_Click;
             // 
             // pictureBox1
@@ -952,7 +952,7 @@ namespace RockOrePropertiesDatabase
             labelControl1.Appearance.ForeColor = Color.DarkBlue;
             labelControl1.Appearance.Options.UseFont = true;
             labelControl1.Appearance.Options.UseForeColor = true;
-            labelControl1.Location = new Point(652, 34);
+            labelControl1.Location = new Point(669, 35);
             labelControl1.Name = "labelControl1";
             labelControl1.Size = new Size(53, 11);
             labelControl1.TabIndex = 507;
@@ -965,7 +965,6 @@ namespace RockOrePropertiesDatabase
             Appearance.Options.UseFont = true;
             Appearance.Options.UseTextOptions = true;
             Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Center;
-            AutoScaleDimensions = new SizeF(6F, 13F);
             AutoScaleMode = AutoScaleMode.None;
             ClientSize = new Size(868, 395);
             Controls.Add(labelControl1);

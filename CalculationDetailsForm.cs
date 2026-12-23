@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
 
 namespace RockOrePropertiesDatabase
@@ -21,6 +22,8 @@ namespace RockOrePropertiesDatabase
             ReindexEnergyDissipationControlsRowMajor();
             SetPreviewTextEditModes(this);
             EnsureControlsVisible(this);
+            ConfigurePredictedPpvTechTip();
+            ConfigureScaledTimeTechTip();
             ButtonSelectionHighlighter.Apply(this);
             previewBtnAi.Visible = true;
             previewChkExplosive.Visible = true;
@@ -69,6 +72,7 @@ namespace RockOrePropertiesDatabase
         public TextEdit PredictedPPVControl => previewTxtPpv;
         public TextEdit StressMPaControl => previewTxtStress;
         public TextEdit StressBoreholePressureControl => previewTxtStressBoreholePressure;
+        public TextEdit GasPressureSetDistanceControl => previewTxtGasPressureSetDistance;
         public TextEdit StaticTensileControl => previewTxtStaticTensile;
         public TextEdit StaticCompressiveControl => previewTxtStaticCompressive;
         public TextEdit DynamicTensileControl => previewTxtDynamicTensile;
@@ -162,6 +166,54 @@ namespace RockOrePropertiesDatabase
                     EnsureControlsVisible(control);
                 }
             }
+        }
+
+        private void ConfigurePredictedPpvTechTip()
+        {
+            if (previewTxtPpv == null)
+                return;
+
+            var superTip = new SuperToolTip();
+            var title = new ToolTipTitleItem();
+            var content = new ToolTipItem();
+
+            title.Text = "Predicted PPV at Set Distance";
+            title.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            title.Appearance.BackColor = Color.LightYellow;
+            title.Appearance.Options.UseFont = true;
+            title.Appearance.Options.UseBackColor = true;
+
+            content.Text = "Calculated from k-Intercept, m-Slope, set distance, and charge weight per delay.";
+            content.Appearance.BackColor = Color.LightYellow;
+            content.Appearance.Options.UseBackColor = true;
+
+            superTip.Items.Add(title);
+            superTip.Items.Add(content);
+            previewTxtPpv.SuperTip = superTip;
+        }
+
+        private void ConfigureScaledTimeTechTip()
+        {
+            if (previewTxtScaledTime == null)
+                return;
+
+            var superTip = new SuperToolTip();
+            var title = new ToolTipTitleItem();
+            var content = new ToolTipItem();
+
+            title.Text = "Scaled Time (Energy-Normalized)";
+            title.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            title.Appearance.BackColor = Color.LightYellow;
+            title.Appearance.Options.UseFont = true;
+            title.Appearance.Options.UseBackColor = true;
+
+            content.Text = "Represents travel time normalized by charge energy per delay (MJ), showing how wave transit time scales with explosive energy.";
+            content.Appearance.BackColor = Color.LightYellow;
+            content.Appearance.Options.UseBackColor = true;
+
+            superTip.Items.Add(title);
+            superTip.Items.Add(content);
+            previewTxtScaledTime.SuperTip = superTip;
         }
 
         public void AttachCalculationGroups(params GroupControl[] groups)

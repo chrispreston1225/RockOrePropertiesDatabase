@@ -222,6 +222,7 @@ namespace RockOrePropertiesDatabase
             txtPredictedPPV = calculationDetailsForm.PredictedPPVControl;
             txtStressMPa = calculationDetailsForm.StressMPaControl;
             txtStressBoreholePressure = calculationDetailsForm.StressBoreholePressureControl;
+            txtGasPressureSetDistance = calculationDetailsForm.GasPressureSetDistanceControl;
 
             txtStaticTensile = calculationDetailsForm.StaticTensileControl;
             txtStaticCompressive = calculationDetailsForm.StaticCompressiveControl;
@@ -1086,6 +1087,7 @@ namespace RockOrePropertiesDatabase
             AddDataRow("  Detonation Velocity:", ValueOrNA(txtDetonationVelocity.Text), "m/s");
             AddDataRow("  Detonation Pressure:", ValueOrNA(txtDetonationPressure.Text), "GPa");
             AddDataRow("  Gas Pressure:", ValueOrNA(txtGasPressure.Text), "GPa");
+            AddDataRow("  Gas Pressure at Set Distance:", ValueOrNA(txtGasPressureSetDistance?.Text), "MPa");
             AddDataRow("  Explosive Impedance:", ValueOrNA(txtImpedanceValueEnergy.Text), "MN·s/m^3");
             AddDataRow("  Distance:", ValueOrNA(txtDistance.Text), "m");
             AddDataRow("  K Intercept:", ValueOrNA(txtKIntercept.Text), "");
@@ -1967,6 +1969,7 @@ namespace RockOrePropertiesDatabase
             {
                 boreholeRadiusWarningActive = false;
                 txtStressBoreholePressure.Clear();
+                txtGasPressureSetDistance?.Clear();
                 return;
             }
 
@@ -1975,6 +1978,7 @@ namespace RockOrePropertiesDatabase
             {
                 boreholeRadiusWarningActive = false;
                 txtStressBoreholePressure.Clear();
+                txtGasPressureSetDistance?.Clear();
                 return;
             }
 
@@ -1997,16 +2001,27 @@ namespace RockOrePropertiesDatabase
             }
 
             double effectiveRadiusMeters = Math.Max(distanceMeters, boreholeRadiusMeters);
+            double pressureAttenuation = Math.Pow(boreholeRadiusMeters / effectiveRadiusMeters, 2d);
             double detonationPressureMpa = detonationPressureGPa * 1000d;
-            double boreholeStressMpa = detonationPressureMpa * Math.Pow(boreholeRadiusMeters / effectiveRadiusMeters, 2d);
+            double boreholeStressMpa = detonationPressureMpa * pressureAttenuation;
+            double gasPressureAtSetDistanceMpa = detonationPressureMpa * 0.3d * pressureAttenuation;
 
             if (double.IsNaN(boreholeStressMpa) || double.IsInfinity(boreholeStressMpa) || boreholeStressMpa < 0)
             {
                 txtStressBoreholePressure.Clear();
+                txtGasPressureSetDistance?.Clear();
+                return;
+            }
+
+            if (double.IsNaN(gasPressureAtSetDistanceMpa) || double.IsInfinity(gasPressureAtSetDistanceMpa) || gasPressureAtSetDistanceMpa < 0)
+            {
+                txtGasPressureSetDistance?.Clear();
+                txtStressBoreholePressure.Text = boreholeStressMpa.ToString("F2");
                 return;
             }
 
             txtStressBoreholePressure.Text = boreholeStressMpa.ToString("F2");
+            txtGasPressureSetDistance.Text = gasPressureAtSetDistanceMpa.ToString("F2");
         }
 
         /// <summary>
@@ -2676,6 +2691,7 @@ namespace RockOrePropertiesDatabase
                     txtPredictedPPV.Clear();
                     txtStressMPa.Clear();
                     txtStressBoreholePressure.Clear();
+                    txtGasPressureSetDistance?.Clear();
 
                     SetProgress(75);
 
@@ -2994,6 +3010,7 @@ namespace RockOrePropertiesDatabase
                     txtPredictedPPV.Clear();
                     txtStressMPa.Clear();
                     txtStressBoreholePressure.Clear();
+                    txtGasPressureSetDistance?.Clear();
 
                     SetProgress(75);
 
@@ -3073,6 +3090,7 @@ namespace RockOrePropertiesDatabase
             txtPredictedPPV.RightToLeft = RightToLeft.No;
             txtStressMPa.RightToLeft = RightToLeft.No;
             txtStressBoreholePressure.RightToLeft = RightToLeft.No;
+            txtGasPressureSetDistance.RightToLeft = RightToLeft.No;
 
             // Local Strength Values controls
             txtStaticTensile.RightToLeft = RightToLeft.No;
@@ -5869,6 +5887,7 @@ namespace RockOrePropertiesDatabase
             txtPredictedPPV.Clear();
             txtStressMPa.Clear();
             txtStressBoreholePressure.Clear();
+            txtGasPressureSetDistance?.Clear();
 
             // Local Strengths
             txtStaticTensile.Clear();
@@ -6499,7 +6518,7 @@ namespace RockOrePropertiesDatabase
             {
                 txtDistance.Enabled = enabled;
                 txtDistance.Properties.ReadOnly = !enabled;
-                txtDistance.Properties.Appearance.BackColor = Color.White;
+                txtDistance.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
                 txtDistance.Properties.Appearance.ForeColor = enabled ? Color.Black : SystemColors.GrayText;
                 txtDistance.Properties.Appearance.Options.UseBackColor = true;
                 txtDistance.Properties.Appearance.Options.UseForeColor = true;

@@ -38,6 +38,7 @@ namespace RockOrePropertiesDatabase
         private TextEdit txtPredictedPPV;
         private TextEdit txtStressMPa;
         private TextEdit txtStressBoreholePressure;
+        private TextEdit txtGasPressureSetDistance;
         private LabelControl lblDynamicYoungsModulus;
         private LabelControl lblDynamicBulkModulus;
         private LabelControl lblDynamicShearModulus;
@@ -48,6 +49,7 @@ namespace RockOrePropertiesDatabase
         private LabelControl lblImpedanceValue;
         private LabelControl lblPredictedPPV;
         private LabelControl lblStressMPa;
+        private LabelControl lblGasPressureSetDistance;
 
         private GroupControl grpEnergyDissipation;
         private ComboBoxEdit txtExplosiveName;
