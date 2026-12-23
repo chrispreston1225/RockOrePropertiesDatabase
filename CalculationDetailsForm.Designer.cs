@@ -56,7 +56,6 @@ namespace RockOrePropertiesDatabase
         private TextEdit previewTxtInSituTensile;
         private TextEdit previewTxtInSituCompressive;
 
-        private RedProgressBar previewProgressBar;
         private SimpleButton previewBtnClose;
         private ComboBoxEdit previewCboSavedRecords;
         private SimpleButton previewBtnSave;
@@ -1132,7 +1131,7 @@ namespace RockOrePropertiesDatabase
             Appearance.Options.UseBackColor = true;
             Appearance.Options.UseForeColor = true;
             AutoScaleMode = AutoScaleMode.None;
-            ClientSize = new Size(927, 612);
+            ClientSize = new Size(927, 591);
             Controls.Add(previewBtnClose);
             Controls.Add(previewGrpSavedRecords);
             Controls.Add(previewGrpLocalStrengths);

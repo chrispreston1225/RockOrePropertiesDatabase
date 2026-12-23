@@ -7780,10 +7780,6 @@ namespace RockOrePropertiesDatabase
                 }
             }
 
-            if (calculationDetailsForm != null && !calculationDetailsForm.IsDisposed)
-            {
-                calculationDetailsForm.ShowProgressBar();
-            }
         }
 
         private void HideProgressBar()
@@ -7809,10 +7805,6 @@ namespace RockOrePropertiesDatabase
                 }
             }
 
-            if (calculationDetailsForm != null && !calculationDetailsForm.IsDisposed)
-            {
-                calculationDetailsForm.HideProgressBar();
-            }
         }
 
         private void SetProgress(int percent)
@@ -7851,10 +7843,6 @@ namespace RockOrePropertiesDatabase
                 }
             }
 
-            if (calculationDetailsForm != null && !calculationDetailsForm.IsDisposed)
-            {
-                calculationDetailsForm.SetProgress(percent);
-            }
         }
 
         private void UpdateProgress(int value, string status = "")

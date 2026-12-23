@@ -76,7 +76,6 @@ namespace RockOrePropertiesDatabase
         public TextEdit InSituTensileControl => previewTxtInSituTensile;
         public TextEdit InSituCompressiveControl => previewTxtInSituCompressive;
         public SimpleButton ExportButton => previewBtnExport;
-        public RedProgressBar ProgressBar => previewProgressBar;
 
         private void ReindexDynamicCharacteristicsTextBoxesTopToBottom()
         {
@@ -192,56 +191,6 @@ namespace RockOrePropertiesDatabase
 
         public void DetachCalculationGroups()
         {
-        }
-
-        private void ExecuteProgressBarAction(Action action)
-        {
-            if (previewProgressBar == null || previewProgressBar.IsDisposed || action == null)
-                return;
-
-            if (previewProgressBar.InvokeRequired)
-                previewProgressBar.Invoke((MethodInvoker)(() => action()));
-            else
-                action();
-        }
-
-        public void ShowProgressBar()
-        {
-            ExecuteProgressBarAction(() =>
-            {
-                previewProgressBar.Minimum = 0;
-                previewProgressBar.Maximum = 100;
-                previewProgressBar.Value = 0;
-                previewProgressBar.Visible = true;
-                previewProgressBar.BringToFront();
-                previewProgressBar.Refresh();
-            });
-        }
-
-        public void HideProgressBar()
-        {
-            ExecuteProgressBarAction(() =>
-            {
-                previewProgressBar.Minimum = 0;
-                previewProgressBar.Maximum = 100;
-                previewProgressBar.Value = 0;
-                previewProgressBar.Visible = false;
-                previewProgressBar.Refresh();
-            });
-        }
-
-        public void SetProgress(int percent)
-        {
-            ExecuteProgressBarAction(() =>
-            {
-                int clampedPercent = Math.Max(previewProgressBar.Minimum, Math.Min(previewProgressBar.Maximum, percent));
-
-                if (!previewProgressBar.Visible)
-                    previewProgressBar.Visible = true;
-
-                previewProgressBar.Value = clampedPercent;
-                previewProgressBar.Refresh();
-            });
         }
 
         private void previewBtnClose_Click(object sender, EventArgs e)
