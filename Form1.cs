@@ -56,6 +56,8 @@ namespace RockOrePropertiesDatabase
         private bool isUpdatingKInterceptRangeSelection;
         private readonly List<KInterceptRangeOption> kInterceptRangeOptions = new List<KInterceptRangeOption>();
 
+        public string SelectedRockOrOreName => txtRockName?.Text?.Trim() ?? string.Empty;
+
         public Form1()
         {
             InitializeComponent();

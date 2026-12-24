@@ -378,7 +378,17 @@ namespace RockOrePropertiesDatabase
             double.TryParse(previewTxtStress.Text, out double rockStress);
             double.TryParse(previewTxtDynamicTensile.Text, out double dynamicTensile);
 
-            using (var probabilityForm = new FormWeibullCrackProbability(setDistance, rockStress, dynamicTensile))
+            string oreOrMineralType = Owner is Form1 ownerForm
+                ? ownerForm.SelectedRockOrOreName
+                : string.Empty;
+            string explosiveTradeName = previewTxtExplosiveName?.Text?.Trim() ?? string.Empty;
+
+            using (var probabilityForm = new FormWeibullCrackProbability(
+                setDistance,
+                rockStress,
+                dynamicTensile,
+                oreOrMineralType,
+                explosiveTradeName))
             {
                 probabilityForm.ShowDialog(this);
             }

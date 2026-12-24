@@ -14,12 +14,19 @@ namespace RockOrePropertiesDatabase
         private readonly double initialSetDistance;
         private readonly double initialRockStress;
         private readonly double initialDynamicTensile;
+        private readonly string initialOreOrMineralType;
+        private readonly string initialExplosiveTradeName;
         private double plottedShape;
         private double plottedCharacteristicLength;
         private double plottedCrackThreshold;
         private double plottedInitiationProbability;
 
-        public FormWeibullCrackProbability(double setDistance, double rockStress, double dynamicTensile)
+        public FormWeibullCrackProbability(
+            double setDistance,
+            double rockStress,
+            double dynamicTensile,
+            string oreOrMineralType,
+            string explosiveTradeName)
         {
             InitializeComponent();
             ButtonSelectionHighlighter.Apply(this);
@@ -27,6 +34,8 @@ namespace RockOrePropertiesDatabase
             initialSetDistance = setDistance;
             initialRockStress = rockStress;
             initialDynamicTensile = dynamicTensile;
+            initialOreOrMineralType = oreOrMineralType;
+            initialExplosiveTradeName = explosiveTradeName;
 
         }
 
@@ -41,6 +50,12 @@ namespace RockOrePropertiesDatabase
             txtDynamicTensile.Text = initialDynamicTensile > 0
                 ? initialDynamicTensile.ToString("F2", CultureInfo.InvariantCulture)
                 : string.Empty;
+            txtOreOrMineralType.Text = string.IsNullOrWhiteSpace(initialOreOrMineralType)
+                ? "Not specified"
+                : initialOreOrMineralType.Trim();
+            txtExplosiveTradeName.Text = string.IsNullOrWhiteSpace(initialExplosiveTradeName)
+                ? "Not specified"
+                : initialExplosiveTradeName.Trim();
 
             txtWeibullShape.Text = "2.00";
             txtCrackThreshold.Text = "1.00";
