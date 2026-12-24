@@ -94,14 +94,14 @@ namespace RockOrePropertiesDatabase
 
             if (selectedButton is SimpleButton simpleButton)
             {
-                simpleButton.Appearance.BackColor = Color.LightGray;
+                simpleButton.Appearance.BackColor = Color.LightBlue;
                 simpleButton.Appearance.Options.UseBackColor = true;
                 simpleButton.Refresh();
             }
             else if (selectedButton is Button button)
             {
                 button.UseVisualStyleBackColor = false;
-                button.BackColor = Color.LightGray;
+                button.BackColor = Color.LightBlue;
                 button.Refresh();
             }
         }

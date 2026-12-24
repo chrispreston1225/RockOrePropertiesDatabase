@@ -20,16 +20,26 @@ namespace RockOrePropertiesDatabase
             ReindexDynamicCharacteristicsTextBoxesTopToBottom();
             ReindexLocalStrengthTextBoxesTopToBottom();
             ReindexEnergyDissipationControlsRowMajor();
+            ReindexPredictedBlastingParametersTextBoxesTopToBottom();
             SetPreviewTextEditModes(this);
             EnsureControlsVisible(this);
             ConfigurePredictedPpvTechTip();
             ConfigureScaledTimeTechTip();
+            ConfigurePredictedRockStressTechTip();
+            ConfigurePredictedBoreholeStressTechTip();
+            ConfigureGasPressureSetDistanceTechTip();
+            previewBtnWeibullCrackProbability.Enabled = true;
+            previewBtnWeibullCrackProbability.Visible = true;
+            previewBtnWeibullCrackProbability.BringToFront();
+            previewBtnWeibullCrackProbability.Click -= previewBtnWeibullCrackProbability_Click;
+            previewBtnWeibullCrackProbability.Click += previewBtnWeibullCrackProbability_Click;
             ButtonSelectionHighlighter.Apply(this);
             previewBtnAi.Visible = true;
             previewChkExplosive.Visible = true;
         }
 
         public GroupControl EnergyDissipationGroup => previewGrpEnergyDissipation;
+        public GroupControl PredictedBlastingParametersGroup => previewGrpPredictedBlastingParameters;
         public GroupControl DynamicCharacteristicsGroup => previewGrpDynamicChar;
         public GroupControl LocalStrengthsGroup => previewGrpLocalStrengths;
         public GroupControl SavedRecordsGroup => previewGrpSavedRecords;
@@ -60,6 +70,7 @@ namespace RockOrePropertiesDatabase
         public TextEdit ChargeEnergyPerDelayControl => previewTxtChargeEnergyPerDelay;
         public SimpleButton ExplosiveAiButton => previewBtnAi;
         public SimpleButton RefreshCalculationsButton => previewBtnRefreshCalculations;
+        public SimpleButton WeibullCrackProbabilityButton => previewBtnWeibullCrackProbability;
         public CheckEdit ExplosiveCheckbox => previewChkExplosive;
         public TextEdit DynamicYoungsModulusControl => previewTxtDynamicYoungs;
         public TextEdit DynamicBulkModulusControl => previewTxtDynamicBulk;
@@ -114,6 +125,24 @@ namespace RockOrePropertiesDatabase
             for (int index = 0; index < controls.Count; index++)
             {
                 controls[index].TabIndex = index;
+            }
+        }
+
+        private void ReindexPredictedBlastingParametersTextBoxesTopToBottom()
+        {
+            if (previewGrpPredictedBlastingParameters == null)
+                return;
+
+            var textBoxes = previewGrpPredictedBlastingParameters.Controls.Cast<Control>()
+                .Where(control => control is TextEdit)
+                .OrderBy(control => control.Top)
+                .ThenBy(control => control.Left)
+                .ThenBy(control => control.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            for (int index = 0; index < textBoxes.Count; index++)
+            {
+                textBoxes[index].TabIndex = index;
             }
         }
 
@@ -183,7 +212,7 @@ namespace RockOrePropertiesDatabase
             title.Appearance.Options.UseFont = true;
             title.Appearance.Options.UseBackColor = true;
 
-            content.Text = "Calculated from k-Intercept, m-Slope, set distance, and charge weight per delay.";
+            content.Text = "PPV estimates the predicted peak ground vibration velocity at the set distance, based on the attenuation relationship k-Intercept, m-Slope, scaled distance, and charge weight per delay. Its significance is that it indicates the likely vibration intensity reaching surrounding rock, structures, or monitoring locations: higher PPV suggests greater ground excitation and a higher potential for structural damage, disturbance to nearby workings, or rock-mass degradation.";
             content.Appearance.BackColor = Color.LightYellow;
             content.Appearance.Options.UseBackColor = true;
 
@@ -214,6 +243,78 @@ namespace RockOrePropertiesDatabase
             superTip.Items.Add(title);
             superTip.Items.Add(content);
             previewTxtScaledTime.SuperTip = superTip;
+        }
+
+        private void ConfigurePredictedRockStressTechTip()
+        {
+            if (previewTxtStress == null)
+                return;
+
+            var superTip = new SuperToolTip();
+            var title = new ToolTipTitleItem();
+            var content = new ToolTipItem();
+
+            title.Text = "Predicted Rock Stress at Set Distance";
+            title.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            title.Appearance.BackColor = Color.LightYellow;
+            title.Appearance.Options.UseFont = true;
+            title.Appearance.Options.UseBackColor = true;
+
+            content.Text = "Estimated dynamic stress in the surrounding rock at the set distance. It is calculated from bulk density, P-wave velocity, and predicted PPV, indicating the intensity of ground vibration-induced stress and the relative potential for rock damage or movement.";
+            content.Appearance.BackColor = Color.LightYellow;
+            content.Appearance.Options.UseBackColor = true;
+
+            superTip.Items.Add(title);
+            superTip.Items.Add(content);
+            previewTxtStress.SuperTip = superTip;
+        }
+
+        private void ConfigurePredictedBoreholeStressTechTip()
+        {
+            if (previewTxtStressBoreholePressure == null)
+                return;
+
+            var superTip = new SuperToolTip();
+            var title = new ToolTipTitleItem();
+            var content = new ToolTipItem();
+
+            title.Text = "Predicted Borehole Stress at Set Distance";
+            title.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            title.Appearance.BackColor = Color.LightYellow;
+            title.Appearance.Options.UseFont = true;
+            title.Appearance.Options.UseBackColor = true;
+
+            content.Text = "Estimated detonation stress at the set distance, attenuated from the borehole wall by the borehole-radius-to-set-distance ratio squared. It indicates the radial pressure acting on the surrounding rock and helps assess confinement and crushing or fracturing near the borehole.";
+            content.Appearance.BackColor = Color.LightYellow;
+            content.Appearance.Options.UseBackColor = true;
+
+            superTip.Items.Add(title);
+            superTip.Items.Add(content);
+            previewTxtStressBoreholePressure.SuperTip = superTip;
+        }
+
+        private void ConfigureGasPressureSetDistanceTechTip()
+        {
+            if (previewTxtGasPressureSetDistance == null)
+                return;
+
+            var superTip = new SuperToolTip();
+            var title = new ToolTipTitleItem();
+            var content = new ToolTipItem();
+
+            title.Text = "Predicted Gas Pressure at Set Distance";
+            title.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            title.Appearance.BackColor = Color.LightYellow;
+            title.Appearance.Options.UseFont = true;
+            title.Appearance.Options.UseBackColor = true;
+
+            content.Text = "Estimated explosive gas pressure available to drive heave and muck movement at the open face. It is derived from 30 percent of detonation pressure and the same borehole-radius attenuation used for borehole stress; it does not include losses from gas venting or rock confinement.";
+            content.Appearance.BackColor = Color.LightYellow;
+            content.Appearance.Options.UseBackColor = true;
+
+            superTip.Items.Add(title);
+            superTip.Items.Add(content);
+            previewTxtGasPressureSetDistance.SuperTip = superTip;
         }
 
         public void AttachCalculationGroups(params GroupControl[] groups)
@@ -269,6 +370,18 @@ namespace RockOrePropertiesDatabase
             }
 
             base.OnFormClosing(e);
+        }
+
+        private void previewBtnWeibullCrackProbability_Click(object sender, EventArgs e)
+        {
+            double.TryParse(previewTxtDistance.Text, out double setDistance);
+            double.TryParse(previewTxtStress.Text, out double rockStress);
+            double.TryParse(previewTxtDynamicTensile.Text, out double dynamicTensile);
+
+            using (var probabilityForm = new FormWeibullCrackProbability(setDistance, rockStress, dynamicTensile))
+            {
+                probabilityForm.ShowDialog(this);
+            }
         }
 
         private void previewTxtStress_EditValueChanged(object sender, EventArgs e)

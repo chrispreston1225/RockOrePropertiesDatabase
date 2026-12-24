@@ -202,6 +202,11 @@ namespace RockOrePropertiesDatabase
             txtScaledTime = calculationDetailsForm.ScaledTimeControl;
             txtChargeEnergyPerDelay = calculationDetailsForm.ChargeEnergyPerDelayControl;
             btnAIExplosiveType = calculationDetailsForm.ExplosiveAiButton;
+            if (btnAIExplosiveType != null)
+            {
+                btnAIExplosiveType.Click -= btnAIExplosiveType_Click;
+                btnAIExplosiveType.Click += btnAIExplosiveType_Click;
+            }
             chkExplosive = calculationDetailsForm.ExplosiveCheckbox;
 
             SimpleButton refreshCalculationsButton = calculationDetailsForm.RefreshCalculationsButton;
