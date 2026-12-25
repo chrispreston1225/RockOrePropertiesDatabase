@@ -29,16 +29,16 @@ namespace RockOrePropertiesDatabase
             "2) Rock-mass condition (RMR, RQD, JRC):\r\n" +
             "   RMR and RQD are normalized to 0-1 as percent values (e.g., 75 => 0.75).\r\n" +
             "   JRC is normalized to 0-1 on its 0-20 basis (e.g., 20 => 1.00).\r\n" +
-            "   Rock-mass factor = sqrt(RMRn^2 + JRCn^2 + RQDn^2).\r\n\r\n" +
+            "   Higher quality (higher RMR/RQD/JRC) reduces weakness and tends to reduce crack-growth susceptibility.\r\n\r\n" +
             "3) Fracture condition (Fracture Index):\r\n" +
-            "   Fracture Index is used as a 0-1 factor (dimensionless).\r\n" +
-            "   Fracture factor = exp(1 - FIn). Lower FI increases the factor; higher FI reduces it.\r\n\r\n" +
+            "   Fracture Index is normalized to 0-1. Higher FI increases susceptibility.\r\n\r\n" +
             "4) Weibull shape condition (k):\r\n" +
             "   k controls distribution steepness. Larger k gives a sharper transition in probability around the characteristic length.\r\n\r\n" +
             "5) Distance and threshold condition:\r\n" +
-            "   Characteristic length = set distance x adjusted stress ratio.\r\n" +
             "   Auto threshold uses the attenuation crossing where rock stress equals dynamic tensile:\r\n" +
             "   threshold_auto = setDistance x sqrt(rockStress / dynamicTensile).\r\n" +
+            "   Characteristic crack length is based on propagation beyond set distance toward that crossing,\r\n" +
+            "   then scaled by combined susceptibility.\r\n" +
             "   P(crack length >= threshold) = P(initiation) x exp(-(threshold / characteristic length)^k).\r\n\r\n" +
             "Threshold status compares rock stress to dynamic tensile (below / at / above threshold).\r\n\r\n" +
             "This is a screening model, not a field-calibrated fracture prediction. Calibrate with observed crack lengths before operational use.";
@@ -154,26 +154,46 @@ namespace RockOrePropertiesDatabase
             double jrcNormalized = NormalizeToUnitRange(jrc, 20d);
             double fractureIndexNormalized = NormalizeToUnitRange(fractureIndex, 1d);
 
-            double rockMassFactor = Math.Sqrt(
-                Math.Pow(rmrNormalized, 2d) +
-                Math.Pow(jrcNormalized, 2d) +
-                Math.Pow(rqdNormalized, 2d));
-            double fractureFactor = Math.Exp(1d - fractureIndexNormalized);
-            double adjustedStressRatio = stressRatio * rockMassFactor * fractureFactor;
-            double initiationProbability = 1d - Math.Exp(-Math.Pow(adjustedStressRatio, shape));
+            double rockQuality = (rmrNormalized + rqdNormalized + jrcNormalized) / 3d;
+            double rockWeakness = Clamp01(1d - rockQuality);
+            double susceptibility = Clamp(0.20d + (0.80d * rockWeakness) + (0.50d * fractureIndexNormalized), 0.10d, 1.80d);
 
-            double characteristicLength = setDistance * adjustedStressRatio;
+            double effectiveStressRatio = stressRatio * susceptibility;
+            double initiationProbability = 1d - Math.Exp(-Math.Pow(effectiveStressRatio, shape));
+
+            double criticalDistance = setDistance * Math.Sqrt(Math.Max(stressRatio, 1e-9d));
+            double basePropagationLength = Math.Max(0d, criticalDistance - setDistance);
+            double characteristicLength = Math.Max(0.01d, basePropagationLength * (0.50d + susceptibility));
             double lengthProbability = characteristicLength > 0
                 ? Math.Exp(-Math.Pow(crackThreshold / characteristicLength, shape))
                 : 0d;
 
             double probabilityAtLeastThreshold = initiationProbability * lengthProbability;
-            double medianLength = characteristicLength * Math.Pow(Math.Log(2d), 1d / shape);
-            double ninetyPercentLength = characteristicLength * Math.Pow(-Math.Log(0.10d), 1d / shape);
+            double medianLength = WeibullQuantile(0.50d, characteristicLength, shape);
+            double ninetyPercentLength = WeibullQuantile(0.90d, characteristicLength, shape);
+
+            double p10Length = WeibullQuantile(0.10d, characteristicLength, shape);
+            double p50Length = medianLength;
+            double p80Length = WeibullQuantile(0.80d, characteristicLength, shape);
+
+            double fineBoundary = 0.50d * crackThreshold;
+            double coarseBoundary = 1.50d * crackThreshold;
+            double fineFraction = WeibullCdf(fineBoundary, characteristicLength, shape);
+            double midFraction = Clamp01(WeibullCdf(coarseBoundary, characteristicLength, shape) - fineFraction);
+            double coarseFraction = Clamp01(1d - WeibullCdf(coarseBoundary, characteristicLength, shape));
 
             txtStressRatio.Text = stressRatio.ToString("F3", CultureInfo.InvariantCulture);
-            txtAdjustedStressRatio.Text = adjustedStressRatio.ToString("F3", CultureInfo.InvariantCulture);
+            txtAdjustedStressRatio.Text = effectiveStressRatio.ToString("F3", CultureInfo.InvariantCulture);
             txtInitiationProbability.Text = (initiationProbability * 100d).ToString("F2", CultureInfo.InvariantCulture) + "%";
+            txtModelDiagnostics.Text = string.Format(
+                CultureInfo.InvariantCulture,
+                "P10/P50/P80={0:F2}/{1:F2}/{2:F2} m | Fine/Mid/Coarse={3:F1}/{4:F1}/{5:F1}%",
+                p10Length,
+                p50Length,
+                p80Length,
+                fineFraction * 100d,
+                midFraction * 100d,
+                coarseFraction * 100d);
             txtCharacteristicLength.Text = characteristicLength.ToString("F2", CultureInfo.InvariantCulture);
             txtThresholdProbability.Text = (probabilityAtLeastThreshold * 100d).ToString("F2", CultureInfo.InvariantCulture) + "%";
             txtMedianLength.Text = medianLength.ToString("F2", CultureInfo.InvariantCulture);
@@ -247,6 +267,41 @@ namespace RockOrePropertiesDatabase
             return 1d;
         }
 
+        private static double Clamp(double value, double minimum, double maximum)
+        {
+            if (value < minimum)
+                return minimum;
+            if (value > maximum)
+                return maximum;
+            return value;
+        }
+
+        private static double Clamp01(double value)
+        {
+            return Clamp(value, 0d, 1d);
+        }
+
+        private static double WeibullCdf(double crackLength, double characteristicLength, double shape)
+        {
+            if (!double.IsFinite(crackLength) || !double.IsFinite(characteristicLength) || !double.IsFinite(shape) ||
+                crackLength <= 0 || characteristicLength <= 0 || shape <= 0)
+            {
+                return 0d;
+            }
+
+            double exponent = -Math.Pow(crackLength / characteristicLength, shape);
+            return Clamp01(1d - Math.Exp(exponent));
+        }
+
+        private static double WeibullQuantile(double passingProbability, double characteristicLength, double shape)
+        {
+            passingProbability = Clamp(passingProbability, 1e-6d, 0.999999d);
+            if (!double.IsFinite(characteristicLength) || !double.IsFinite(shape) || characteristicLength <= 0 || shape <= 0)
+                return 0d;
+
+            return characteristicLength * Math.Pow(-Math.Log(1d - passingProbability), 1d / shape);
+        }
+
         private void ClearResults(string status)
         {
             txtStressRatio.Clear();
@@ -256,6 +311,7 @@ namespace RockOrePropertiesDatabase
             txtThresholdProbability.Clear();
             txtMedianLength.Clear();
             txtNinetyPercentLength.Clear();
+            txtModelDiagnostics.Clear();
             txtThresholdStatus.Text = status;
             plottedCharacteristicLength = 0;
             plottedInitiationProbability = 0;
@@ -268,11 +324,12 @@ namespace RockOrePropertiesDatabase
             chartWeibull.Titles.Clear();
             chartWeibull.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
 
-            var chartFont = new Font("Tahoma", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            var chartFont = new Font("Tahoma", 8.25F, FontStyle.Bold, GraphicsUnit.Point);
+            var chartTitleFont = new Font("Tahoma", 9.25F, FontStyle.Bold, GraphicsUnit.Point);
             var chartTitle = new ChartTitle
             {
                 Text = "Weibull Crack-Length Survival Probability",
-                Font = chartFont
+                Font = chartTitleFont
             };
             chartWeibull.Titles.Add(chartTitle);
 
