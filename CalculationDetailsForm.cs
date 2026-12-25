@@ -383,12 +383,32 @@ namespace RockOrePropertiesDatabase
                 : string.Empty;
             string explosiveTradeName = previewTxtExplosiveName?.Text?.Trim() ?? string.Empty;
 
+            double rmr = 50d;
+            double rqd = 50d;
+            double jrc = 10d;
+            double fractureIndex = 1d;
+            if (Owner is Form1 ownerWithRockMass)
+            {
+                if (!double.TryParse(ownerWithRockMass.SelectedRmrText, out rmr))
+                    rmr = 50d;
+                if (!double.TryParse(ownerWithRockMass.SelectedRqdText, out rqd))
+                    rqd = 50d;
+                if (!double.TryParse(ownerWithRockMass.SelectedJrcText, out jrc))
+                    jrc = 10d;
+                if (!double.TryParse(ownerWithRockMass.SelectedFractureIndexText, out fractureIndex))
+                    fractureIndex = 1d;
+            }
+
             using (var probabilityForm = new FormWeibullCrackProbability(
                 setDistance,
                 rockStress,
                 dynamicTensile,
                 oreOrMineralType,
-                explosiveTradeName))
+                explosiveTradeName,
+                rmr,
+                rqd,
+                jrc,
+                fractureIndex))
             {
                 probabilityForm.ShowDialog(this);
             }

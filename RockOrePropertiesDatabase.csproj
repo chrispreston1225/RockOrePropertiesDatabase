@@ -70,6 +70,12 @@
     <Compile Update="FormWeibullCrackProbability.Designer.cs">
       <DependentUpon>FormWeibullCrackProbability.cs</DependentUpon>
     </Compile>
+    <Compile Update="FormWeibullExplanation.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="FormWeibullExplanation.Designer.cs">
+      <DependentUpon>FormWeibullExplanation.cs</DependentUpon>
+    </Compile>
     <Compile Update="StartupOreSearchDialog.cs">
       <SubType>Form</SubType>
     </Compile>

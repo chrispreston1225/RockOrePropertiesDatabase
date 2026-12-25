@@ -41,6 +41,10 @@ namespace RockOrePropertiesDatabase
         private string previousPWaveVelocity = string.Empty;
         private string previousSWaveVelocity = string.Empty;
         private string previousVelocityDensity = string.Empty;
+        private string previousDiameter = string.Empty;
+        private string previousBlastholeDepth = string.Empty;
+        private string previousColumnLength = string.Empty;
+        private string previousSetDistance = string.Empty;
 
         private const double DefaultDistanceMeters = 1.0;
         private const double MinValidKIntercept = 100d;
@@ -57,6 +61,10 @@ namespace RockOrePropertiesDatabase
         private readonly List<KInterceptRangeOption> kInterceptRangeOptions = new List<KInterceptRangeOption>();
 
         public string SelectedRockOrOreName => txtRockName?.Text?.Trim() ?? string.Empty;
+        public string SelectedRmrText => txtRMR?.Text?.Trim() ?? string.Empty;
+        public string SelectedRqdText => txtRQD?.Text?.Trim() ?? string.Empty;
+        public string SelectedJrcText => txtJRC?.Text?.Trim() ?? string.Empty;
+        public string SelectedFractureIndexText => txtFractureIndex?.Text?.Trim() ?? string.Empty;
 
         public Form1()
         {
@@ -143,6 +151,8 @@ namespace RockOrePropertiesDatabase
             txtSWaveVelocity.Enter += CaptureSWaveVelocityPreviousValue;
             txtVelocityDensity.Enter -= CaptureVelocityDensityPreviousValue;
             txtVelocityDensity.Enter += CaptureVelocityDensityPreviousValue;
+
+            WireEnergyDissipationValidationEvents();
 
             UpdateRockNameUnsavedIndicator();
             ApplyRequestedTabOrder();
@@ -284,6 +294,7 @@ namespace RockOrePropertiesDatabase
             }
 
             WirePpvAndStressCalculationEvents();
+            WireEnergyDissipationValidationEvents();
 
             txtStaticTensile.EditValueChanged -= txtStaticTensile_TextChanged;
             txtStaticTensile.EditValueChanged += txtStaticTensile_TextChanged;
@@ -499,6 +510,173 @@ namespace RockOrePropertiesDatabase
         private void CaptureVelocityDensityPreviousValue(object sender, EventArgs e)
         {
             previousVelocityDensity = txtVelocityDensity.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureDiameterPreviousValue(object sender, EventArgs e)
+        {
+            previousDiameter = txtDiameter?.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureBlastholeDepthPreviousValue(object sender, EventArgs e)
+        {
+            previousBlastholeDepth = txtBlastholeDepth?.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureColumnLengthPreviousValue(object sender, EventArgs e)
+        {
+            previousColumnLength = txtLength?.Text?.Trim() ?? string.Empty;
+        }
+
+        private void CaptureSetDistancePreviousValue(object sender, EventArgs e)
+        {
+            previousSetDistance = txtDistance?.Text?.Trim() ?? string.Empty;
+        }
+
+        private void WireEnergyDissipationValidationEvents()
+        {
+            if (txtDiameter != null)
+            {
+                txtDiameter.Enter -= CaptureDiameterPreviousValue;
+                txtDiameter.Enter += CaptureDiameterPreviousValue;
+                txtDiameter.Leave -= ValidateDiameterRangeOnLeave;
+                txtDiameter.Leave += ValidateDiameterRangeOnLeave;
+            }
+
+            if (txtBlastholeDepth != null)
+            {
+                txtBlastholeDepth.Enter -= CaptureBlastholeDepthPreviousValue;
+                txtBlastholeDepth.Enter += CaptureBlastholeDepthPreviousValue;
+                txtBlastholeDepth.Leave -= ValidateBlastholeDepthRangeOnLeave;
+                txtBlastholeDepth.Leave += ValidateBlastholeDepthRangeOnLeave;
+            }
+
+            if (txtLength != null)
+            {
+                txtLength.Enter -= CaptureColumnLengthPreviousValue;
+                txtLength.Enter += CaptureColumnLengthPreviousValue;
+                txtLength.Leave -= ValidateColumnLengthRangeOnLeave;
+                txtLength.Leave += ValidateColumnLengthRangeOnLeave;
+            }
+
+            if (txtDistance != null)
+            {
+                txtDistance.Enter -= CaptureSetDistancePreviousValue;
+                txtDistance.Enter += CaptureSetDistancePreviousValue;
+                txtDistance.Leave -= ValidateSetDistanceRangeOnLeave;
+                txtDistance.Leave += ValidateSetDistanceRangeOnLeave;
+            }
+        }
+
+        private void ValidateDiameterRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateEnergyDissipationInputRangeOnLeave(
+                txtDiameter,
+                25d,
+                450d,
+                "Hole Diameter",
+                "mm",
+                2,
+                out _);
+        }
+
+        private void ValidateBlastholeDepthRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateEnergyDissipationInputRangeOnLeave(
+                txtBlastholeDepth,
+                2.00d,
+                40d,
+                "Blasthole Depth",
+                "m",
+                2,
+                out _);
+        }
+
+        private void ValidateColumnLengthRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateEnergyDissipationInputRangeOnLeave(
+                txtLength,
+                1.00d,
+                40d,
+                "Column Length",
+                "m",
+                2,
+                out double columnLength);
+
+            if (txtLength == null || string.IsNullOrWhiteSpace(txtLength.Text))
+                return;
+
+            if (!double.TryParse(txtBlastholeDepth?.Text, out double blastholeDepth) || !double.IsFinite(blastholeDepth) || blastholeDepth <= 0)
+                return;
+
+            if (columnLength > blastholeDepth)
+            {
+                MessageBox.Show(
+                    "Column Length cannot exceed Blasthole Depth.",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                RestorePreviousInputValue(txtLength);
+                txtLength.Focus();
+                return;
+            }
+
+            previousColumnLength = txtLength.Text.Trim();
+        }
+
+        private void ValidateSetDistanceRangeOnLeave(object sender, EventArgs e)
+        {
+            ValidateEnergyDissipationInputRangeOnLeave(
+                txtDistance,
+                0.50d,
+                5.00d,
+                "Set Distance",
+                "m",
+                2,
+                out _);
+        }
+
+        private void ValidateEnergyDissipationInputRangeOnLeave(
+            DevExpress.XtraEditors.TextEdit textEdit,
+            double min,
+            double max,
+            string fieldName,
+            string units,
+            int decimals,
+            out double value)
+        {
+            value = 0d;
+            string raw = textEdit?.Text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(raw))
+                return;
+
+            if (!double.TryParse(raw, out value) || !double.IsFinite(value))
+            {
+                MessageBox.Show($"Please enter a valid numeric value for {fieldName}.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                RestorePreviousInputValue(textEdit);
+                textEdit.Focus();
+                return;
+            }
+
+            if (value < min || value > max)
+            {
+                MessageBox.Show(
+                    $"{fieldName} is out of range.\n\nAllowed range: {min.ToString($"F{decimals}")} to {max.ToString($"F{decimals}")} {units}.",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                RestorePreviousInputValue(textEdit);
+                textEdit.Focus();
+                return;
+            }
+
+            if (textEdit == txtDiameter)
+                previousDiameter = textEdit.Text.Trim();
+            else if (textEdit == txtBlastholeDepth)
+                previousBlastholeDepth = textEdit.Text.Trim();
+            else if (textEdit == txtLength)
+                previousColumnLength = textEdit.Text.Trim();
+            else if (textEdit == txtDistance)
+                previousSetDistance = textEdit.Text.Trim();
         }
 
         private void ValidateYoungsModulusRangeOnLeave(object sender, EventArgs e)
@@ -735,6 +913,14 @@ namespace RockOrePropertiesDatabase
                 textEdit.Text = previousSWaveVelocity;
             else if (textEdit == txtVelocityDensity)
                 textEdit.Text = previousVelocityDensity;
+            else if (textEdit == txtDiameter)
+                textEdit.Text = previousDiameter;
+            else if (textEdit == txtBlastholeDepth)
+                textEdit.Text = previousBlastholeDepth;
+            else if (textEdit == txtLength)
+                textEdit.Text = previousColumnLength;
+            else if (textEdit == txtDistance)
+                textEdit.Text = previousSetDistance;
         }
 
         private static bool NormalizeValidationRange(ref double min, ref double max, double fallbackMin, double fallbackMax)

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
@@ -16,6 +17,31 @@ namespace RockOrePropertiesDatabase
         private readonly double initialDynamicTensile;
         private readonly string initialOreOrMineralType;
         private readonly string initialExplosiveTradeName;
+        private readonly double initialRmr;
+        private readonly double initialRqd;
+        private readonly double initialJrc;
+        private readonly double initialFractureIndex;
+        private readonly string explanationText;
+        private const string DefaultWeibullExplanation =
+            "Weibull inputs and influence on results:\r\n\r\n" +
+            "1) Stress condition (rock stress / dynamic tensile):\r\n" +
+            "   Higher stress ratio increases adjusted stress ratio, which raises crack-initiation probability and shifts predicted crack lengths upward.\r\n\r\n" +
+            "2) Rock-mass condition (RMR, RQD, JRC):\r\n" +
+            "   RMR and RQD are normalized to 0-1 as percent values (e.g., 75 => 0.75).\r\n" +
+            "   JRC is normalized to 0-1 on its 0-20 basis (e.g., 20 => 1.00).\r\n" +
+            "   Rock-mass factor = sqrt(RMRn^2 + JRCn^2 + RQDn^2).\r\n\r\n" +
+            "3) Fracture condition (Fracture Index):\r\n" +
+            "   Fracture Index is used as a 0-1 factor (dimensionless).\r\n" +
+            "   Fracture factor = exp(1 - FIn). Lower FI increases the factor; higher FI reduces it.\r\n\r\n" +
+            "4) Weibull shape condition (k):\r\n" +
+            "   k controls distribution steepness. Larger k gives a sharper transition in probability around the characteristic length.\r\n\r\n" +
+            "5) Distance and threshold condition:\r\n" +
+            "   Characteristic length = set distance x adjusted stress ratio.\r\n" +
+            "   Auto threshold uses the attenuation crossing where rock stress equals dynamic tensile:\r\n" +
+            "   threshold_auto = setDistance x sqrt(rockStress / dynamicTensile).\r\n" +
+            "   P(crack length >= threshold) = P(initiation) x exp(-(threshold / characteristic length)^k).\r\n\r\n" +
+            "Threshold status compares rock stress to dynamic tensile (below / at / above threshold).\r\n\r\n" +
+            "This is a screening model, not a field-calibrated fracture prediction. Calibrate with observed crack lengths before operational use.";
         private double plottedShape;
         private double plottedCharacteristicLength;
         private double plottedCrackThreshold;
@@ -26,7 +52,11 @@ namespace RockOrePropertiesDatabase
             double rockStress,
             double dynamicTensile,
             string oreOrMineralType,
-            string explosiveTradeName)
+            string explosiveTradeName,
+            double rmr,
+            double rqd,
+            double jrc,
+            double fractureIndex)
         {
             InitializeComponent();
             ButtonSelectionHighlighter.Apply(this);
@@ -36,7 +66,15 @@ namespace RockOrePropertiesDatabase
             initialDynamicTensile = dynamicTensile;
             initialOreOrMineralType = oreOrMineralType;
             initialExplosiveTradeName = explosiveTradeName;
+            initialRmr = rmr;
+            initialRqd = rqd;
+            initialJrc = jrc;
+            initialFractureIndex = fractureIndex;
 
+            var resources = new ComponentResourceManager(typeof(FormWeibullCrackProbability));
+            explanationText = resources.GetString("lblExplanation.Text");
+            if (string.IsNullOrWhiteSpace(explanationText))
+                explanationText = DefaultWeibullExplanation;
         }
 
         private void FormWeibullCrackProbability_Load(object sender, EventArgs e)
@@ -57,8 +95,22 @@ namespace RockOrePropertiesDatabase
                 ? "Not specified"
                 : initialExplosiveTradeName.Trim();
 
+            txtRmr.Text = initialRmr > 0
+                ? initialRmr.ToString("F2", CultureInfo.InvariantCulture)
+                : "50.00";
+            txtRqd.Text = initialRqd > 0
+                ? initialRqd.ToString("F2", CultureInfo.InvariantCulture)
+                : "50.00";
+            txtJrc.Text = initialJrc > 0
+                ? initialJrc.ToString("F2", CultureInfo.InvariantCulture)
+                : "10.00";
+            txtFractureIndex.Text = initialFractureIndex > 0
+                ? initialFractureIndex.ToString("F2", CultureInfo.InvariantCulture)
+                : "1.00";
+
             txtWeibullShape.Text = "2.00";
             txtCrackThreshold.Text = "1.00";
+            UpdateThresholdInputMode();
             CalculateProbability();
         }
 
@@ -72,17 +124,45 @@ namespace RockOrePropertiesDatabase
             if (!TryGetPositive(txtSetDistance.Text, out double setDistance) ||
                 !TryGetPositive(txtRockStress.Text, out double rockStress) ||
                 !TryGetPositive(txtDynamicTensile.Text, out double dynamicTensile) ||
-                !TryGetPositive(txtWeibullShape.Text, out double shape) ||
-                !TryGetPositive(txtCrackThreshold.Text, out double crackThreshold))
+                !TryGetPositive(txtRmr.Text, out double rmr) ||
+                !TryGetPositive(txtRqd.Text, out double rqd) ||
+                !TryGetPositive(txtJrc.Text, out double jrc) ||
+                !TryGetPositive(txtFractureIndex.Text, out double fractureIndex) ||
+                !TryGetPositive(txtWeibullShape.Text, out double shape))
             {
                 ClearResults("Enter positive values for every input.");
                 return;
             }
 
-            double stressRatio = rockStress / dynamicTensile;
-            double initiationProbability = 1d - Math.Exp(-Math.Pow(stressRatio, shape));
+            bool autoThreshold = chkAutoThreshold != null && chkAutoThreshold.Checked;
+            double crackThreshold;
+            if (autoThreshold)
+            {
+                crackThreshold = CalculateThresholdFromAttenuation(setDistance, rockStress, dynamicTensile);
+                txtCrackThreshold.Text = crackThreshold.ToString("F2", CultureInfo.InvariantCulture);
+            }
+            else if (!TryGetPositive(txtCrackThreshold.Text, out crackThreshold))
+            {
+                ClearResults("Enter a positive crack length threshold.");
+                return;
+            }
 
-            double characteristicLength = setDistance * stressRatio;
+            double stressRatio = rockStress / dynamicTensile;
+
+            double rmrNormalized = NormalizeToUnitRange(rmr, 100d);
+            double rqdNormalized = NormalizeToUnitRange(rqd, 100d);
+            double jrcNormalized = NormalizeToUnitRange(jrc, 20d);
+            double fractureIndexNormalized = NormalizeToUnitRange(fractureIndex, 1d);
+
+            double rockMassFactor = Math.Sqrt(
+                Math.Pow(rmrNormalized, 2d) +
+                Math.Pow(jrcNormalized, 2d) +
+                Math.Pow(rqdNormalized, 2d));
+            double fractureFactor = Math.Exp(1d - fractureIndexNormalized);
+            double adjustedStressRatio = stressRatio * rockMassFactor * fractureFactor;
+            double initiationProbability = 1d - Math.Exp(-Math.Pow(adjustedStressRatio, shape));
+
+            double characteristicLength = setDistance * adjustedStressRatio;
             double lengthProbability = characteristicLength > 0
                 ? Math.Exp(-Math.Pow(crackThreshold / characteristicLength, shape))
                 : 0d;
@@ -92,11 +172,12 @@ namespace RockOrePropertiesDatabase
             double ninetyPercentLength = characteristicLength * Math.Pow(-Math.Log(0.10d), 1d / shape);
 
             txtStressRatio.Text = stressRatio.ToString("F3", CultureInfo.InvariantCulture);
+            txtAdjustedStressRatio.Text = adjustedStressRatio.ToString("F3", CultureInfo.InvariantCulture);
             txtInitiationProbability.Text = (initiationProbability * 100d).ToString("F2", CultureInfo.InvariantCulture) + "%";
-            txtCharacteristicLength.Text = characteristicLength.ToString("F2", CultureInfo.InvariantCulture) + " m";
+            txtCharacteristicLength.Text = characteristicLength.ToString("F2", CultureInfo.InvariantCulture);
             txtThresholdProbability.Text = (probabilityAtLeastThreshold * 100d).ToString("F2", CultureInfo.InvariantCulture) + "%";
-            txtMedianLength.Text = medianLength.ToString("F2", CultureInfo.InvariantCulture) + " m";
-            txtNinetyPercentLength.Text = ninetyPercentLength.ToString("F2", CultureInfo.InvariantCulture) + " m";
+            txtMedianLength.Text = medianLength.ToString("F2", CultureInfo.InvariantCulture);
+            txtNinetyPercentLength.Text = ninetyPercentLength.ToString("F2", CultureInfo.InvariantCulture);
 
             plottedShape = shape;
             plottedCharacteristicLength = characteristicLength;
@@ -117,9 +198,59 @@ namespace RockOrePropertiesDatabase
             return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && value > 0;
         }
 
+        private static double CalculateThresholdFromAttenuation(double setDistance, double rockStress, double dynamicTensile)
+        {
+            if (!double.IsFinite(setDistance) || !double.IsFinite(rockStress) || !double.IsFinite(dynamicTensile) ||
+                setDistance <= 0 || rockStress <= 0 || dynamicTensile <= 0)
+            {
+                return 1d;
+            }
+
+            double stressRatio = rockStress / dynamicTensile;
+            if (!double.IsFinite(stressRatio) || stressRatio <= 0)
+                return 1d;
+
+            double threshold = setDistance * Math.Sqrt(stressRatio);
+            if (!double.IsFinite(threshold) || threshold <= 0)
+                return 1d;
+
+            return threshold;
+        }
+
+        private void UpdateThresholdInputMode()
+        {
+            if (txtCrackThreshold == null)
+                return;
+
+            bool autoThreshold = chkAutoThreshold != null && chkAutoThreshold.Checked;
+            txtCrackThreshold.Properties.ReadOnly = autoThreshold;
+            txtCrackThreshold.Properties.Appearance.BackColor = autoThreshold
+                ? Color.LightYellow
+                : Color.Cyan;
+            txtCrackThreshold.Properties.Appearance.Options.UseBackColor = true;
+        }
+
+        private static double NormalizeToUnitRange(double value, double baseScale)
+        {
+            if (!double.IsFinite(value) || value <= 0)
+                return 0d;
+
+            if (value <= 1d)
+                return value;
+
+            if (baseScale > 1d && value <= baseScale)
+                return value / baseScale;
+
+            if (value <= 100d)
+                return value / 100d;
+
+            return 1d;
+        }
+
         private void ClearResults(string status)
         {
             txtStressRatio.Clear();
+            txtAdjustedStressRatio.Clear();
             txtInitiationProbability.Clear();
             txtCharacteristicLength.Clear();
             txtThresholdProbability.Clear();
@@ -137,10 +268,13 @@ namespace RockOrePropertiesDatabase
             chartWeibull.Titles.Clear();
             chartWeibull.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
 
-            chartWeibull.Titles.Add(new ChartTitle
+            var chartFont = new Font("Tahoma", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            var chartTitle = new ChartTitle
             {
-                Text = "Weibull Crack-Length Survival Probability"
-            });
+                Text = "Weibull Crack-Length Survival Probability",
+                Font = chartFont
+            };
+            chartWeibull.Titles.Add(chartTitle);
 
             if (plottedCharacteristicLength <= 0 || plottedInitiationProbability <= 0)
                 return;
@@ -184,12 +318,30 @@ namespace RockOrePropertiesDatabase
 
             if (chartWeibull.Diagram is XYDiagram diagram)
             {
+                diagram.AxisX.Label.Font = chartFont;
+                diagram.AxisY.Label.Font = chartFont;
                 diagram.AxisX.Title.Text = "Crack Length (m)";
+                diagram.AxisX.Title.Font = chartFont;
                 diagram.AxisX.Title.Visibility = DevExpress.Utils.DefaultBoolean.True;
                 diagram.AxisY.Title.Text = "Survival Probability (%)";
+                diagram.AxisY.Title.Font = chartFont;
                 diagram.AxisY.Title.Visibility = DevExpress.Utils.DefaultBoolean.True;
                 diagram.AxisY.WholeRange.Auto = false;
                 diagram.AxisY.WholeRange.SetMinMaxValues(0d, 100d);
+            }
+        }
+
+        private void chkAutoThreshold_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateThresholdInputMode();
+            CalculateProbability();
+        }
+
+        private void btnExplanation_Click(object sender, EventArgs e)
+        {
+            using (var explanationForm = new FormWeibullExplanation(explanationText))
+            {
+                explanationForm.ShowDialog(this);
             }
         }
 

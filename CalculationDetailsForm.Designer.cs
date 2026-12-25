@@ -237,7 +237,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblHoleDiameter
             // 
-            lblHoleDiameter.Location = new Point(48, 56);
+            lblHoleDiameter.Location = new Point(50, 55);
             lblHoleDiameter.Name = "lblHoleDiameter";
             lblHoleDiameter.Size = new Size(98, 13);
             lblHoleDiameter.TabIndex = 30;
@@ -349,15 +349,15 @@ namespace RockOrePropertiesDatabase
             // 
             // lblSetDistance
             // 
-            lblSetDistance.Location = new Point(63, 237);
+            lblSetDistance.Location = new Point(47, 237);
             lblSetDistance.Name = "lblSetDistance";
-            lblSetDistance.Size = new Size(83, 13);
+            lblSetDistance.Size = new Size(101, 13);
             lblSetDistance.TabIndex = 17;
-            lblSetDistance.Text = "Set Distance (m):";
+            lblSetDistance.Text = "Burden Distance (m):";
             // 
             // lblChargePerDelay
             // 
-            lblChargePerDelay.Location = new Point(21, 263);
+            lblChargePerDelay.Location = new Point(19, 263);
             lblChargePerDelay.Name = "lblChargePerDelay";
             lblChargePerDelay.Size = new Size(129, 13);
             lblChargePerDelay.TabIndex = 16;
@@ -365,7 +365,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblScaledDistance
             // 
-            lblScaledDistance.Location = new Point(27, 289);
+            lblScaledDistance.Location = new Point(21, 289);
             lblScaledDistance.Name = "lblScaledDistance";
             lblScaledDistance.Size = new Size(127, 13);
             lblScaledDistance.TabIndex = 15;
@@ -884,14 +884,14 @@ namespace RockOrePropertiesDatabase
             previewBtnRefreshCalculations.Size = new Size(203, 24);
             previewBtnRefreshCalculations.TabIndex = 41;
             previewBtnRefreshCalculations.Text = "Refresh All Calculations";
-            //
+            // 
             // previewBtnWeibullCrackProbability
-            //
+            // 
             previewBtnWeibullCrackProbability.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
             previewBtnWeibullCrackProbability.Appearance.Options.UseFont = true;
-            previewBtnWeibullCrackProbability.Location = new Point(441, 557);
+            previewBtnWeibullCrackProbability.Location = new Point(441, 474);
             previewBtnWeibullCrackProbability.Name = "previewBtnWeibullCrackProbability";
-            previewBtnWeibullCrackProbability.Size = new Size(300, 24);
+            previewBtnWeibullCrackProbability.Size = new Size(170, 24);
             previewBtnWeibullCrackProbability.TabIndex = 42;
             previewBtnWeibullCrackProbability.Text = "Weibull Crack Probability";
             // 
@@ -1182,7 +1182,7 @@ namespace RockOrePropertiesDatabase
             Appearance.Options.UseBackColor = true;
             Appearance.Options.UseForeColor = true;
             AutoScaleMode = AutoScaleMode.None;
-            ClientSize = new Size(927, 703);
+            ClientSize = new Size(927, 593);
             Controls.Add(previewBtnClose);
             Controls.Add(previewGrpSavedRecords);
             Controls.Add(previewGrpLocalStrengths);

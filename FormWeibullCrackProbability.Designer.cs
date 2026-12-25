@@ -19,6 +19,15 @@ namespace RockOrePropertiesDatabase
         private TextEdit txtWeibullShape;
         private LabelControl lblCrackThreshold;
         private TextEdit txtCrackThreshold;
+        private CheckEdit chkAutoThreshold;
+        private LabelControl lblRmr;
+        private TextEdit txtRmr;
+        private LabelControl lblRqd;
+        private TextEdit txtRqd;
+        private LabelControl lblJrc;
+        private TextEdit txtJrc;
+        private LabelControl lblFractureIndex;
+        private TextEdit txtFractureIndex;
 
         private LabelControl lblStressRatio;
         private TextEdit txtStressRatio;
@@ -41,8 +50,8 @@ namespace RockOrePropertiesDatabase
         private TextEdit txtExplosiveTradeName;
 
         private GroupControl grpWeibullParameters;
-        private LabelControl lblExplanation;
         private ChartControl chartWeibull;
+        private SimpleButton btnExplanation;
         private SimpleButton btnCalculate;
         private SimpleButton btnClose;
 
@@ -56,7 +65,6 @@ namespace RockOrePropertiesDatabase
 
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormWeibullCrackProbability));
             lblSetDistance = new LabelControl();
             txtSetDistance = new TextEdit();
             lblRockStress = new LabelControl();
@@ -67,6 +75,15 @@ namespace RockOrePropertiesDatabase
             txtWeibullShape = new TextEdit();
             lblCrackThreshold = new LabelControl();
             txtCrackThreshold = new TextEdit();
+            chkAutoThreshold = new CheckEdit();
+            lblRmr = new LabelControl();
+            txtRmr = new TextEdit();
+            lblRqd = new LabelControl();
+            txtRqd = new TextEdit();
+            lblJrc = new LabelControl();
+            txtJrc = new TextEdit();
+            lblFractureIndex = new LabelControl();
+            txtFractureIndex = new TextEdit();
             lblStressRatio = new LabelControl();
             txtStressRatio = new TextEdit();
             lblInitiationProbability = new LabelControl();
@@ -86,8 +103,10 @@ namespace RockOrePropertiesDatabase
             lblExplosiveTradeName = new LabelControl();
             txtExplosiveTradeName = new TextEdit();
             grpWeibullParameters = new GroupControl();
-            lblExplanation = new LabelControl();
+            lblAdjustedStressRatio = new LabelControl();
+            txtAdjustedStressRatio = new TextEdit();
             chartWeibull = new ChartControl();
+            btnExplanation = new SimpleButton();
             btnCalculate = new SimpleButton();
             btnClose = new SimpleButton();
             ((System.ComponentModel.ISupportInitialize)txtSetDistance.Properties).BeginInit();
@@ -95,6 +114,11 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtDynamicTensile.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtWeibullShape.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtCrackThreshold.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)chkAutoThreshold.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtRmr.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtRqd.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtJrc.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)txtFractureIndex.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtStressRatio.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtInitiationProbability.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtCharacteristicLength.Properties).BeginInit();
@@ -106,29 +130,30 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtExplosiveTradeName.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)grpWeibullParameters).BeginInit();
             grpWeibullParameters.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)txtAdjustedStressRatio.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)chartWeibull).BeginInit();
             SuspendLayout();
             // 
             // lblSetDistance
             // 
-            lblSetDistance.Location = new Point(181, 20);
+            lblSetDistance.Location = new Point(81, 29);
             lblSetDistance.Name = "lblSetDistance";
-            lblSetDistance.Size = new Size(83, 13);
+            lblSetDistance.Size = new Size(101, 13);
             lblSetDistance.TabIndex = 0;
-            lblSetDistance.Text = "Set Distance (m):";
+            lblSetDistance.Text = "Burden Distance (m):";
             // 
             // txtSetDistance
             // 
-            txtSetDistance.Location = new Point(270, 17);
+            txtSetDistance.Location = new Point(188, 26);
             txtSetDistance.Name = "txtSetDistance";
-            txtSetDistance.Properties.Appearance.BackColor = Color.White;
+            txtSetDistance.Properties.Appearance.BackColor = Color.FromArgb(192, 255, 255);
             txtSetDistance.Properties.Appearance.Options.UseBackColor = true;
             txtSetDistance.Size = new Size(55, 20);
             txtSetDistance.TabIndex = 1;
             // 
             // lblRockStress
             // 
-            lblRockStress.Location = new Point(97, 46);
+            lblRockStress.Location = new Point(501, 55);
             lblRockStress.Name = "lblRockStress";
             lblRockStress.Size = new Size(167, 13);
             lblRockStress.TabIndex = 2;
@@ -136,16 +161,16 @@ namespace RockOrePropertiesDatabase
             // 
             // txtRockStress
             // 
-            txtRockStress.Location = new Point(270, 43);
+            txtRockStress.Location = new Point(674, 52);
             txtRockStress.Name = "txtRockStress";
-            txtRockStress.Properties.Appearance.BackColor = Color.White;
+            txtRockStress.Properties.Appearance.BackColor = Color.LightYellow;
             txtRockStress.Properties.Appearance.Options.UseBackColor = true;
             txtRockStress.Size = new Size(55, 20);
             txtRockStress.TabIndex = 3;
             // 
             // lblDynamicTensile
             // 
-            lblDynamicTensile.Location = new Point(108, 72);
+            lblDynamicTensile.Location = new Point(512, 81);
             lblDynamicTensile.Name = "lblDynamicTensile";
             lblDynamicTensile.Size = new Size(156, 13);
             lblDynamicTensile.TabIndex = 4;
@@ -153,16 +178,16 @@ namespace RockOrePropertiesDatabase
             // 
             // txtDynamicTensile
             // 
-            txtDynamicTensile.Location = new Point(270, 69);
+            txtDynamicTensile.Location = new Point(674, 78);
             txtDynamicTensile.Name = "txtDynamicTensile";
-            txtDynamicTensile.Properties.Appearance.BackColor = Color.White;
+            txtDynamicTensile.Properties.Appearance.BackColor = Color.LightYellow;
             txtDynamicTensile.Properties.Appearance.Options.UseBackColor = true;
             txtDynamicTensile.Size = new Size(55, 20);
             txtDynamicTensile.TabIndex = 5;
             // 
             // lblWeibullShape
             // 
-            lblWeibullShape.Location = new Point(132, 98);
+            lblWeibullShape.Location = new Point(536, 107);
             lblWeibullShape.Name = "lblWeibullShape";
             lblWeibullShape.Size = new Size(132, 13);
             lblWeibullShape.TabIndex = 6;
@@ -171,16 +196,16 @@ namespace RockOrePropertiesDatabase
             // txtWeibullShape
             // 
             txtWeibullShape.EditValue = "2.00";
-            txtWeibullShape.Location = new Point(270, 95);
+            txtWeibullShape.Location = new Point(674, 104);
             txtWeibullShape.Name = "txtWeibullShape";
-            txtWeibullShape.Properties.Appearance.BackColor = Color.White;
+            txtWeibullShape.Properties.Appearance.BackColor = Color.LightYellow;
             txtWeibullShape.Properties.Appearance.Options.UseBackColor = true;
             txtWeibullShape.Size = new Size(55, 20);
             txtWeibullShape.TabIndex = 7;
             // 
             // lblCrackThreshold
             // 
-            lblCrackThreshold.Location = new Point(128, 124);
+            lblCrackThreshold.Location = new Point(46, 133);
             lblCrackThreshold.Name = "lblCrackThreshold";
             lblCrackThreshold.Size = new Size(136, 13);
             lblCrackThreshold.TabIndex = 8;
@@ -189,16 +214,94 @@ namespace RockOrePropertiesDatabase
             // txtCrackThreshold
             // 
             txtCrackThreshold.EditValue = "1.00";
-            txtCrackThreshold.Location = new Point(270, 121);
+            txtCrackThreshold.Location = new Point(188, 130);
             txtCrackThreshold.Name = "txtCrackThreshold";
-            txtCrackThreshold.Properties.Appearance.BackColor = Color.White;
+            txtCrackThreshold.Properties.Appearance.BackColor = Color.LightYellow;
             txtCrackThreshold.Properties.Appearance.Options.UseBackColor = true;
             txtCrackThreshold.Size = new Size(55, 20);
             txtCrackThreshold.TabIndex = 9;
             // 
+            // chkAutoThreshold
+            // 
+            chkAutoThreshold.EditValue = true;
+            chkAutoThreshold.Location = new Point(249, 131);
+            chkAutoThreshold.Name = "chkAutoThreshold";
+            chkAutoThreshold.Properties.Caption = "Auto (Stress = Dynamic Tensile)";
+            chkAutoThreshold.Size = new Size(175, 19);
+            chkAutoThreshold.TabIndex = 32;
+            chkAutoThreshold.CheckedChanged += chkAutoThreshold_CheckedChanged;
+            // 
+            // lblRmr
+            // 
+            lblRmr.Location = new Point(157, 55);
+            lblRmr.Name = "lblRmr";
+            lblRmr.Size = new Size(26, 13);
+            lblRmr.TabIndex = 24;
+            lblRmr.Text = "RMR:";
+            // 
+            // txtRmr
+            // 
+            txtRmr.Location = new Point(188, 52);
+            txtRmr.Name = "txtRmr";
+            txtRmr.Properties.Appearance.BackColor = Color.LightYellow;
+            txtRmr.Properties.Appearance.Options.UseBackColor = true;
+            txtRmr.Size = new Size(55, 20);
+            txtRmr.TabIndex = 25;
+            // 
+            // lblRqd
+            // 
+            lblRqd.Location = new Point(157, 81);
+            lblRqd.Name = "lblRqd";
+            lblRqd.Size = new Size(26, 13);
+            lblRqd.TabIndex = 26;
+            lblRqd.Text = "RQD:";
+            // 
+            // txtRqd
+            // 
+            txtRqd.Location = new Point(188, 78);
+            txtRqd.Name = "txtRqd";
+            txtRqd.Properties.Appearance.BackColor = Color.LightYellow;
+            txtRqd.Properties.Appearance.Options.UseBackColor = true;
+            txtRqd.Size = new Size(55, 20);
+            txtRqd.TabIndex = 27;
+            // 
+            // lblJrc
+            // 
+            lblJrc.Location = new Point(161, 107);
+            lblJrc.Name = "lblJrc";
+            lblJrc.Size = new Size(23, 13);
+            lblJrc.TabIndex = 28;
+            lblJrc.Text = "JRC:";
+            // 
+            // txtJrc
+            // 
+            txtJrc.Location = new Point(188, 104);
+            txtJrc.Name = "txtJrc";
+            txtJrc.Properties.Appearance.BackColor = Color.LightYellow;
+            txtJrc.Properties.Appearance.Options.UseBackColor = true;
+            txtJrc.Size = new Size(55, 20);
+            txtJrc.TabIndex = 29;
+            // 
+            // lblFractureIndex
+            // 
+            lblFractureIndex.Location = new Point(107, 159);
+            lblFractureIndex.Name = "lblFractureIndex";
+            lblFractureIndex.Size = new Size(76, 13);
+            lblFractureIndex.TabIndex = 30;
+            lblFractureIndex.Text = "Fracture Index:";
+            // 
+            // txtFractureIndex
+            // 
+            txtFractureIndex.Location = new Point(188, 156);
+            txtFractureIndex.Name = "txtFractureIndex";
+            txtFractureIndex.Properties.Appearance.BackColor = Color.LightYellow;
+            txtFractureIndex.Properties.Appearance.Options.UseBackColor = true;
+            txtFractureIndex.Size = new Size(55, 20);
+            txtFractureIndex.TabIndex = 31;
+            // 
             // lblStressRatio
             // 
-            lblStressRatio.Location = new Point(458, 20);
+            lblStressRatio.Location = new Point(522, 29);
             lblStressRatio.Name = "lblStressRatio";
             lblStressRatio.Size = new Size(146, 13);
             lblStressRatio.TabIndex = 10;
@@ -206,7 +309,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtStressRatio
             // 
-            txtStressRatio.Location = new Point(610, 17);
+            txtStressRatio.Location = new Point(674, 26);
             txtStressRatio.Name = "txtStressRatio";
             txtStressRatio.Properties.Appearance.BackColor = Color.LightYellow;
             txtStressRatio.Properties.Appearance.Options.UseBackColor = true;
@@ -216,7 +319,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblInitiationProbability
             // 
-            lblInitiationProbability.Location = new Point(475, 46);
+            lblInitiationProbability.Location = new Point(289, 55);
             lblInitiationProbability.Name = "lblInitiationProbability";
             lblInitiationProbability.Size = new Size(129, 13);
             lblInitiationProbability.TabIndex = 12;
@@ -224,7 +327,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtInitiationProbability
             // 
-            txtInitiationProbability.Location = new Point(610, 43);
+            txtInitiationProbability.Location = new Point(424, 52);
             txtInitiationProbability.Name = "txtInitiationProbability";
             txtInitiationProbability.Properties.Appearance.BackColor = Color.LightYellow;
             txtInitiationProbability.Properties.Appearance.Options.UseBackColor = true;
@@ -234,15 +337,15 @@ namespace RockOrePropertiesDatabase
             // 
             // lblCharacteristicLength
             // 
-            lblCharacteristicLength.Location = new Point(468, 72);
+            lblCharacteristicLength.Location = new Point(255, 81);
             lblCharacteristicLength.Name = "lblCharacteristicLength";
-            lblCharacteristicLength.Size = new Size(136, 13);
+            lblCharacteristicLength.Size = new Size(155, 13);
             lblCharacteristicLength.TabIndex = 14;
-            lblCharacteristicLength.Text = "Characteristic Crack Length:";
+            lblCharacteristicLength.Text = "Characteristic Crack Length (m):";
             // 
             // txtCharacteristicLength
             // 
-            txtCharacteristicLength.Location = new Point(610, 69);
+            txtCharacteristicLength.Location = new Point(424, 78);
             txtCharacteristicLength.Name = "txtCharacteristicLength";
             txtCharacteristicLength.Properties.Appearance.BackColor = Color.LightYellow;
             txtCharacteristicLength.Properties.Appearance.Options.UseBackColor = true;
@@ -252,7 +355,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblThresholdProbability
             // 
-            lblThresholdProbability.Location = new Point(454, 98);
+            lblThresholdProbability.Location = new Point(268, 107);
             lblThresholdProbability.Name = "lblThresholdProbability";
             lblThresholdProbability.Size = new Size(150, 13);
             lblThresholdProbability.TabIndex = 16;
@@ -260,7 +363,7 @@ namespace RockOrePropertiesDatabase
             // 
             // txtThresholdProbability
             // 
-            txtThresholdProbability.Location = new Point(610, 95);
+            txtThresholdProbability.Location = new Point(424, 104);
             txtThresholdProbability.Name = "txtThresholdProbability";
             txtThresholdProbability.Properties.Appearance.BackColor = Color.LightYellow;
             txtThresholdProbability.Properties.Appearance.Options.UseBackColor = true;
@@ -270,15 +373,15 @@ namespace RockOrePropertiesDatabase
             // 
             // lblMedianLength
             // 
-            lblMedianLength.Location = new Point(500, 124);
+            lblMedianLength.Location = new Point(287, 133);
             lblMedianLength.Name = "lblMedianLength";
-            lblMedianLength.Size = new Size(104, 13);
+            lblMedianLength.Size = new Size(123, 13);
             lblMedianLength.TabIndex = 18;
-            lblMedianLength.Text = "Median Crack Length:";
+            lblMedianLength.Text = "Median Crack Length (m):";
             // 
             // txtMedianLength
             // 
-            txtMedianLength.Location = new Point(610, 121);
+            txtMedianLength.Location = new Point(424, 130);
             txtMedianLength.Name = "txtMedianLength";
             txtMedianLength.Properties.Appearance.BackColor = Color.LightYellow;
             txtMedianLength.Properties.Appearance.Options.UseBackColor = true;
@@ -288,15 +391,15 @@ namespace RockOrePropertiesDatabase
             // 
             // lblNinetyPercentLength
             // 
-            lblNinetyPercentLength.Location = new Point(390, 170);
+            lblNinetyPercentLength.Location = new Point(249, 29);
             lblNinetyPercentLength.Name = "lblNinetyPercentLength";
-            lblNinetyPercentLength.Size = new Size(142, 13);
+            lblNinetyPercentLength.Size = new Size(161, 13);
             lblNinetyPercentLength.TabIndex = 20;
-            lblNinetyPercentLength.Text = "90th Percentile Crack Length:";
+            lblNinetyPercentLength.Text = "90th Percentile Crack Length (m):";
             // 
             // txtNinetyPercentLength
             // 
-            txtNinetyPercentLength.Location = new Point(610, 167);
+            txtNinetyPercentLength.Location = new Point(424, 26);
             txtNinetyPercentLength.Name = "txtNinetyPercentLength";
             txtNinetyPercentLength.Properties.Appearance.BackColor = Color.LightYellow;
             txtNinetyPercentLength.Properties.Appearance.Options.UseBackColor = true;
@@ -306,7 +409,7 @@ namespace RockOrePropertiesDatabase
             // 
             // lblThresholdStatus
             // 
-            lblThresholdStatus.Location = new Point(179, 170);
+            lblThresholdStatus.Location = new Point(333, 159);
             lblThresholdStatus.Name = "lblThresholdStatus";
             lblThresholdStatus.Size = new Size(85, 13);
             lblThresholdStatus.TabIndex = 22;
@@ -314,48 +417,56 @@ namespace RockOrePropertiesDatabase
             // 
             // txtThresholdStatus
             // 
-            txtThresholdStatus.Location = new Point(270, 167);
+            txtThresholdStatus.Location = new Point(424, 156);
             txtThresholdStatus.Name = "txtThresholdStatus";
             txtThresholdStatus.Properties.Appearance.BackColor = Color.LightYellow;
             txtThresholdStatus.Properties.Appearance.Options.UseBackColor = true;
             txtThresholdStatus.Properties.ReadOnly = true;
-            txtThresholdStatus.Size = new Size(430, 20);
+            txtThresholdStatus.Size = new Size(305, 20);
             txtThresholdStatus.TabIndex = 23;
             // 
             // lblOreOrMineralType
             // 
+            lblOreOrMineralType.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            lblOreOrMineralType.Appearance.Options.UseFont = true;
             lblOreOrMineralType.Location = new Point(20, 20);
             lblOreOrMineralType.Name = "lblOreOrMineralType";
-            lblOreOrMineralType.Size = new Size(99, 13);
+            lblOreOrMineralType.Size = new Size(114, 13);
             lblOreOrMineralType.TabIndex = 28;
             lblOreOrMineralType.Text = "Ore or Mineral Type:";
             // 
             // txtOreOrMineralType
             // 
-            txtOreOrMineralType.Location = new Point(145, 17);
+            txtOreOrMineralType.Location = new Point(140, 17);
             txtOreOrMineralType.Name = "txtOreOrMineralType";
-            txtOreOrMineralType.Properties.Appearance.BackColor = Color.LightYellow;
+            txtOreOrMineralType.Properties.Appearance.BackColor = Color.White;
+            txtOreOrMineralType.Properties.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
             txtOreOrMineralType.Properties.Appearance.Options.UseBackColor = true;
+            txtOreOrMineralType.Properties.Appearance.Options.UseFont = true;
             txtOreOrMineralType.Properties.ReadOnly = true;
-            txtOreOrMineralType.Size = new Size(230, 20);
+            txtOreOrMineralType.Size = new Size(205, 20);
             txtOreOrMineralType.TabIndex = 29;
             // 
             // lblExplosiveTradeName
             // 
-            lblExplosiveTradeName.Location = new Point(398, 20);
+            lblExplosiveTradeName.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            lblExplosiveTradeName.Appearance.Options.UseFont = true;
+            lblExplosiveTradeName.Location = new Point(351, 20);
             lblExplosiveTradeName.Name = "lblExplosiveTradeName";
-            lblExplosiveTradeName.Size = new Size(153, 13);
+            lblExplosiveTradeName.Size = new Size(124, 13);
             lblExplosiveTradeName.TabIndex = 30;
-            lblExplosiveTradeName.Text = "Explosive Product / Tradename:";
+            lblExplosiveTradeName.Text = "Explosive Tradename:";
             // 
             // txtExplosiveTradeName
             // 
-            txtExplosiveTradeName.Location = new Point(549, 17);
+            txtExplosiveTradeName.Location = new Point(481, 17);
             txtExplosiveTradeName.Name = "txtExplosiveTradeName";
-            txtExplosiveTradeName.Properties.Appearance.BackColor = Color.LightYellow;
+            txtExplosiveTradeName.Properties.Appearance.BackColor = Color.White;
+            txtExplosiveTradeName.Properties.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
             txtExplosiveTradeName.Properties.Appearance.Options.UseBackColor = true;
+            txtExplosiveTradeName.Properties.Appearance.Options.UseFont = true;
             txtExplosiveTradeName.Properties.ReadOnly = true;
-            txtExplosiveTradeName.Size = new Size(151, 20);
+            txtExplosiveTradeName.Size = new Size(227, 20);
             txtExplosiveTradeName.TabIndex = 31;
             // 
             // grpWeibullParameters
@@ -369,16 +480,19 @@ namespace RockOrePropertiesDatabase
             grpWeibullParameters.Controls.Add(txtSetDistance);
             grpWeibullParameters.Controls.Add(lblRockStress);
             grpWeibullParameters.Controls.Add(txtRockStress);
-            grpWeibullParameters.Controls.Add(lblDynamicTensile);
-            grpWeibullParameters.Controls.Add(txtDynamicTensile);
-            grpWeibullParameters.Controls.Add(lblWeibullShape);
-            grpWeibullParameters.Controls.Add(txtWeibullShape);
             grpWeibullParameters.Controls.Add(lblCrackThreshold);
             grpWeibullParameters.Controls.Add(txtCrackThreshold);
+            grpWeibullParameters.Controls.Add(chkAutoThreshold);
+            grpWeibullParameters.Controls.Add(lblDynamicTensile);
+            grpWeibullParameters.Controls.Add(lblAdjustedStressRatio);
+            grpWeibullParameters.Controls.Add(txtAdjustedStressRatio);
+            grpWeibullParameters.Controls.Add(txtDynamicTensile);
             grpWeibullParameters.Controls.Add(lblStressRatio);
             grpWeibullParameters.Controls.Add(txtStressRatio);
+            grpWeibullParameters.Controls.Add(lblWeibullShape);
             grpWeibullParameters.Controls.Add(lblInitiationProbability);
             grpWeibullParameters.Controls.Add(txtInitiationProbability);
+            grpWeibullParameters.Controls.Add(txtWeibullShape);
             grpWeibullParameters.Controls.Add(lblCharacteristicLength);
             grpWeibullParameters.Controls.Add(txtCharacteristicLength);
             grpWeibullParameters.Controls.Add(lblThresholdProbability);
@@ -387,43 +501,66 @@ namespace RockOrePropertiesDatabase
             grpWeibullParameters.Controls.Add(txtMedianLength);
             grpWeibullParameters.Controls.Add(lblNinetyPercentLength);
             grpWeibullParameters.Controls.Add(txtNinetyPercentLength);
+            grpWeibullParameters.Controls.Add(lblRmr);
+            grpWeibullParameters.Controls.Add(txtRmr);
+            grpWeibullParameters.Controls.Add(lblRqd);
+            grpWeibullParameters.Controls.Add(txtRqd);
+            grpWeibullParameters.Controls.Add(lblJrc);
+            grpWeibullParameters.Controls.Add(txtJrc);
+            grpWeibullParameters.Controls.Add(lblFractureIndex);
+            grpWeibullParameters.Controls.Add(txtFractureIndex);
             grpWeibullParameters.Controls.Add(lblThresholdStatus);
             grpWeibullParameters.Controls.Add(txtThresholdStatus);
             grpWeibullParameters.Location = new Point(12, 50);
             grpWeibullParameters.Name = "grpWeibullParameters";
-            grpWeibullParameters.Size = new Size(696, 188);
+            grpWeibullParameters.Size = new Size(751, 188);
             grpWeibullParameters.TabIndex = 28;
             grpWeibullParameters.Text = "Weibull Parameters";
             // 
-            // lblExplanation
+            // lblAdjustedStressRatio
             // 
-            lblExplanation.Appearance.BackColor = Color.LightYellow;
-            lblExplanation.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblExplanation.Appearance.Options.UseBackColor = true;
-            lblExplanation.Appearance.Options.UseFont = true;
-            lblExplanation.AutoSizeMode = LabelAutoSizeMode.Vertical;
-            lblExplanation.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-            lblExplanation.Location = new Point(20, 250);
-            lblExplanation.Name = "lblExplanation";
-            lblExplanation.Size = new Size(680, 104);
-            lblExplanation.TabIndex = 24;
-            lblExplanation.Text = resources.GetString("lblExplanation.Text");
+            lblAdjustedStressRatio.Location = new Point(566, 133);
+            lblAdjustedStressRatio.Name = "lblAdjustedStressRatio";
+            lblAdjustedStressRatio.Size = new Size(102, 13);
+            lblAdjustedStressRatio.TabIndex = 10;
+            lblAdjustedStressRatio.Text = "Adj. Stress Ratio:";
+            // 
+            // txtAdjustedStressRatio
+            // 
+            txtAdjustedStressRatio.Location = new Point(674, 130);
+            txtAdjustedStressRatio.Name = "txtAdjustedStressRatio";
+            txtAdjustedStressRatio.Properties.Appearance.BackColor = Color.LightYellow;
+            txtAdjustedStressRatio.Properties.Appearance.Options.UseBackColor = true;
+            txtAdjustedStressRatio.Properties.ReadOnly = true;
+            txtAdjustedStressRatio.Size = new Size(55, 20);
+            txtAdjustedStressRatio.TabIndex = 11;
             // 
             // chartWeibull
             // 
             chartWeibull.BackColor = Color.White;
-            chartWeibull.Location = new Point(20, 370);
+            chartWeibull.Location = new Point(12, 250);
             chartWeibull.Name = "chartWeibull";
-            chartWeibull.Size = new Size(680, 220);
-            chartWeibull.TabIndex = 25;
+            chartWeibull.Size = new Size(751, 220);
+            chartWeibull.TabIndex = 24;
+            // 
+            // btnExplanation
+            // 
+            btnExplanation.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
+            btnExplanation.Appearance.Options.UseFont = true;
+            btnExplanation.Location = new Point(653, 476);
+            btnExplanation.Name = "btnExplanation";
+            btnExplanation.Size = new Size(110, 20);
+            btnExplanation.TabIndex = 25;
+            btnExplanation.Text = "Explanation";
+            btnExplanation.Click += btnExplanation_Click;
             // 
             // btnCalculate
             // 
             btnCalculate.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
             btnCalculate.Appearance.Options.UseFont = true;
-            btnCalculate.Location = new Point(480, 600);
+            btnCalculate.Location = new Point(12, 476);
             btnCalculate.Name = "btnCalculate";
-            btnCalculate.Size = new Size(100, 28);
+            btnCalculate.Size = new Size(110, 20);
             btnCalculate.TabIndex = 26;
             btnCalculate.Text = "Calculate";
             btnCalculate.Click += btnCalculate_Click;
@@ -432,23 +569,23 @@ namespace RockOrePropertiesDatabase
             // 
             btnClose.Appearance.Font = new Font("Tahoma", 8.25F, FontStyle.Bold);
             btnClose.Appearance.Options.UseFont = true;
-            btnClose.Location = new Point(600, 600);
+            btnClose.Location = new Point(128, 476);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(100, 28);
+            btnClose.Size = new Size(110, 20);
             btnClose.TabIndex = 27;
             btnClose.Text = "Close";
             btnClose.Click += btnClose_Click;
             // 
             // FormWeibullCrackProbability
             // 
-            ClientSize = new Size(720, 650);
+            ClientSize = new Size(775, 505);
             Controls.Add(lblOreOrMineralType);
             Controls.Add(txtOreOrMineralType);
             Controls.Add(lblExplosiveTradeName);
             Controls.Add(txtExplosiveTradeName);
             Controls.Add(grpWeibullParameters);
-            Controls.Add(lblExplanation);
             Controls.Add(chartWeibull);
+            Controls.Add(btnExplanation);
             Controls.Add(btnCalculate);
             Controls.Add(btnClose);
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -463,6 +600,11 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)txtDynamicTensile.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtWeibullShape.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtCrackThreshold.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)chkAutoThreshold.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtRmr.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtRqd.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtJrc.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)txtFractureIndex.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtStressRatio.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtInitiationProbability.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtCharacteristicLength.Properties).EndInit();
@@ -475,10 +617,13 @@ namespace RockOrePropertiesDatabase
             ((System.ComponentModel.ISupportInitialize)grpWeibullParameters).EndInit();
             grpWeibullParameters.ResumeLayout(false);
             grpWeibullParameters.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)txtAdjustedStressRatio.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)chartWeibull).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
+        private LabelControl lblAdjustedStressRatio;
+        private TextEdit txtAdjustedStressRatio;
     }
 }

@@ -117,13 +117,4 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="lblExplanation.Text" xml:space="preserve">
-    <value>Crack-initiation threshold: predicted rock stress is compared with dynamic tensile strength.
-
-P(initiation) = 1 - exp(-(rock stress / dynamic tensile)^k).
-P(crack length &gt;= threshold) = P(initiation) x exp(-(threshold / characteristic length)^k).
-Characteristic length = set distance x (rock stress / dynamic tensile).
-
-This is a screening model, not a field-calibrated fracture prediction. Calibrate with observed crack lengths before operational use.</value>
-  </data>
 </root>
